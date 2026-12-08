@@ -94,7 +94,8 @@ const SHEET_SCHEMAS = {
   "Payment_Attachment_Thumbs": ["Attachment_ID", "Thumb_B64"],
   // V3.88 — نظام التسكين
   "Hotel_Rooms":       ["Room_ID", "Hotel", "Contract_ID", "Room_No", "Beds", "Floor", "Active", "OOO_From", "OOO_To", "Notes", "Created_By", "Created_At", "Is_Deleted"],
-  "Room_Assignments":  ["Assign_ID", "Booking_ID", "Hotel", "Room_ID", "Room_No", "From_Date", "To_Date", "Pax", "Kind", "Status", "Hotel_Ref", "Notes", "Created_By", "Created_At", "Is_Deleted"],
+  "Room_Assignments":  ["Assign_ID", "Booking_ID", "Hotel", "Room_ID", "Room_No", "From_Date", "To_Date", "Pax", "Kind", "Status", "Hotel_Ref", "Notes", "Created_By", "Created_At", "Is_Deleted",
+                        "Purchase_Booking_ID", "Ext_Beds", "Actual_To", "Checked_In_At", "Checked_Out_At", "Status_By"], // V3.89
   "Room_Guests":       ["Guest_ID", "Assign_ID", "Booking_ID", "Room_No", "Guest_Name", "Passport_No", "Is_Deleted"],
   "Rooming_Settings":  ["Hotel", "Scope", "Avg_Occupancy", "Policy", "Policy_Statuses", "Days_Before", "Reminder_Hour", "Updated_By", "Updated_At"],
   // v3.44 — قياس أداء الخادم (يجمع قياس الخادم نفسه + قياس رحلة المتصفح الكاملة معاً):
@@ -138,6 +139,7 @@ const ALL_SCREENS = [
   { id: "notif_payment_due",          label: "🔔 تنبيه: استحقاق دفعة سداد", group:"notif" },
   { id: "notif_waitlist_available",   label: "🔔 تنبيه: توفر إمكانية لطلب قائمة انتظار", group:"notif" },
   { id: "notif_confirmation_option_due", label: "🔔 تنبيه: اقتراب تاريخ سداد تأكيد الحجز", group:"notif" },
+  { id: "notif_rooming_due",          label: "🔔 تنبيه: تأكيد التسكين اليومي (وصول/مغادرة/غير مسكّن)", group:"notif" },
   { id: "permissions_admin",          label: "🔐 إدارة الصلاحيات", group:"admin" }
 ];
 
@@ -649,7 +651,12 @@ function _apiTable_() {
     suggestRooming: { f: suggestRooming, u: 2 },
     saveRoomAssignment: { f: saveRoomAssignment, u: 2 },
     clearRoomAssignment: { f: clearRoomAssignment, u: 1 },
-    getRoomingBoard: { f: getRoomingBoard, u: 4 }
+    getRoomingBoard: { f: getRoomingBoard, u: 4 },
+    updateRoomStatus: { f: updateRoomStatus, u: 2 },
+    getSupplierExchange: { f: getSupplierExchange, u: 1 },
+    saveSupplierLend: { f: saveSupplierLend, u: 2 },
+    deleteSupplierLend: { f: deleteSupplierLend, u: 2 },
+    getRoomingDue: { f: getRoomingDue, u: 0 }
   };
 }
 // نقطتا تشغيل يدوي من محرر السكربت فقط (الدوال المنتهية بـ "_" لا تُنادى من المتصفح)
@@ -5473,7 +5480,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V3.88";
+var APP_VERSION = "V3.89";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
@@ -7051,6 +7058,7 @@ function _flushPerfBuckets_() {
 }
 function _flushPerfBucketsWork_() {
   try { _sessionsPrune_(); } catch(e0) {}
+  try { _rmDueNotify_(); } catch(eR) { _logError_("[_flushPerfBuckets_→roomingDue]", eR); } // V3.89
   try { _zeroCancelledBookingsOnce_(); } catch(eZ) { _logError_("[_flushPerfBuckets_→zeroCancelled]", eZ); } // V3.87
   try { _notifQueueDrain_(); } catch(eQ) { _logError_("[_flushPerfBuckets_→notifQueue]", eQ); } // V3.70 — شبكة أمان لإشعارات لم تطلب الواجهة تفريغها
   try { _flushPerfBucketsCore_(); } catch(e) { _logError_("[_flushPerfBuckets_]", e); }
@@ -8745,17 +8753,23 @@ function _rmBookingsMap_() {
   }
   return m;
 }
-// تسكينات قائمة لفندق: الحجز حي (غير ملغي/محذوف) — تواريخها من الحجز الحالي (المرحلة 1: كامل الإقامة)
+// تسكينات قائمة لفندق (V3.89): نزيل في غرفنا (guest) أو في غرفة مورد (ext) أو إعارة غرفة من غرفنا للمورد (lend).
+// نهاية الإشغال: تاريخ الخروج الفعلي إن سُجّل (تمديد/خروج مبكر) وإلا خروج الحجز. «لم يحضر» لا يشغل شيئاً.
 function _rmActiveAsg_(hotel, bmap) {
   bmap = bmap || _rmBookingsMap_();
   var d = _rmSheetRows_(_RM_ASG), out = [];
   for (var i = 1; i < d.length; i++) {
     var r = d[i]; if (!r[0] || r[14] === true || (hotel && String(r[2]) !== String(hotel))) continue;
     var b = bmap[String(r[1])]; if (!b || !b.live) continue;
-    var f = _rmDate_(r[5]), t = _rmDate_(r[6]);
-    out.push({ assignId: String(r[0]), bookingId: String(r[1]), hotel: String(r[2]), roomId: String(r[3]), roomNo: String(r[4]), ci: b.ci, co: b.co, pax: parseInt(r[7], 10) || 0,
-      kind: String(r[8] || "guest"), status: String(r[9] || "planned"), hotelRef: String(r[10] || ""), notes: String(r[11] || ""), row: i,
-      datesChanged: !!(f && t && (f.getTime() !== b.ci.getTime() || t.getTime() !== b.co.getTime())), client: b.client, bStatus: b.status });
+    var kind = String(r[8] || "guest"), status = String(r[9] || "planned");
+    if (status === "noshow") continue;
+    var f = _rmDate_(r[5]), t = _rmDate_(r[6]), act = _rmDate_(r[17]), ci, co;
+    if (kind === "lend") { ci = f; co = t; if (!ci || !co || co <= ci) continue; }
+    else { if (!(b.rooms > 0)) continue; ci = b.ci; co = act || b.co; if (co <= ci) co = new Date(ci.getTime() + _RM_DAY); }
+    out.push({ assignId: String(r[0]), bookingId: String(r[1]), hotel: String(r[2]), roomId: String(r[3]), roomNo: String(r[4]), ci: ci, co: co, pax: parseInt(r[7], 10) || 0,
+      kind: kind, status: status, hotelRef: String(r[10] || ""), notes: String(r[11] || ""), row: i, purchaseId: String(r[15] || ""), extBeds: parseInt(r[16], 10) || 0,
+      bookingCo: b.co, actualTo: act, extended: kind !== "lend" && !!act && act > b.co, early: kind !== "lend" && !!act && act < b.co,
+      datesChanged: kind !== "lend" && !!(f && t && (f.getTime() !== b.ci.getTime() || t.getTime() !== b.co.getTime())), client: b.client, bStatus: b.status });
   }
   return out;
 }
@@ -8798,9 +8812,15 @@ function _rmFair_(free, n, avg) {
   if (!(avg > 0)) total = out.reduce(function(s, o) { return s + o.pax; }, 0);
   return { total: total, targets: targets, proposal: out };
 }
-function _rmBookingAsg_(bookingId) {
+function _rmBookingAsg_(bookingId, kinds) {
   var d = _rmSheetRows_(_RM_ASG), out = [];
-  for (var i = 1; i < d.length; i++) { var r = d[i]; if (r[0] && r[14] !== true && String(r[1]) === String(bookingId)) out.push({ assignId: String(r[0]), roomId: String(r[3]), roomNo: String(r[4]), pax: parseInt(r[7], 10) || 0, hotelRef: String(r[10] || ""), notes: String(r[11] || ""), row: i }); }
+  for (var i = 1; i < d.length; i++) {
+    var r = d[i]; if (!r[0] || r[14] === true || String(r[1]) !== String(bookingId)) continue;
+    var k = String(r[8] || "guest"); if (kinds ? kinds.indexOf(k) < 0 : k === "lend") continue;
+    out.push({ assignId: String(r[0]), roomId: String(r[3]), roomNo: String(r[4]), pax: parseInt(r[7], 10) || 0, kind: k, status: String(r[9] || "planned"), hotelRef: String(r[10] || ""), notes: String(r[11] || ""),
+      purchaseId: String(r[15] || ""), extBeds: parseInt(r[16], 10) || 0, actualTo: _rmIso_(_rmDate_(r[17])), fromIso: _rmIso_(_rmDate_(r[5])), toIso: _rmIso_(_rmDate_(r[6])),
+      checkedInAt: r[18] instanceof Date ? _fmtDate_(r[18], _tz_(), "dd/MM HH:mm") : "", checkedOutAt: r[19] instanceof Date ? _fmtDate_(r[19], _tz_(), "dd/MM HH:mm") : "", row: i });
+  }
   return out;
 }
 function _rmBookingGuests_(bookingId) {
@@ -8819,7 +8839,7 @@ function suggestRooming(params, avg, currentUser) { _apiGuard_();
       b = bmap[String(params.bookingId)];
       if (!b || b.deleted) throw new Error("لم يتم العثور على الحجز.");
       if (_isCancelledStatus_(b.status)) throw new Error("الحجز ملغي — لا يُسكَّن.");
-      if (!(b.rooms > 0)) throw new Error("حجز الشراء (غرف بالسالب) لا يُسكَّن على غرف الفندق.");
+      if (!(b.rooms > 0)) throw new Error("حجز الشراء (غرف بالسالب) لا يُسكَّن على غرف الفندق — افتحه من «غرف المورد والإعارة».");
       hotel = b.hotel; contractId = b.contractId; ci = b.ci; co = b.co; n = b.rooms;
     } else {
       hotel = String(params.hotel || ""); contractId = String(params.contractId || ""); ci = _rmDate_(params.fromIso); co = _rmDate_(params.toIso); n = parseInt(params.rooms, 10) || 0;
@@ -8832,15 +8852,20 @@ function suggestRooming(params, avg, currentUser) { _apiGuard_();
     var F = _rmFair_(free, n, a);
     var cur = b ? _rmBookingAsg_(b.bookingId) : [];
     var bedsMap = {}; rooms.forEach(function(r) { bedsMap[r.roomId] = r; });
+    // حجوزات الشراء لنفس الفندق المتقاطعة مع الإقامة (مصدر غرف المورد)
+    var purchases = [];
+    Object.keys(bmap).forEach(function(k) { var p = bmap[k]; if (p.live && p.hotel === hotel && p.rooms < 0 && _rmOverlap_(p.ci, p.co, ci, co)) purchases.push({ bookingId: p.bookingId, client: p.client, rooms: Math.abs(p.rooms), ciIso: _rmIso_(p.ci), coIso: _rmIso_(p.co) }); });
     return { mode: b ? "booking" : "plan", booking: b ? { bookingId: b.bookingId, client: b.client, status: b.status, rooms: b.rooms, contractId: b.contractId, ciIso: _rmIso_(b.ci), coIso: _rmIso_(b.co), nights: b.nights } : null,
       hotel: hotel, contractId: contractId, scope: s.scope, fromIso: _rmIso_(ci), toIso: _rmIso_(co), nights: Math.round((co - ci) / _RM_DAY), rooms: n, avg: a, avgSource: src,
-      total: F.total, targets: F.targets, proposal: F.proposal, free: free, roomsDefined: rooms.length,
-      current: cur.map(function(x) { var rr = bedsMap[x.roomId] || {}; return { roomId: x.roomId, roomNo: x.roomNo, pax: x.pax, beds: rr.beds || x.pax, type: rr.type || _rmType_(x.pax) }; }),
+      total: F.total, targets: F.targets, proposal: F.proposal, free: free, roomsDefined: rooms.length, purchases: purchases, todayIso: _rmIso_(_dateOnly_(new Date())),
+      current: cur.map(function(x) { var rr = bedsMap[x.roomId] || {}; var beds = x.kind === "ext" ? (x.extBeds || x.pax) : (rr.beds || x.pax);
+        return { assignId: x.assignId, roomId: x.roomId, roomNo: x.roomNo, pax: x.pax, beds: beds, type: _rmType_(beds), kind: x.kind, status: x.status, purchaseId: x.purchaseId, actualTo: x.actualTo, checkedInAt: x.checkedInAt, checkedOutAt: x.checkedOutAt }; }),
       hotelRef: cur.length ? cur[0].hotelRef : "", notes: cur.length ? cur[0].notes : "",
       guests: b ? _rmBookingGuests_(b.bookingId).map(function(g) { return { roomNo: g.roomNo, name: g.name, passport: g.passport }; }) : [] };
   } catch (e) { _logError_(_fn, e); throw e; }
 }
-// data: { rooms:[{roomId,pax}], hotelRef, notes, avg, guests:[{roomId,name,passport}] }
+// data: { rooms:[{roomId,pax} | {ext:true,roomNo,beds,purchaseId,pax}], hotelRef, notes, avg, guests:[{roomId|roomNo,name,passport}] }
+// إعادة الحفظ تحافظ على حالة الغرفة نفسها (وصل/مدد...) إن بقيت مختارة
 function saveRoomAssignment(bookingId, data, currentUser) { _apiGuard_();
   var _fn = "[saveRoomAssignment]";
   try {
@@ -8860,38 +8885,56 @@ function saveRoomAssignment(bookingId, data, currentUser) { _apiGuard_();
     var oldRooms = "", newRooms = "";
     _withLock_(function() {
       _invalidateSheetCache_(_RM_ASG); _invalidateSheetCache_(_RM_ROOMS); _invalidateSheetCache_(_RM_GST);
+      _rmEnsureAsgHeaders_();
       var s = _rmSettings_(b.hotel), rooms = _rmRooms_(b.hotel, b.contractId, s.scope), byId = {}, seen = {};
       rooms.forEach(function(r) { byId[r.roomId] = r; });
       var asg = _rmActiveAsg_(b.hotel, bmap), free = _rmFreeRooms_(rooms, asg, b.ci, b.co, b.bookingId), freeIds = {};
       free.forEach(function(f) { freeIds[f.roomId] = 1; });
-      var rows = [], st = _rmStamp_(), now = new Date(), picked = {};
+      var old = _rmBookingAsg_(b.bookingId), oldBy = {};
+      old.forEach(function(o) { oldBy[o.kind === "ext" ? ("EXT|" + o.purchaseId + "|" + o.roomNo) : o.roomId] = o; });
+      var rows = [], st = _rmStamp_(), now = new Date(), pickedNo = {};
       list.forEach(function(x, k) {
-        var r = byId[String(x.roomId)];
-        if (!r) throw new Error("غرفة غير معروفة لهذا الفندق" + (s.scope === "contract" ? " / التعاقد" : "") + ".");
-        if (seen[r.roomId]) throw new Error("غرفة " + r.roomNo + " مكررة."); seen[r.roomId] = 1;
-        if (!freeIds[r.roomId]) throw new Error("غرفة " + r.roomNo + " غير متاحة طوال فترة الحجز (مسكّنة أو صيانة أو غير فعّالة).");
-        var pax = parseInt(x.pax, 10); if (!(pax >= 1)) pax = r.beds;
-        if (pax > r.beds) throw new Error("غرفة " + r.roomNo + " (" + r.type + "): لا تتسع لـ " + pax + " أفراد — أسرّتها " + r.beds + ".");
-        picked[r.roomId] = r;
-        rows.push(["RA-" + st + "-" + k, b.bookingId, b.hotel, r.roomId, r.roomNo, b.ci, b.co, pax, "guest", "planned", hotelRef, notes, String(currentUser || ""), now, false]);
+        var pax = parseInt(x.pax, 10), key, roomId, roomNo, beds, kind = "guest", pid = "", extBeds = "";
+        if (x.ext) {
+          var p = bmap[String(x.purchaseId)];
+          if (!p || !p.live || !(p.rooms < 0) || p.hotel !== b.hotel) throw new Error("حجز الشراء المختار غير صالح لهذا الفندق.");
+          if (!_rmOverlap_(p.ci, p.co, b.ci, b.co)) throw new Error("حجز الشراء #" + p.bookingId + " لا يتقاطع مع فترة الحجز.");
+          roomNo = String(x.roomNo || "").trim(); if (!roomNo || roomNo.length > 12) throw new Error("أدخل رقم غرفة المورد (حتى 12 حرفاً).");
+          beds = Math.max(1, Math.min(12, parseInt(x.beds, 10) || 0)); if (!(parseInt(x.beds, 10) > 0)) throw new Error("حدد أسرّة غرفة المورد " + roomNo + ".");
+          var clash = asg.filter(function(a) { return a.kind === "ext" && a.purchaseId === p.bookingId && a.roomNo === roomNo && a.bookingId !== b.bookingId && _rmOverlap_(a.ci, a.co, b.ci, b.co); })[0];
+          if (clash) throw new Error("غرفة المورد " + roomNo + " مسكّنة لحجز #" + clash.bookingId + " في نفس الليالي.");
+          kind = "ext"; pid = p.bookingId; extBeds = beds; roomId = "EXT"; key = "EXT|" + pid + "|" + roomNo;
+        } else {
+          var r = byId[String(x.roomId)];
+          if (!r) throw new Error("غرفة غير معروفة لهذا الفندق" + (s.scope === "contract" ? " / التعاقد" : "") + ".");
+          if (!freeIds[r.roomId]) throw new Error("غرفة " + r.roomNo + " غير متاحة طوال فترة الحجز (مسكّنة أو صيانة أو غير فعّالة).");
+          roomId = r.roomId; roomNo = r.roomNo; beds = r.beds; key = r.roomId;
+        }
+        if (seen[key]) throw new Error("غرفة " + roomNo + " مكررة."); seen[key] = 1;
+        if (!(pax >= 1)) pax = beds;
+        if (pax > beds) throw new Error("غرفة " + roomNo + " (" + _rmType_(beds) + "): لا تتسع لـ " + pax + " أفراد — أسرّتها " + beds + ".");
+        var o = oldBy[key] || {};
+        pickedNo[x.ext ? roomNo : roomId] = roomNo;
+        rows.push(["RA-" + st + "-" + k, b.bookingId, b.hotel, roomId, roomNo, b.ci, b.co, pax, kind, o.status || "planned", hotelRef, notes, String(currentUser || ""), now, false,
+          pid, extBeds, o.actualTo ? _rmDate_(o.actualTo) : "", o.row ? _rmSheetRows_(_RM_ASG)[o.row][18] : "", o.row ? _rmSheetRows_(_RM_ASG)[o.row][19] : "", o.row ? _rmSheetRows_(_RM_ASG)[o.row][20] : ""]);
       });
-      var old = _rmBookingAsg_(b.bookingId), shA = _getOrCreateSheet_(_RM_ASG);
+      var shA = _getOrCreateSheet_(_RM_ASG);
       oldRooms = old.map(function(o) { return o.roomNo + "(" + o.pax + ")"; }).join("، ");
-      newRooms = rows.map(function(r) { return r[4] + "(" + r[7] + ")"; }).join("، ");
+      newRooms = rows.map(function(r) { return r[4] + (r[8] === "ext" ? "[مورد]" : "") + "(" + r[7] + ")"; }).join("، ");
       old.forEach(function(o) { shA.getRange(o.row + 1, 15).setValue(true); });
       shA.getRange(shA.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
-      // النزلاء (قسم اختياري): يُستبدل بالكامل
       var shG = _getOrCreateSheet_(_RM_GST), oldG = _rmBookingGuests_(b.bookingId);
       oldG.forEach(function(g) { shG.getRange(g.row + 1, 7).setValue(true); });
       var gRows = [];
       (Array.isArray(data.guests) ? data.guests : []).forEach(function(g, k) {
-        var r = picked[String(g.roomId)], nm = String(g.name || "").trim().slice(0, 100), pp = String(g.passport || "").trim().slice(0, 30);
-        if (!r || (!nm && !pp)) return;
-        gRows.push(["RG-" + st + "-" + k, "", b.bookingId, r.roomNo, nm, pp, false]);
+        var no = pickedNo[String(g.roomId || "")] || (g.roomNo && Object.keys(pickedNo).some(function(z) { return pickedNo[z] === String(g.roomNo); }) ? String(g.roomNo) : "");
+        var nm = String(g.name || "").trim().slice(0, 100), pp = String(g.passport || "").trim().slice(0, 30);
+        if (!no || (!nm && !pp)) return;
+        gRows.push(["RG-" + st + "-" + k, "", b.bookingId, no, nm, pp, false]);
       });
       if (gRows.length > 600) throw new Error("عدد النزلاء كبير جداً.");
       if (gRows.length) shG.getRange(shG.getLastRow() + 1, 1, gRows.length, gRows[0].length).setValues(gRows);
-      if (avg > 0 && avg !== s.avg) _rmWriteSettings_(b.hotel, { avg: avg }, currentUser); // آخر متوسط مُدخل ⇒ استرشادي للحجوزات التالية
+      if (avg > 0 && avg !== s.avg) _rmWriteSettings_(b.hotel, { avg: avg }, currentUser);
       _invalidateSheetCache_(_RM_ASG); _invalidateSheetCache_(_RM_GST);
     }, 20000);
     logAudit("الحجوزات", "تسكين", b.bookingId, "الغرف", oldRooms, newRooms, "تسكين الحجز على الغرف: " + newRooms + (oldRooms ? " (بدلاً من " + oldRooms + ")" : "") + (hotelRef ? " — حجز الفندق " + hotelRef : ""), currentUser);
@@ -8925,7 +8968,7 @@ function _rmGuestsFor_(asg) {
   for (var i = 1; i < d.length; i++) { var r = d[i]; if (!r[0] || r[6] === true || !want[String(r[2])]) continue; (out[String(r[2])] = out[String(r[2])] || []).push({ roomNo: String(r[3]), name: String(r[4] || ""), passport: String(r[5] || "") }); }
   return out;
 }
-// لوحة التسكين: غرف الفندق، تسكيناتها في النافذة، الحجوزات غير المسكّنة بالكامل، التعارضات
+// لوحة التسكين: غرف الفندق، تسكيناتها في النافذة (نزلاء/تمديد/إعارة)، غرف الموردين، كل الحجوزات للبحث، التعارضات
 function getRoomingBoard(hotel, fromIso, days, contractId, currentUser) { _apiGuard_();
   var _fn = "[getRoomingBoard]";
   try {
@@ -8936,23 +8979,210 @@ function getRoomingBoard(hotel, fromIso, days, contractId, currentUser) { _apiGu
     var s = _rmSettings_(hotel), rooms = _rmRooms_(hotel, contractId, s.scope), roomIds = {};
     rooms.forEach(function(r) { roomIds[r.roomId] = 1; });
     var bmap = _rmBookingsMap_(), asgAll = _rmActiveAsg_(hotel, bmap);
-    var asg = asgAll.filter(function(a) { return roomIds[a.roomId] && _rmOverlap_(a.ci, a.co, from, to); });
-    var assignedBy = {}; asgAll.forEach(function(a) { assignedBy[a.bookingId] = (assignedBy[a.bookingId] || 0) + 1; });
+    var win = function(a) { return _rmOverlap_(a.ci, a.co, from, to); };
+    var asg = asgAll.filter(function(a) { return roomIds[a.roomId] && win(a); });
+    var ext = asgAll.filter(function(a) { return a.kind === "ext" && win(a); });
+    var assignedBy = {}; asgAll.forEach(function(a) { if (a.kind !== "lend") assignedBy[a.bookingId] = (assignedBy[a.bookingId] || 0) + 1; });
     var bookings = [];
     Object.keys(bmap).forEach(function(k) {
-      var b = bmap[k]; if (!b.live || b.hotel !== hotel || !(b.rooms > 0) || !_rmOverlap_(b.ci, b.co, from, to)) return;
+      var b = bmap[k]; if (!b.live || b.hotel !== hotel || !b.rooms) return;
       if (s.scope === "contract" && contractId && b.contractId !== String(contractId)) return;
-      bookings.push({ bookingId: b.bookingId, client: b.client, status: b.status, rooms: b.rooms, ciIso: _rmIso_(b.ci), coIso: _rmIso_(b.co), nights: b.nights, assigned: assignedBy[b.bookingId] || 0 });
+      bookings.push({ bookingId: b.bookingId, client: b.client, status: b.status, rooms: b.rooms, ciIso: _rmIso_(b.ci), coIso: _rmIso_(b.co), nights: b.nights, assigned: assignedBy[b.bookingId] || 0, purchase: b.rooms < 0 });
     });
     bookings.sort(function(x, y) { return x.ciIso < y.ciIso ? -1 : x.ciIso > y.ciIso ? 1 : _rmNatCmp_(x.bookingId, y.bookingId); });
-    // تعارضات (بعد تغيير تواريخ حجز مسكّن مثلاً)
     var conflicts = [];
     for (var i = 0; i < asg.length; i++) for (var j = i + 1; j < asg.length; j++) {
       if (asg[i].roomId === asg[j].roomId && _rmOverlap_(asg[i].ci, asg[i].co, asg[j].ci, asg[j].co)) conflicts.push({ roomNo: asg[i].roomNo, a: asg[i].bookingId, b: asg[j].bookingId });
     }
+    var pub = function(a) { return { assignId: a.assignId, bookingId: a.bookingId, roomId: a.roomId, roomNo: a.roomNo, pax: a.pax, client: a.kind === "lend" ? ("إعارة لـ " + a.client) : a.client, status: a.status, kind: a.kind,
+      ciIso: _rmIso_(a.ci), coIso: _rmIso_(a.co), bookingCoIso: _rmIso_(a.bookingCo), extended: a.extended, early: a.early, hotelRef: a.hotelRef, datesChanged: a.datesChanged, purchaseId: a.purchaseId, extBeds: a.extBeds }; };
     return { hotel: hotel, contractId: String(contractId || ""), settings: _rmSettingsPublic_(s), fromIso: _rmIso_(from), days: days, todayIso: _rmIso_(_dateOnly_(new Date())),
       rooms: rooms.map(function(r) { var o = {}; for (var k in r) if (k !== "row") o[k] = r[k]; return o; }),
-      assignments: asg.map(function(a) { return { assignId: a.assignId, bookingId: a.bookingId, roomId: a.roomId, roomNo: a.roomNo, pax: a.pax, client: a.client, status: a.bStatus, ciIso: _rmIso_(a.ci), coIso: _rmIso_(a.co), hotelRef: a.hotelRef, datesChanged: a.datesChanged }; }),
-      bookings: bookings, conflicts: conflicts, contracts: s.scope === "contract" ? _rmHotelContracts_(hotel) : [], guests: _rmGuestsFor_(asg) };
+      assignments: asg.map(pub), ext: ext.map(pub),
+      bookings: bookings, conflicts: conflicts, contracts: s.scope === "contract" ? _rmHotelContracts_(hotel) : [], guests: _rmGuestsFor_(asg.concat(ext)) };
   } catch (e) { _logError_(_fn, e); throw e; }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V3.89 — التسكين المرحلة 2: تأكيد الوصول والمغادرة، التمديد، الخروج المبكر، لم يحضر، غرف المورد والإعارة، التنبيه اليومي
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// أعمدة V3.89 في Room_Assignments (16–21): رؤوسها تُكتب إن كان الشيت أُنشئ بإصدار سابق
+function _rmEnsureAsgHeaders_() {
+  try {
+    var sh = _getOrCreateSheet_(_RM_ASG), hdr = SHEET_SCHEMAS[_RM_ASG];
+    if (sh.getLastColumn() < hdr.length) sh.getRange(1, 1, 1, hdr.length).setValues([hdr]);
+  } catch (e) {}
+}
+// ops: [{assignId, action:'in'|'out'|'extend'|'early'|'noshow'|'undo', date}]
+function updateRoomStatus(bookingId, ops, currentUser) { _apiGuard_();
+  var _fn = "[updateRoomStatus]";
+  try {
+    _requirePermission_(currentUser, "rooming", "canEdit");
+    var bmap = _rmBookingsMap_(), b = bmap[String(bookingId)];
+    if (!b || !b.live) throw new Error("الحجز غير موجود أو ملغي.");
+    _requireHotelAccess_(currentUser, b.hotel);
+    ops = Array.isArray(ops) ? ops : []; if (!ops.length) throw new Error("لا توجد إجراءات.");
+    var today = _dateOnly_(new Date()), lines = [], conflicts = [];
+    var LBL = { "in": "وصل", out: "خرج", extend: "مدد حتى", early: "خروج مبكر", noshow: "لم يحضر", undo: "تراجع عن الحالة" };
+    _withLock_(function() {
+      _invalidateSheetCache_(_RM_ASG); _rmEnsureAsgHeaders_();
+      var sh = _getOrCreateSheet_(_RM_ASG), mine = _rmBookingAsg_(b.bookingId), by = {};
+      mine.forEach(function(m) { by[m.assignId] = m; });
+      var asg = _rmActiveAsg_(b.hotel, bmap), now = new Date();
+      ops.forEach(function(op) {
+        var m = by[String(op.assignId)]; if (!m) throw new Error("غرفة غير موجودة في تسكين هذا الحجز.");
+        var act = String(op.action || ""), dt = _rmDate_(op.date), row = m.row + 1, curCo = m.actualTo ? _rmDate_(m.actualTo) : b.co;
+        if (act === "in") {
+          if (today < b.ci) throw new Error("لا يمكن تأكيد الوصول قبل يوم الدخول (" + _rmIso_(b.ci) + ").");
+          if (m.status === "out") throw new Error("غرفة " + m.roomNo + ": سُجّل خروجها بالفعل.");
+          sh.getRange(row, 10).setValue("in"); sh.getRange(row, 19).setValue(now);
+        } else if (act === "noshow") {
+          if (m.status === "in" || m.status === "out") throw new Error("غرفة " + m.roomNo + ": سُجّل وصولها — استخدم «خرج» أو «خروج مبكر».");
+          sh.getRange(row, 10).setValue("noshow");
+        } else if (act === "out" || act === "early") {
+          var outD = dt || (today < curCo ? today : curCo);
+          if (outD <= b.ci) throw new Error("تاريخ الخروج يجب أن يكون بعد تاريخ الدخول.");
+          if (act === "early" && outD >= b.co) throw new Error("الخروج المبكر يكون قبل تاريخ خروج الحجز (" + _rmIso_(b.co) + ").");
+          sh.getRange(row, 10).setValue("out"); sh.getRange(row, 20).setValue(now);
+          sh.getRange(row, 18).setValue(outD.getTime() === b.co.getTime() ? "" : outD);
+          op._d = _rmIso_(outD);
+        } else if (act === "extend") {
+          if (!dt || dt <= curCo) throw new Error("تاريخ التمديد يجب أن يكون بعد " + _rmIso_(curCo) + ".");
+          if ((dt - b.co) / _RM_DAY > 60) throw new Error("تمديد أكثر من 60 ليلة غير مقبول.");
+          if (m.kind === "guest") asg.forEach(function(a) { if (a.roomId === m.roomId && a.bookingId !== b.bookingId && _rmOverlap_(curCo, dt, a.ci, a.co)) conflicts.push({ roomNo: m.roomNo, bookingId: a.bookingId, client: a.client, ciIso: _rmIso_(a.ci) }); });
+          sh.getRange(row, 18).setValue(dt); if (m.status === "planned") { sh.getRange(row, 10).setValue("in"); sh.getRange(row, 19).setValue(now); }
+          op._d = _rmIso_(dt);
+        } else if (act === "undo") { // تراجع خطوة واحدة: خرج ← وصل (يبقى التمديد)، وصل/لم يحضر ← مخطط
+          if (m.status === "out") { sh.getRange(row, 10).setValue("in"); sh.getRange(row, 20).setValue(""); if (curCo < b.co) sh.getRange(row, 18).setValue(""); }
+          else { sh.getRange(row, 10).setValue("planned"); sh.getRange(row, 18, 1, 3).setValues([["", "", ""]]); }
+        } else throw new Error("إجراء غير معروف.");
+        sh.getRange(row, 21).setValue(String(currentUser || ""));
+        lines.push("غرفة " + m.roomNo + ": " + LBL[act] + (op._d && (act === "extend" || act === "early") ? " " + op._d : ""));
+      });
+      _invalidateSheetCache_(_RM_ASG);
+    }, 20000);
+    logAudit("الحجوزات", "تشغيل التسكين", b.bookingId, "حالة الغرف", "", lines.join("، "), lines.join(" | ") + (conflicts.length ? " — ⚠️ تعارض التمديد مع: " + conflicts.map(function(c) { return "#" + c.bookingId; }).join("، ") : ""), currentUser);
+    var out = suggestRooming({ bookingId: b.bookingId }, 0, currentUser); out.conflicts = conflicts; return out;
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+// ── غرف المورد (حجز الشراء) والإعارة ──
+function _rmExchange_(p, bmap) {
+  var all = _rmActiveAsg_(p.hotel, bmap), uses = [], lends = [], used = 0, lent = 0;
+  all.forEach(function(a) {
+    var n = Math.round((a.co - a.ci) / _RM_DAY);
+    if (a.kind === "ext" && a.purchaseId === p.bookingId) { used += n; uses.push({ bookingId: a.bookingId, client: a.client, roomNo: a.roomNo, ciIso: _rmIso_(a.ci), coIso: _rmIso_(a.co), nights: n, pax: a.pax }); }
+    if (a.kind === "lend" && a.bookingId === p.bookingId) { lent += n; lends.push({ assignId: a.assignId, roomNo: a.roomNo, fromIso: _rmIso_(a.ci), toIso: _rmIso_(a.co), nights: n }); }
+  });
+  var bought = Math.abs(p.rooms) * p.nights, owed = Math.max(0, used - bought);
+  return { purchase: { bookingId: p.bookingId, client: p.client, hotel: p.hotel, rooms: Math.abs(p.rooms), ciIso: _rmIso_(p.ci), coIso: _rmIso_(p.co), nights: p.nights },
+    boughtNights: bought, usedNights: used, owedNights: owed, lentNights: lent, balance: owed - lent, uses: uses, lends: lends };
+}
+function getSupplierExchange(purchaseBookingId, currentUser) { _apiGuard_();
+  var _fn = "[getSupplierExchange]";
+  try {
+    _requirePermission_(currentUser, "rooming", "canView");
+    var bmap = _rmBookingsMap_(), p = bmap[String(purchaseBookingId)];
+    if (!p || !p.live || !(p.rooms < 0)) throw new Error("حجز الشراء غير موجود أو ملغي.");
+    _requireHotelAccess_(currentUser, p.hotel);
+    return _rmExchange_(p, bmap);
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+// إعارة غرفة من غرفنا للمورد (بدل غرفته التي يسكنها نزيلنا) حتى يتم التبديل
+function saveSupplierLend(purchaseBookingId, data, currentUser) { _apiGuard_();
+  var _fn = "[saveSupplierLend]";
+  try {
+    _requirePermission_(currentUser, "rooming", "canEdit");
+    var bmap = _rmBookingsMap_(), p = bmap[String(purchaseBookingId)];
+    if (!p || !p.live || !(p.rooms < 0)) throw new Error("حجز الشراء غير موجود أو ملغي.");
+    _requireHotelAccess_(currentUser, p.hotel);
+    data = data || {};
+    var f = _rmDate_(data.fromIso), t = _rmDate_(data.toIso);
+    if (!f || !t || t <= f) throw new Error("حدد فترة الإعارة (الخروج بعد الدخول).");
+    if ((t - f) / _RM_DAY > 90) throw new Error("فترة الإعارة طويلة جداً.");
+    var roomNo = "";
+    _withLock_(function() {
+      _invalidateSheetCache_(_RM_ASG); _rmEnsureAsgHeaders_();
+      var s = _rmSettings_(p.hotel), rooms = _rmRooms_(p.hotel, p.contractId, s.scope), r = rooms.filter(function(x) { return x.roomId === String(data.roomId); })[0];
+      if (!r) throw new Error("اختر غرفة من غرف الفندق.");
+      var free = _rmFreeRooms_(rooms, _rmActiveAsg_(p.hotel, bmap), f, t, "");
+      if (!free.some(function(x) { return x.roomId === r.roomId; })) throw new Error("غرفة " + r.roomNo + " غير متاحة طوال فترة الإعارة.");
+      roomNo = r.roomNo;
+      var sh = _getOrCreateSheet_(_RM_ASG);
+      sh.appendRow(["RA-" + _rmStamp_() + "-L", p.bookingId, p.hotel, r.roomId, r.roomNo, f, t, 0, "lend", "planned", "", String(data.notes || "").slice(0, 200), String(currentUser || ""), new Date(), false, p.bookingId, "", "", "", "", String(currentUser || "")]);
+      _invalidateSheetCache_(_RM_ASG);
+    }, 20000);
+    logAudit("الحجوزات", "إعارة غرفة للمورد", p.bookingId, "الغرف", "", roomNo, "إعارة غرفة " + roomNo + " للمورد (" + p.client + ") من " + _rmIso_(f) + " إلى " + _rmIso_(t), currentUser);
+    return _rmExchange_(p, _rmBookingsMap_());
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+function deleteSupplierLend(purchaseBookingId, assignId, currentUser) { _apiGuard_();
+  var _fn = "[deleteSupplierLend]";
+  try {
+    _requirePermission_(currentUser, "rooming", "canDelete");
+    var bmap = _rmBookingsMap_(), p = bmap[String(purchaseBookingId)]; if (!p) throw new Error("حجز الشراء غير موجود.");
+    _requireHotelAccess_(currentUser, p.hotel);
+    var no = "";
+    _withLock_(function() {
+      _invalidateSheetCache_(_RM_ASG);
+      var m = _rmBookingAsg_(p.bookingId, ["lend"]).filter(function(x) { return x.assignId === String(assignId); })[0];
+      if (!m) throw new Error("الإعارة غير موجودة."); no = m.roomNo;
+      _getOrCreateSheet_(_RM_ASG).getRange(m.row + 1, 15).setValue(true); _invalidateSheetCache_(_RM_ASG);
+    }, 20000);
+    logAudit("الحجوزات", "إلغاء إعارة غرفة", p.bookingId, "الغرف", no, "", "إلغاء إعارة غرفة " + no + " للمورد (" + p.client + ")", currentUser);
+    return _rmExchange_(p, _rmBookingsMap_());
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+// ── التأكيد اليومي: الوصول والمغادرة غير المؤكدة + الحجوزات غير المسكّنة حسب إلزام الفندق ──
+function _rmDueFor_(hotel, bmap, today) {
+  var s = _rmSettings_(hotel), all = _rmActiveAsg_(hotel, bmap), back = new Date(today.getTime() - 30 * _RM_DAY);
+  var arrBy = {}, deps = [], assigned = {};
+  all.forEach(function(a) {
+    if (a.kind === "lend") return;
+    assigned[a.bookingId] = (assigned[a.bookingId] || 0) + 1;
+    if (a.status === "planned" && a.ci <= today && a.ci >= back) { var k = a.bookingId; (arrBy[k] = arrBy[k] || { bookingId: k, client: a.client, ciIso: _rmIso_(a.ci), coIso: _rmIso_(a.co), rooms: [] }).rooms.push({ assignId: a.assignId, roomNo: a.roomNo, pax: a.pax }); }
+    if (a.status === "in" && a.co <= today) deps.push({ assignId: a.assignId, bookingId: a.bookingId, client: a.client, roomNo: a.roomNo, coIso: _rmIso_(a.co), extended: a.extended });
+  });
+  var un = [];
+  if (s.policy !== "off") {
+    var lim = new Date(today.getTime() + s.daysBefore * _RM_DAY);
+    Object.keys(bmap).forEach(function(k) {
+      var b = bmap[k]; if (!b.live || b.hotel !== hotel || !(b.rooms > 0) || s.statuses.indexOf(b.status) < 0 || b.ci < today || b.ci > lim) return;
+      if ((assigned[b.bookingId] || 0) < b.rooms) un.push({ bookingId: b.bookingId, client: b.client, ciIso: _rmIso_(b.ci), rooms: b.rooms, assigned: assigned[b.bookingId] || 0, required: s.policy === "required" });
+    });
+  }
+  var arrivals = Object.keys(arrBy).map(function(k) { return arrBy[k]; }).sort(function(x, y) { return x.ciIso < y.ciIso ? -1 : 1; });
+  return { hotel: hotel, policy: s.policy, arrivals: arrivals, departures: deps, unassigned: un, total: arrivals.length + deps.length + un.length };
+}
+function _rmHotelsWithRooming_() {
+  var h = {}; [_RM_ROOMS, _RM_ASG].forEach(function(n) { var d = _rmSheetRows_(n); for (var i = 1; i < d.length; i++) if (d[i][0] && d[i][n === _RM_ROOMS ? 12 : 14] !== true && d[i][n === _RM_ROOMS ? 1 : 2]) h[String(d[i][n === _RM_ROOMS ? 1 : 2])] = 1; });
+  return Object.keys(h);
+}
+function getRoomingDue(currentUser) { _apiGuard_();
+  var _fn = "[getRoomingDue]";
+  try {
+    if (!_isAdmin_(currentUser)) { var pm = getUserPermissions(currentUser, _getUserRole_(currentUser)); if (!pm.rooming || !pm.rooming.canEdit) return { total: 0, hotels: [] }; }
+    var allowed = _getUserAllowedHotels_(currentUser), bmap = _rmBookingsMap_(), today = _dateOnly_(new Date()), out = [], total = 0;
+    _rmHotelsWithRooming_().forEach(function(h) { if (allowed && !allowed[h]) return; var d = _rmDueFor_(h, bmap, today); if (d.total) { out.push(d); total += d.total; } });
+    return { total: total, hotels: out, todayIso: _rmIso_(today) };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+// من المشغّل الزمني: إشعار واحد يومياً لكل فندق بعد ساعة التذكير المحددة في إعداداته
+var _RM_DUE_PROP = "RM_DUE_NOTIFIED";
+function _rmDueNotify_() {
+  var props = PropertiesService.getScriptProperties(), now = new Date(), day = _fmtDate_(now, _tz_(), "yyyyMMdd"), st = {};
+  try { st = JSON.parse(props.getProperty(_RM_DUE_PROP) || "{}"); } catch (e) {}
+  if (st.d !== day) st = { d: day, h: [] };
+  var hotels = _rmHotelsWithRooming_().filter(function(h) { return st.h.indexOf(h) < 0; });
+  if (!hotels.length) return;
+  var hour = parseInt(_fmtDate_(now, _tz_(), "H"), 10), bmap = null, today = _dateOnly_(now), changed = false;
+  hotels.forEach(function(h) {
+    var s = _rmSettings_(h); if (hour < s.reminderHour) return;
+    bmap = bmap || _rmBookingsMap_();
+    var d = _rmDueFor_(h, bmap, today); st.h.push(h); changed = true;
+    if (!d.total) return;
+    var parts = []; if (d.arrivals.length) parts.push(d.arrivals.length + " وصول"); if (d.departures.length) parts.push(d.departures.length + " مغادرة"); if (d.unassigned.length) parts.push(d.unassigned.length + " حجز غير مسكّن" + (d.policy === "required" ? " (إلزامي)" : ""));
+    _createNotification_("notif_rooming_due", "RMDUE-" + day + "-" + h, h, "🛏 تأكيد التسكين اليوم — " + h + ": " + parts.join("، "),
+      (d.arrivals.length ? "الوصول: " + d.arrivals.map(function(a) { return "#" + a.bookingId; }).join("، ") + "\n" : "") + (d.departures.length ? "المغادرة: " + d.departures.map(function(a) { return a.roomNo; }).join("، ") + "\n" : "") + (d.unassigned.length ? "غير مسكّن: " + d.unassigned.map(function(a) { return "#" + a.bookingId; }).join("، ") : ""), "النظام");
+  });
+  if (changed) props.setProperty(_RM_DUE_PROP, JSON.stringify(st));
 }

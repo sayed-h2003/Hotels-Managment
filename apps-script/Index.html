@@ -554,6 +554,49 @@ body.m-view table.data-table tbody tr.hs-total td { background:#f9e3a0 !importan
 .rm-note.warn { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; }
 .rm-note.info { background:#eef6ff; border:1px solid #bfdbfe; color:#1e3a8a; }
 .rm-unas { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+/* V3.89 — المنتقي التنبؤي + الحالات الجديدة + الشريط اليومي */
+.rm-pick { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; background:#fff; border:1px solid #fcd34d; border-radius:var(--radius-md); padding:8px 10px; margin-bottom:10px; }
+.rm-pick .form-group { margin:0; }
+.rm-pick select, .rm-pick input { min-height:38px; }
+.rm-pk-wrap { position:relative; flex:1; min-width:240px; }
+.rm-pk-wrap input { width:100%; }
+.rm-pk-list { position:absolute; top:100%; right:0; left:0; z-index:60; background:#fff; border:1px solid var(--clr-border); border-radius:0 0 10px 10px; box-shadow:0 10px 24px rgba(0,0,0,.14); max-height:340px; overflow-y:auto; }
+.rm-pk-item { display:grid; grid-template-columns:auto 1fr auto auto; gap:4px 10px; align-items:center; padding:8px 10px; border-bottom:1px solid #f1f1ef; font-size:8.3pt; cursor:pointer; }
+.rm-pk-item:hover { background:#fbf3dc; }
+.rm-pk-item b { color:var(--clr-primary-dark); }
+.rm-pk-c { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rm-pk-d { color:var(--clr-muted); font-size:7.6pt; white-space:nowrap; }
+.rm-pk-st { font-size:7.4pt; font-weight:800; border-radius:999px; padding:2px 8px; background:#fef3c7; color:#92400e; white-space:nowrap; }
+.rm-pk-st.ok { background:#dcfce7; color:#166534; } .rm-pk-st.buy { background:#fae8ff; color:#86198f; }
+.rm-pk-more { padding:8px 10px; font-size:7.8pt; color:var(--clr-muted); text-align:center; }
+#rm_pick_count { font-size:7.8pt; font-weight:800; color:#b45309; align-self:center; }
+.rm-rack .rm-rn.ext { color:#a21caf; background:#fdf4ff; }
+.rm-c.st-ext { background:#c2410c; } .rm-c.st-lend { background:#7c3aed; } .rm-c.st-buy { background:#a21caf; }
+.rm-tile.st-ext { background:#c2410c; } .rm-tile.st-lend { background:#7c3aed; } .rm-tile.st-buy { background:#a21caf; }
+.rm-bar.lend { background:#7c3aed; } .rm-bar.buy { background:#a21caf; }
+.rm-bar.extn { background:repeating-linear-gradient(135deg,#ea580c 0 7px,#c2410c 7px 14px); }
+.rm-bar.done { opacity:.55; }
+.rm-stb { display:inline-block; font-size:7.4pt; font-weight:800; border-radius:999px; padding:2px 8px; margin-left:4px; background:#e5e7eb; color:#374151; }
+.rm-stb.st-in { background:#dcfce7; color:#166534; } .rm-stb.st-out { background:#e0e7ff; color:#3730a3; } .rm-stb.st-noshow { background:#fee2e2; color:#991b1b; } .rm-stb.st-planned { background:#fef3c7; color:#92400e; }
+.rm-red { color:var(--clr-danger) !important; }
+.rm-stbox { border:1px solid var(--clr-border); border-radius:var(--radius-md); padding:8px 10px; margin-bottom:10px; background:#fcfcfb; }
+.rm-sup-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:8px; }
+.rm-sup-c { background:var(--clr-bg); border-radius:10px; padding:8px 10px; font-size:7.8pt; color:var(--clr-text-sub); }
+.rm-sup-c b { display:block; font-size:11pt; margin-top:2px; }
+#rm_due_banner { position:sticky; top:0; z-index:40; background:#b91c1c; color:#fff; font-size:8.6pt; padding:9px 14px; border-radius:0 0 10px 10px; margin:0 0 10px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; cursor:pointer; box-shadow:0 4px 14px rgba(185,28,28,.35); animation:rmPulse 2.2s ease-in-out infinite; }
+#rm_due_banner button { margin-inline-start:auto; background:#fff; color:#b91c1c; border:0; border-radius:999px; font:inherit; font-weight:900; font-size:8pt; padding:5px 14px; cursor:pointer; }
+@keyframes rmPulse { 0%,100% { box-shadow:0 4px 14px rgba(185,28,28,.35); } 50% { box-shadow:0 4px 22px rgba(185,28,28,.75); } }
+.rm-due-sec { border:1px solid var(--clr-border); border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:8.3pt; }
+.rm-due-row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 0; border-bottom:1px dashed #eee; }
+.rm-due-row:last-child { border-bottom:0; }
+.rm-due-row button { font-size:7.6pt; padding:4px 10px; }
+:root[data-theme="dark"] .rm-pick, :root[data-theme="dark"] .rm-pk-list, :root[data-theme="dark"] .rm-stbox { background:var(--clr-card); }
+:root[data-theme="dark"] .rm-pk-item:hover { background:#3a3320; }
+body.m-view .rm-pick .form-group:not(.rm-pk-wrap) { flex:1 1 calc(50% - 4px); width:auto; min-width:0; }
+body.m-view .rm-pick .form-group:not(.rm-pk-wrap) select { width:100%; font-size:8.5pt; }
+body.m-view .rm-pk-wrap { flex:1 1 100%; min-width:0; }
+body.m-view .rm-pk-item { grid-template-columns:auto 1fr auto; }
+body.m-view .rm-pk-d { grid-column:1 / -1; }
 .rm-chip { display:inline-flex; align-items:center; gap:8px; background:#fff; border:1px solid #fcd34d; border-radius:999px; padding:4px 6px 4px 12px; font-size:8pt; }
 .rm-chip b { color:var(--clr-primary-dark); }
 .rm-chip .rm-p { color:#b45309; font-weight:800; }
@@ -1348,6 +1391,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
 <!-- ══════════════ التطبيق الرئيسي ══════════════ -->
 <div id="Main_Application" style="display:none;">
   <div class="page-content">
+    <div id="rm_due_banner" style="display:none;" onclick="rmOpenDue()"></div>
 
 <!-- قائمة الانتظار -->
     <div id="Waitlist_Screen" class="screen">
@@ -1421,7 +1465,14 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
         </div>
       </div>
       <div id="rm_alerts"></div>
-      <div id="rm_unassigned" class="rm-unas"></div>
+      <div class="rm-pick" id="rm_pick">
+        <div class="form-group rm-pk-wrap"><label>🛏 اختر حجزاً لتسكينه — ابحث بأي جزء من رقم الحجز أو التاريخ أو اسم العميل</label>
+          <input type="text" id="rm_pick_q" autocomplete="off" placeholder="مثال: 1520 أو 15/8 أو اسم العميل… أو اضغط لعرض القائمة" oninput="rmPickOpen()" onfocus="rmPickOpen()" onblur="rmPickClose()" onkeydown="rmPickKey(event)">
+          <div id="rm_pick_list" class="rm-pk-list" style="display:none;"></div></div>
+        <div class="form-group"><label>من</label><select id="rm_pick_scope" onchange="rmPickRender(true)"><option value="tomorrow" selected>من الغد</option><option value="today">من اليوم</option><option value="month">من بداية الشهر الحالي</option><option value="all">كل التواريخ</option></select></div>
+        <div class="form-group"><label>الحجوزات</label><select id="rm_pick_kind" onchange="rmPickRender(true)"><option value="pending" selected>تحتاج تسكيناً</option><option value="all">الكل</option><option value="purchase">حجوزات الشراء (غرف المورد)</option></select></div>
+        <span id="rm_pick_count"></span>
+      </div>
       <div class="rm-scroll"><div id="rm_rack" class="rm-rack"></div></div>
       <div id="rm_legend" class="rm-legend"></div>
       <div style="font-weight:900;color:var(--clr-primary-dark);margin:4px 0 8px;" id="rm_day_title"></div>
@@ -4435,6 +4486,7 @@ function enterApp() {
   document.getElementById('th_username_label').innerText = sessionUser.fullName;
   document.getElementById('th_avatar').innerText = (sessionUser.fullName || '?').charAt(0);
   applyPermissionsToSidebar();
+  try { setTimeout(rmDueRefresh, 1500); } catch (eRmDue) {} // V3.89 — الشريط الأحمر للتأكيد اليومي (لصلاحية التسكين فقط)
   _initSidebarState_();
   try { _mApplyViewMode_(); _mBuildTabbar_(); } catch (eMV) {} // V3.64 — عرض الموبايل
   // نداء مجمّع واحد بدلاً من 5 نداءات منفصلة (خريطة الأسماء + الهوية + مدة الجلسة + الإشعارات + المتصلون)
@@ -7352,12 +7404,13 @@ function _mRerender_() {
 })();
 
 // ══════════════════════════════════════════════════════════════════════════════════════════════
-// V3.88 — نظام التسكين (المرحلة 1): رف الغرف (بطاقات/مربعات حالة)، موقف اليوم، إعدادات الفندق، غرف الفندق،
+// V3.88/V3.89 — نظام التسكين: رف الغرف (بطاقات/مربعات حالة)، موقف اليوم، إعدادات الفندق، غرف الفندق،
 // نافذة التسكين بالتوزيعة العادلة (الأفراد ≤ الأسرّة)، نموذج التسكين للعميل والتوزيعة اليومية (طباعة/PDF/مشاركة/صورة 4K)
 // ══════════════════════════════════════════════════════════════════════════════════════════════
-var _rm = { board: null, view: 'bars', hotels: null, sug: null, mode: '', bookingId: '', sel: {}, guestsShown: false, guests: {}, out: null, img: null, rooms: null };
-var _RM_ST = { free: 'فاضية', occ: 'مسكّنة', arr: 'وصول', dep: 'مغادرة', ooo: 'صيانة', off: 'غير فعّالة' };
-var _RM_ST_COL = { free: '#e8f5ec', occ: '#1f5e3b', arr: '#1d5fae', dep: '#d9a51f', ooo: '#8b8f8c', off: '#e5e7eb' };
+var _rm = { board: null, view: 'bars', hotels: null, sug: null, mode: '', bookingId: '', sel: {}, ext: {}, guestsShown: false, guests: {}, out: null, img: null, rooms: null, stEdit: null, sup: null, due: null };
+var _RM_ST = { free: 'فاضية', occ: 'مسكّنة', arr: 'وصول', dep: 'مغادرة', ext: 'ممددة (لم تخرج)', lend: 'معارة للمورد', buy: 'غرفة مورد', ooo: 'صيانة', off: 'غير فعّالة' };
+var _RM_ST_COL = { free: '#e8f5ec', occ: '#1f5e3b', arr: '#1d5fae', dep: '#d9a51f', ext: '#c2410c', lend: '#7c3aed', buy: '#a21caf', ooo: '#8b8f8c', off: '#e5e7eb' };
+var _RM_STATUS_LBL = { planned: 'مخطط', 'in': 'وصل ✓', out: 'خرج', noshow: 'لم يحضر' };
 function _rmIsoOf_(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function _rmD_(iso) { var p = String(iso || '').split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
 function _rmAdd_(iso, n) { var d = _rmD_(iso); d.setDate(d.getDate() + n); return _rmIsoOf_(d); }
@@ -7411,8 +7464,8 @@ function _rmStatus_(room, iso, abr) {
   if (room.oooFrom && room.oooTo && iso >= room.oooFrom && iso <= room.oooTo) return 'ooo';
   var st = 'free';
   (abr[room.roomId] || []).forEach(function(a) {
-    if (iso === a.ciIso) st = 'arr';
-    else if (iso > a.ciIso && iso < a.coIso) { if (st !== 'arr') st = 'occ'; }
+    if (iso === a.ciIso && a.kind !== 'lend') st = 'arr';
+    else if (iso >= a.ciIso && iso < a.coIso) { if (st !== 'arr') st = a.kind === 'lend' ? 'lend' : ((a.extended && iso >= a.bookingCoIso) ? 'ext' : 'occ'); }
     else if (iso === a.coIso && st === 'free') st = 'dep';
   });
   return st;
@@ -7432,13 +7485,7 @@ function rmRender() {
   var chg = (b.assignments || []).filter(function(a) { return a.datesChanged; }).map(function(a) { return a.bookingId; });
   if (chg.length) al.push('<div class="rm-note warn">⚠️ تغيّرت تواريخ حجوزات بعد تسكينها: ' + chg.filter(function(x, i) { return chg.indexOf(x) === i; }).map(function(x) { return '#' + escapeHtml(x); }).join('، ') + ' — الرف يتبع التواريخ الجديدة؛ راجع تسكينها.</div>');
   document.getElementById('rm_alerts').innerHTML = al.join('');
-  // حجوزات تحتاج تسكيناً
-  var canAs = _permCan('rooming', 'canAdd') || _permCan('rooming', 'canEdit');
-  var un = (b.bookings || []).filter(function(x) { return x.assigned < x.rooms; });
-  document.getElementById('rm_unassigned').innerHTML = un.length ? ('<span style="font-size:8pt;font-weight:800;color:#b45309;align-self:center;">🛏 تحتاج تسكيناً (' + un.length + '):</span>' + un.map(function(x) {
-    return '<span class="rm-chip"><b>#' + escapeHtml(x.bookingId) + '</b> ' + escapeHtml(x.client) + ' · ' + _rmFmt_(x.ciIso).slice(0, 5) + ' ← ' + _rmFmt_(x.coIso).slice(0, 5) + ' <span class="rm-p">' + x.assigned + '/' + x.rooms + '</span>'
-      + (canAs ? '<button type="button" class="btn-primary-dark" onclick="rmOpenAssign(\'' + escapeHtmlAttr(x.bookingId) + '\')">تسكين</button>' : '') + '</span>';
-  }).join('')) : '';
+  rmPickRender(true);
   // الرف
   var h = '<div class="rm-h" style="grid-column:1;grid-row:1;">الغرفة</div>';
   for (var i = 0; i < days; i++) {
@@ -7458,16 +7505,24 @@ function rmRender() {
         var os = Math.max(0, _rmDiff_(from, r.oooFrom)), oe = Math.min(days, _rmDiff_(from, r.oooTo) + 1);
         if (oe > os) h += '<div class="rm-bar ooo" style="grid-column:' + (os + 2) + '/' + (oe + 2) + ';grid-row:' + row + ';">صيانة</div>';
       }
-      (abr[r.roomId] || []).forEach(function(a) {
-        var s = Math.max(0, _rmDiff_(from, a.ciIso)), e = Math.min(days, _rmDiff_(from, a.coIso)); if (e <= s) return;
-        var lbl = '#' + a.bookingId + ' · ' + a.client + ' · ' + a.pax + ' أفراد';
-        h += '<div class="rm-bar' + (a.datesChanged ? ' chg' : '') + '" style="grid-column:' + (s + 2) + '/' + (e + 2) + ';grid-row:' + row + ';" title="' + escapeHtmlAttr(lbl + ' · ' + _rmFmt_(a.ciIso) + ' ← ' + _rmFmt_(a.coIso) + (a.hotelRef ? ' · حجز الفندق ' + a.hotelRef : '')) + '" onclick="rmOpenAssign(\'' + escapeHtmlAttr(a.bookingId) + '\')">' + escapeHtml(lbl) + '</div>';
-      });
+      (abr[r.roomId] || []).forEach(function(a) { h += _rmBarHtml_(a, from, days, row); });
     }
   });
+  // غرف المورد (من حجوزات الشراء) — صف لكل غرفة مورد
+  var extRows = {}, extOrder = [];
+  (b.ext || []).forEach(function(a) { var k = a.purchaseId + '|' + a.roomNo; if (!extRows[k]) { extRows[k] = []; extOrder.push(k); } extRows[k].push(a); });
+  extOrder.forEach(function(k, ei) {
+    var row = b.rooms.length + ei + 2, a0 = extRows[k][0];
+    h += '<div class="rm-rn ext" style="grid-column:1;grid-row:' + row + ';" title="غرفة مورد — حجز الشراء #' + escapeHtmlAttr(a0.purchaseId) + '">' + escapeHtml(a0.roomNo) + '<small>مورد #' + escapeHtml(a0.purchaseId) + '</small></div>';
+    for (var j = 0; j < days; j++) {
+      var iso3 = _rmAdd_(from, j), on = extRows[k].some(function(a) { return iso3 >= a.ciIso && iso3 < a.coIso; });
+      h += '<div class="rm-c' + (sq ? (on ? ' st-buy' : ' st-free') : '') + '" style="grid-column:' + (j + 2) + ';grid-row:' + row + ';"></div>';
+    }
+    if (!sq) extRows[k].forEach(function(a) { h += _rmBarHtml_(a, from, days, row); });
+  });
   rack.innerHTML = h;
-  var keys = sq ? ['free', 'occ', 'arr', 'dep', 'ooo', 'off'] : ['occ', 'ooo'];
-  document.getElementById('rm_legend').innerHTML = keys.map(function(k) { return '<span><i style="background:' + (k === 'ooo' && !sq ? 'repeating-linear-gradient(135deg,#8b8f8c 0 4px,#b3b6b4 4px 8px)' : _RM_ST_COL[k]) + ';' + (k === 'free' ? 'border:1px solid #cfe5d6;' : '') + '"></i>' + (k === 'occ' && !sq ? 'حجز مسكّن (اضغط لفتح التسكين)' : _RM_ST[k]) + '</span>'; }).join('') + (!sq ? '<span><i style="background:repeating-linear-gradient(135deg,#c2410c 0 4px,#9a3412 4px 8px)"></i>تغيّرت تواريخه بعد التسكين</span>' : '');
+  var keys = sq ? ['free', 'occ', 'arr', 'dep', 'ext', 'lend', 'buy', 'ooo', 'off'] : ['occ', 'ext', 'lend', 'buy', 'ooo'];
+  document.getElementById('rm_legend').innerHTML = keys.map(function(k) { return '<span><i style="background:' + (k === 'ooo' && !sq ? 'repeating-linear-gradient(135deg,#8b8f8c 0 4px,#b3b6b4 4px 8px)' : _RM_ST_COL[k]) + ';' + (k === 'free' ? 'border:1px solid #cfe5d6;' : '') + '"></i>' + (k === 'occ' && !sq ? 'حجز مسكّن (✓ وصل · ⎋ خرج — اضغط لفتح التسكين)' : _RM_ST[k]) + '</span>'; }).join('') + (!sq ? '<span><i style="border:2px dashed #c2410c;background:#fff7ed;"></i>تغيّرت تواريخه بعد التسكين</span>' : '');
   // موقف اليوم
   var inWin = dayIso >= from && dayIso < _rmAdd_(from, days), dt2 = _rmD_(dayIso);
   document.getElementById('rm_day_title').innerText = '📍 موقف الغرف يوم ' + _rmFmt_(dayIso) + ' (' + wd[dt2.getDay()] + ')' + (inWin ? '' : ' — خارج فترة العرض، غيّر «من تاريخ»');
@@ -7475,7 +7530,7 @@ function rmRender() {
   document.getElementById('rm_tiles').innerHTML = inWin ? b.rooms.map(function(r) {
     var st = _rmStatus_(r, dayIso, abr); cnt[st] = (cnt[st] || 0) + 1;
     var a = (abr[r.roomId] || []).filter(function(x) { return dayIso >= x.ciIso && dayIso <= x.coIso; }).sort(function(x, y) { return x.ciIso === dayIso ? -1 : 1; })[0];
-    return '<div class="rm-tile st-' + st + '"><b>' + escapeHtml(r.roomNo) + '</b>' + _RM_ST[st] + (a && st !== 'free' && st !== 'ooo' && st !== 'off' ? ' #' + escapeHtml(a.bookingId) + '<br>' + a.pax + ' أفراد' : '') + '</div>';
+    return '<div class="rm-tile st-' + st + '"><b>' + escapeHtml(r.roomNo) + '</b>' + _RM_ST[st] + (a && st !== 'free' && st !== 'ooo' && st !== 'off' ? (a.kind === 'lend' ? '<br>' + escapeHtml(a.client) : ' #' + escapeHtml(a.bookingId) + '<br>' + a.pax + ' أفراد' + (a.status === 'in' ? ' ✓' : '')) : '') + '</div>';
   }).join('') : '';
 }
 // ── الإعدادات ──
@@ -7583,12 +7638,17 @@ function rmResuggest() {
 }
 // first=true: عند الفتح يُعرض التسكين المحفوظ إن وُجد، وإلا الاقتراح العادل
 function _rmSugApply_(s, first) {
-  _rm.sug = s; _rm.sel = {};
+  _rm.sug = s; _rm.sel = {}; _rm.ext = {}; _rm.stEdit = null;
   var src = (first && s.current.length) ? s.current : s.proposal;
-  src.forEach(function(x) { _rm.sel[x.roomId] = x.pax; });
+  src.forEach(function(x) {
+    if (x.kind === 'ext') { var k = 'EXT|' + x.purchaseId + '|' + x.roomNo; _rm.ext[k] = { roomNo: x.roomNo, beds: x.beds, purchaseId: x.purchaseId }; _rm.sel[k] = x.pax; }
+    else _rm.sel[x.roomId] = x.pax;
+  });
+  if (!first && s.current.length) s.current.forEach(function(x) { if (x.kind === 'ext') { var k = 'EXT|' + x.purchaseId + '|' + x.roomNo; _rm.ext[k] = { roomNo: x.roomNo, beds: x.beds, purchaseId: x.purchaseId }; } });
   if (first) {
     document.getElementById('rma_avg').value = s.avg || ''; document.getElementById('rma_ref').value = s.hotelRef || ''; document.getElementById('rma_notes').value = s.notes || '';
     var byNo = {}; (s.free || []).forEach(function(f) { byNo[f.roomNo] = f.roomId; });
+    Object.keys(_rm.ext).forEach(function(k) { byNo[_rm.ext[k].roomNo] = k; });
     _rm.guests = {}; // تُحمَّل من المحفوظ (لا تكرار بعد الحفظ)؛ حالة إظهار القسم تبقى كما اختارها المستخدم
     (s.guests || []).forEach(function(g) { var id = byNo[g.roomNo]; if (id) (_rm.guests[id] = _rm.guests[id] || []).push({ name: g.name, passport: g.passport }); });
   }
@@ -7600,30 +7660,41 @@ function _rmSugApply_(s, first) {
     document.getElementById('rma_save').style.display = canSave ? '' : 'none';
     document.getElementById('rma_clear').style.display = (s.current.length && _permCan('rooming', 'canDelete')) ? '' : 'none';
   }
+  document.getElementById('rma_ext_btn').style.display = (s.mode === 'booking' && (s.purchases || []).length) ? '' : 'none';
+  document.getElementById('rma_ext_form').style.display = 'none';
   if (!s.roomsDefined) _rmErr_('rmaError', 'لا توجد غرف مسجّلة لهذا الفندق' + (s.scope === 'contract' ? ' / التعاقد' : '') + ' — عرّفها من «غرف الفندق».');
-  _rmAssignRender_();
+  _rmAssignRender_(); _rmStatusRender_();
 }
 function _rmNeed_() { return _rm.sug ? _rm.sug.rooms : 0; }
+function _rmRoomInfo_(id) {
+  if (_rm.ext[id]) { var e = _rm.ext[id]; return { roomId: id, roomNo: e.roomNo, beds: e.beds, type: _rmType_(e.beds), ext: true, purchaseId: e.purchaseId }; }
+  return ((_rm.sug && _rm.sug.free) || []).filter(function(x) { return x.roomId === id; })[0] || null;
+}
 function _rmAssignRender_() {
   var s = _rm.sug; if (!s) return;
   var free = (s.free || []).slice(), pIdx = {};
   (s.proposal || []).forEach(function(p, i) { pIdx[p.roomId] = i; });
   free.sort(function(a, b) { var sa = _rm.sel[a.roomId] !== undefined ? 0 : 1, sb = _rm.sel[b.roomId] !== undefined ? 0 : 1; if (sa !== sb) return sa - sb; var x = parseFloat(a.roomNo), y = parseFloat(b.roomNo); return (!isNaN(x) && !isNaN(y) && x !== y) ? x - y : String(a.roomNo).localeCompare(String(b.roomNo)); });
-  document.getElementById('rma_body').innerHTML = free.length ? free.map(function(f) {
+  var extKeys = Object.keys(_rm.ext);
+  var extHtml = extKeys.map(function(k) {
+    var e = _rm.ext[k], on = _rm.sel[k] !== undefined;
+    return '<tr class="' + (on ? 'on' : '') + '"><td style="text-align:center;"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="rmToggleRoom(\'' + escapeHtmlAttr(k) + '\',this.checked)"></td><td><b>' + escapeHtml(e.roomNo) + '</b> <span style="color:#a21caf;font-size:7pt;">غرفة مورد</span></td><td>' + escapeHtml(_rmType_(e.beds)) + '</td><td style="text-align:center;">' + e.beds + '</td>'
+      + '<td><input type="number" min="1" max="' + e.beds + '" step="1" value="' + (on ? _rm.sel[k] : '') + '"' + (on ? '' : ' disabled') + ' onchange="rmSetPax(\'' + escapeHtmlAttr(k) + '\',this)"></td><td style="font-size:7.3pt;color:#a21caf;">حجز الشراء #' + escapeHtml(e.purchaseId) + '</td></tr>';
+  }).join('');
+  document.getElementById('rma_body').innerHTML = (extHtml + free.map(function(f) {
     var on = _rm.sel[f.roomId] !== undefined, gap = (f.gapBefore === 0 ? 'تفرغ يوم الوصول' : f.gapBefore >= 30 ? 'فاضية قبلها' : 'فاضية ' + f.gapBefore + ' ليلة قبلها') + (f.gapAfter === 0 ? ' · بعدها حجز مباشرة' : '');
     return '<tr class="' + (on ? 'on' : '') + '"><td style="text-align:center;"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="rmToggleRoom(\'' + escapeHtmlAttr(f.roomId) + '\',this.checked)"></td><td><b>' + escapeHtml(f.roomNo) + '</b>' + (pIdx[f.roomId] !== undefined ? ' <span style="color:#b45309;font-size:7pt;">مقترحة</span>' : '') + '</td><td>' + escapeHtml(f.type) + '</td><td style="text-align:center;">' + f.beds + '</td>'
       + '<td><input type="number" min="1" max="' + f.beds + '" step="1" value="' + (on ? _rm.sel[f.roomId] : '') + '"' + (on ? '' : ' disabled') + ' onchange="rmSetPax(\'' + escapeHtmlAttr(f.roomId) + '\',this)"></td><td style="font-size:7.3pt;color:var(--clr-muted);">' + gap + '</td></tr>';
-  }).join('') : '<tr><td colspan="6" style="text-align:center;padding:14px;color:var(--clr-danger);">لا توجد غرف متاحة طوال الفترة.</td></tr>';
-  var ids = Object.keys(_rm.sel), pax = 0, beds = 0, bm = {};
-  free.forEach(function(f) { bm[f.roomId] = f; });
-  ids.forEach(function(id) { pax += Number(_rm.sel[id]) || 0; beds += (bm[id] || {}).beds || 0; });
+  }).join('')) || '<tr><td colspan="6" style="text-align:center;padding:14px;color:var(--clr-danger);">لا توجد غرف متاحة طوال الفترة.</td></tr>';
+  var ids = Object.keys(_rm.sel), pax = 0, beds = 0;
+  ids.forEach(function(id) { var i = _rmRoomInfo_(id); pax += Number(_rm.sel[id]) || 0; beds += (i || {}).beds || 0; });
   var need = _rmNeed_();
   document.getElementById('rma_sum').innerHTML = '<span' + (ids.length < need ? ' class="bad"' : '') + '>الغرف: ' + ids.length + ' من ' + need + '</span><span>الأفراد: ' + pax + (s.total ? ' (المستهدف ' + s.total + ')' : '') + '</span><span>الأسرّة: ' + beds + '</span><span>المتاح طوال الفترة: ' + free.length + ' غرفة</span>'
-    + (free.length < need ? '<span class="bad">⚠️ المتاح أقل من المطلوب: يُكمَل لاحقاً بغرف حجز شراء</span>' : '');
+    + (free.length + extKeys.length < need ? '<span class="bad">⚠️ المتاح أقل من المطلوب: أضف غرف مورد من حجز شراء</span>' : '');
   _rmGuestsRender_();
 }
 function rmToggleRoom(id, on) {
-  var f = ((_rm.sug && _rm.sug.free) || []).filter(function(x) { return x.roomId === id; })[0]; if (!f) return;
+  var f = _rmRoomInfo_(id); if (!f) return;
   if (on) {
     if (Object.keys(_rm.sel).length >= _rmNeed_()) { showToast('عدد الغرف المطلوب ' + _rmNeed_() + ' — ألغِ اختيار غرفة أولاً.', 'warning'); _rmAssignRender_(); return; }
     _rm.sel[id] = f.beds; // الأفراد = أسرّة الغرفة تلقائياً
@@ -7631,7 +7702,7 @@ function rmToggleRoom(id, on) {
   _rmAssignRender_();
 }
 function rmSetPax(id, el) {
-  var f = ((_rm.sug && _rm.sug.free) || []).filter(function(x) { return x.roomId === id; })[0]; if (!f) return;
+  var f = _rmRoomInfo_(id); if (!f) return;
   var v = parseInt(el.value, 10); if (!(v >= 1)) v = 1; if (v > f.beds) { v = f.beds; showToast('غرفة ' + f.roomNo + ' (' + f.type + '): الحد الأقصى ' + f.beds + ' أفراد.', 'warning'); }
   _rm.sel[id] = v; _rmAssignRender_();
 }
@@ -7648,11 +7719,10 @@ function _rmGuestsRender_() {
   note.innerText = _rm.guestsShown ? 'ظاهر: يُطبع مع نموذج التسكين' : 'مطوي: لا يُطبع (البيانات المدخلة محفوظة)';
   box.style.display = _rm.guestsShown ? '' : 'none';
   if (!_rm.guestsShown) return;
-  var bm = {}; ((_rm.sug && _rm.sug.free) || []).forEach(function(f) { bm[f.roomId] = f; });
   var ids = Object.keys(_rm.sel);
   box.innerHTML = ids.length ? '<div style="overflow-x:auto;"><table class="data-table rm-tbl" style="width:100%;margin-top:6px;"><thead><tr><th>الغرفة</th><th>اسم النزيل</th><th>رقم الجواز</th></tr></thead><tbody>' + ids.map(function(id) {
-    var n = Number(_rm.sel[id]) || 0, list = _rm.guests[id] || [], o = '';
-    for (var k = 0; k < n; k++) { var g = list[k] || {}; o += '<tr data-r="' + escapeHtmlAttr(id) + '" data-k="' + k + '"><td>' + (k === 0 ? '<b>' + escapeHtml((bm[id] || {}).roomNo || '') + '</b>' : '') + '</td><td><input type="text" data-g="n" maxlength="100" value="' + escapeHtmlAttr(g.name || '') + '"></td><td><input type="text" data-g="p" maxlength="30" value="' + escapeHtmlAttr(g.passport || '') + '"></td></tr>'; }
+    var n = Number(_rm.sel[id]) || 0, list = _rm.guests[id] || [], o = '', info = _rmRoomInfo_(id) || {};
+    for (var k = 0; k < n; k++) { var g = list[k] || {}; o += '<tr data-r="' + escapeHtmlAttr(id) + '" data-k="' + k + '"><td>' + (k === 0 ? '<b>' + escapeHtml(info.roomNo || '') + '</b>' : '') + '</td><td><input type="text" data-g="n" maxlength="100" value="' + escapeHtmlAttr(g.name || '') + '"></td><td><input type="text" data-g="p" maxlength="30" value="' + escapeHtmlAttr(g.passport || '') + '"></td></tr>'; }
     return o;
   }).join('') + '</tbody></table></div>' : '<div style="font-size:8pt;color:var(--clr-muted);padding:6px 0;">اختر الغرف أولاً.</div>';
 }
@@ -7661,12 +7731,13 @@ function rmSaveAssign() {
   _rmErr_('rmaError', ''); _rmGuestsCollect_();
   var ids = Object.keys(_rm.sel); if (!ids.length) { _rmErr_('rmaError', 'اختر غرفة واحدة على الأقل.'); return; }
   var guests = [];
-  ids.forEach(function(id) { (_rm.guests[id] || []).slice(0, Number(_rm.sel[id]) || 0).forEach(function(g) { if (g && (String(g.name || '').trim() || String(g.passport || '').trim())) guests.push({ roomId: id, name: g.name, passport: g.passport }); }); });
-  var data = { rooms: ids.map(function(id) { return { roomId: id, pax: _rm.sel[id] }; }), hotelRef: _rmVal_('rma_ref'), notes: _rmVal_('rma_notes'), avg: _rmVal_('rma_avg'), guests: guests };
+  ids.forEach(function(id) { var info = _rmRoomInfo_(id) || {}; (_rm.guests[id] || []).slice(0, Number(_rm.sel[id]) || 0).forEach(function(g) { if (g && (String(g.name || '').trim() || String(g.passport || '').trim())) guests.push(info.ext ? { roomNo: info.roomNo, name: g.name, passport: g.passport } : { roomId: id, name: g.name, passport: g.passport }); }); });
+  var rooms = ids.map(function(id) { var info = _rmRoomInfo_(id) || {}; return info.ext ? { ext: true, roomNo: info.roomNo, beds: info.beds, purchaseId: info.purchaseId, pax: _rm.sel[id] } : { roomId: id, pax: _rm.sel[id] }; });
+  var data = { rooms: rooms, hotelRef: _rmVal_('rma_ref'), notes: _rmVal_('rma_notes'), avg: _rmVal_('rma_avg'), guests: guests };
   _lockSubmit('rma_save');
   google.script.run.withSuccessHandler(function(s) {
     _unlockSubmit('rma_save'); _rmSugApply_(s, true); showToast('تم حفظ تسكين الحجز #' + _rm.bookingId + ' على ' + s.current.length + ' غرف.', 'success');
-    if (document.getElementById('Rooming_Screen').classList.contains('active-screen')) rmLoad();
+    _rmAfterChange_();
   }).withFailureHandler(function(e) { _unlockSubmit('rma_save'); _rmErr_('rmaError', e.message || String(e)); }).saveRoomAssignment(_rm.bookingId, data, sessionUser.username);
 }
 function rmClearAssign() {
@@ -7708,13 +7779,12 @@ function _rmNoticeDoc_(d, showGuests) {
 function _rmNoticeData_() {
   var s = _rm.sug; if (!s) return null;
   _rmGuestsCollect_();
-  var bm = {}; (s.free || []).forEach(function(f) { bm[f.roomId] = f; });
-  var ids = Object.keys(_rm.sel).sort(function(a, b) { var x = parseFloat((bm[a] || {}).roomNo), y = parseFloat((bm[b] || {}).roomNo); return (!isNaN(x) && !isNaN(y)) ? x - y : 0; });
+  var ids = Object.keys(_rm.sel).sort(function(a, b) { var x = parseFloat((_rmRoomInfo_(a) || {}).roomNo), y = parseFloat((_rmRoomInfo_(b) || {}).roomNo); return (!isNaN(x) && !isNaN(y)) ? x - y : 0; });
   var guests = [];
-  ids.forEach(function(id) { (_rm.guests[id] || []).slice(0, Number(_rm.sel[id]) || 0).forEach(function(g) { if (g && (g.name || g.passport)) guests.push({ roomNo: (bm[id] || {}).roomNo, name: g.name, passport: g.passport }); }); });
+  ids.forEach(function(id) { var info = _rmRoomInfo_(id) || {}; (_rm.guests[id] || []).slice(0, Number(_rm.sel[id]) || 0).forEach(function(g) { if (g && (g.name || g.passport)) guests.push({ roomNo: info.roomNo, name: g.name, passport: g.passport }); }); });
   var bk = s.booking || {};
   return { client: s.mode === 'booking' ? bk.client : (_rmVal_('rmp_client') || '—'), hotel: s.hotel, bookingId: bk.bookingId || '', hotelRef: _rmVal_('rma_ref'), ciIso: s.fromIso, coIso: s.toIso, nights: s.nights,
-    rooms: ids.map(function(id) { var f = bm[id] || {}; return { roomNo: f.roomNo, beds: f.beds, pax: Number(_rm.sel[id]) || 0 }; }), guests: guests };
+    rooms: ids.map(function(id) { var f = _rmRoomInfo_(id) || {}; return { roomNo: f.roomNo, beds: f.beds, pax: Number(_rm.sel[id]) || 0 }; }), guests: guests };
 }
 function rmNoticeOutput() {
   var d = _rmNoticeData_(); if (!d || !d.rooms.length) { _rmErr_('rmaError', 'اختر الغرف أولاً لإصدار النموذج.'); return; }
@@ -7790,6 +7860,231 @@ function _rmImageReady_(blob, fileName, w, h) {
 }
 function rmImageShare() { var i = _rm.img; if (!i || !i.file) return; navigator.share({ files: [i.file], title: i.name }).catch(function() {}); }
 function rmImageClose() { document.getElementById('RmImage_Modal').classList.remove('open'); }
+
+// ═══ V3.89 — التسكين المرحلة 2: أشرطة الرف، المنتقي التنبؤي، حالة الغرف، غرف المورد والإعارة، التأكيد اليومي ═══
+function _rmBarHtml_(a, from, days, row) {
+  var s = Math.max(0, _rmDiff_(from, a.ciIso)), e = Math.min(days, _rmDiff_(from, a.coIso)); if (e <= s) return '';
+  var h = '', icon = a.status === 'in' ? '✓ ' : (a.status === 'out' ? '⎋ ' : '');
+  if (a.kind === 'lend') {
+    return '<div class="rm-bar lend" style="grid-column:' + (s + 2) + '/' + (e + 2) + ';grid-row:' + row + ';" title="' + escapeHtmlAttr(a.client + ' · ' + _rmFmt_(a.ciIso) + ' ← ' + _rmFmt_(a.coIso)) + '" onclick="rmOpenSupplier(\'' + escapeHtmlAttr(a.bookingId) + '\')">🤝 ' + escapeHtml(a.client) + '</div>';
+  }
+  var lbl = icon + '#' + a.bookingId + ' · ' + a.client + ' · ' + a.pax + ' أفراد';
+  var mainEnd = a.extended ? Math.min(e, _rmDiff_(from, a.bookingCoIso)) : e;
+  var tip = escapeHtmlAttr(lbl + ' · ' + _rmFmt_(a.ciIso) + ' ← ' + _rmFmt_(a.coIso) + (a.extended ? ' (تمديد بعد ' + _rmFmt_(a.bookingCoIso) + ')' : '') + (a.early ? ' (خروج مبكر)' : '') + (a.hotelRef ? ' · حجز الفندق ' + a.hotelRef : ''));
+  var cls = 'rm-bar' + (a.kind === 'ext' ? ' buy' : '') + (a.datesChanged ? ' chg' : '') + (a.status === 'out' ? ' done' : '');
+  if (mainEnd > s) h += '<div class="' + cls + '" style="grid-column:' + (s + 2) + '/' + (mainEnd + 2) + ';grid-row:' + row + ';" title="' + tip + '" onclick="rmOpenAssign(\'' + escapeHtmlAttr(a.bookingId) + '\')">' + escapeHtml(lbl) + '</div>';
+  if (a.extended && e > Math.max(s, mainEnd)) h += '<div class="rm-bar extn" style="grid-column:' + (Math.max(s, mainEnd) + 2) + '/' + (e + 2) + ';grid-row:' + row + ';" title="' + tip + '" onclick="rmOpenAssign(\'' + escapeHtmlAttr(a.bookingId) + '\')">⏩ تمديد #' + escapeHtml(a.bookingId) + '</div>';
+  return h;
+}
+// ── المنتقي التنبؤي للحجوزات ──
+function _rmPickItems_() {
+  var b = _rm.board; if (!b) return [];
+  var q = (_rmVal_('rm_pick_q') || '').trim().toLowerCase(), scope = _rmVal_('rm_pick_scope') || 'tomorrow', kind = _rmVal_('rm_pick_kind') || 'pending';
+  var today = b.todayIso, start = scope === 'tomorrow' ? _rmAdd_(today, 1) : scope === 'today' ? today : scope === 'month' ? today.slice(0, 8) + '01' : '';
+  return (b.bookings || []).filter(function(x) {
+    if (kind === 'purchase') { if (!x.purchase) return false; }
+    else { if (x.purchase) return false; if (kind === 'pending' && x.assigned >= x.rooms) return false; }
+    if (q) {
+      var sd = function(iso) { var d = _rmD_(iso); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
+      var hay = ('#' + x.bookingId + ' ' + x.client + ' ' + _rmFmt_(x.ciIso) + ' ' + _rmFmt_(x.coIso) + ' ' + sd(x.ciIso) + ' ' + sd(x.coIso) + ' ' + x.ciIso + ' ' + x.coIso).toLowerCase();
+      return q.split(/\s+/).every(function(t) { return hay.indexOf(t) > -1; });
+    }
+    return !start || x.ciIso >= start;
+  }).sort(function(x, y) { return x.ciIso < y.ciIso ? -1 : x.ciIso > y.ciIso ? 1 : _rmNatCmp_(x.bookingId, y.bookingId); }); // تصاعدي بتاريخ الدخول
+}
+function _rmNatCmp_(a, b) { var x = parseFloat(a), y = parseFloat(b); return (!isNaN(x) && !isNaN(y) && x !== y) ? x - y : String(a).localeCompare(String(b)); }
+function rmPickRender(silent) {
+  var items = _rmPickItems_(), list = document.getElementById('rm_pick_list'), cnt = document.getElementById('rm_pick_count');
+  if (!list) return;
+  var kind = _rmVal_('rm_pick_kind') || 'pending';
+  if (cnt) cnt.innerText = items.length + (kind === 'purchase' ? ' حجز شراء' : kind === 'pending' ? ' حجز يحتاج تسكيناً' : ' حجز');
+  var shown = items.slice(0, 60);
+  list.innerHTML = shown.length ? shown.map(function(x) {
+    var st = x.purchase ? '<span class="rm-pk-st buy">شراء ' + Math.abs(x.rooms) + ' غرفة</span>' : '<span class="rm-pk-st' + (x.assigned >= x.rooms ? ' ok' : '') + '">' + x.assigned + '/' + x.rooms + '</span>';
+    return '<div class="rm-pk-item" onmousedown="event.preventDefault()" onclick="rmPickChoose(\'' + escapeHtmlAttr(x.bookingId) + '\',' + (x.purchase ? 'true' : 'false') + ')"><b>#' + escapeHtml(x.bookingId) + '</b><span class="rm-pk-c">' + escapeHtml(x.client) + '</span><span class="rm-pk-d">' + _rmFmt_(x.ciIso) + ' ← ' + _rmFmt_(x.coIso) + '</span>' + st + '</div>';
+  }).join('') + (items.length > shown.length ? '<div class="rm-pk-more">+' + (items.length - shown.length) + ' — اكتب للتضييق</div>' : '') : '<div class="rm-pk-more">لا توجد نتائج' + ((_rmVal_('rm_pick_q') || '').trim() ? '' : ' — جرّب «كل التواريخ» أو «الكل»') + '</div>';
+  if (!silent) list.style.display = '';
+}
+function rmPickOpen() { rmPickRender(); document.getElementById('rm_pick_list').style.display = ''; }
+function rmPickClose() { setTimeout(function() { var l = document.getElementById('rm_pick_list'); if (l) l.style.display = 'none'; }, 150); }
+function rmPickKey(ev) { if (ev.key === 'Enter') { var it = _rmPickItems_()[0]; if (it) rmPickChoose(it.bookingId, it.purchase); } else if (ev.key === 'Escape') rmPickClose(); }
+function rmPickChoose(id, purchase) { document.getElementById('rm_pick_list').style.display = 'none'; document.getElementById('rm_pick_q').value = ''; document.getElementById('rm_pick_q').blur(); if (purchase) rmOpenSupplier(id); else rmOpenAssign(id); }
+// ── حالة الغرف داخل نافذة التسكين ──
+function _rmStatusRender_() {
+  var box = document.getElementById('rma_status'), s = _rm.sug;
+  if (!box) return;
+  if (!s || s.mode !== 'booking' || !s.current.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  var can = _permCan('rooming', 'canEdit'), bk = s.booking, today = s.todayIso, ed = _rm.stEdit;
+  var badge = function(x) {
+    var t = _RM_STATUS_LBL[x.status] || x.status, extra = '';
+    if (x.actualTo && x.actualTo > bk.coIso) extra = ' · ممدد حتى ' + _rmFmt_(x.actualTo); else if (x.actualTo && x.actualTo < bk.coIso) extra = ' · خرج مبكراً ' + _rmFmt_(x.actualTo);
+    return '<span class="rm-stb st-' + x.status + '">' + t + '</span><span style="font-size:7.3pt;color:var(--clr-muted);">' + extra + (x.checkedInAt ? ' · دخل ' + x.checkedInAt : '') + (x.checkedOutAt ? ' · خرج ' + x.checkedOutAt : '') + '</span>';
+  };
+  var btn = function(id, act, lbl, cls) { return '<button type="button" class="btn-secondary' + (cls ? ' ' + cls : '') + '" style="font-size:7.5pt;padding:3px 8px;" onclick="rmStatusAct(\'' + escapeHtmlAttr(id) + '\',\'' + act + '\')">' + lbl + '</button> '; };
+  var rows = s.current.map(function(x) {
+    var acts = '';
+    if (can) {
+      if (ed && ed.assignId === x.assignId) {
+        var min = ed.action === 'extend' ? _rmAdd_(x.actualTo || bk.coIso, 1) : _rmAdd_(bk.ciIso, 1), max = ed.action === 'early' ? _rmAdd_(bk.coIso, -1) : '';
+        acts = '<input type="date" id="rma_st_date" min="' + min + '"' + (max ? ' max="' + max + '"' : '') + ' value="' + (ed.action === 'early' ? (today < bk.coIso && today > bk.ciIso ? today : min) : min) + '" style="min-height:30px;"> '
+          + '<button type="button" class="btn-primary-dark" style="font-size:7.5pt;padding:3px 9px;" onclick="rmStatusConfirm()">تأكيد ' + (ed.action === 'extend' ? 'التمديد' : 'الخروج المبكر') + '</button> <button type="button" class="btn-secondary" style="font-size:7.5pt;padding:3px 8px;" onclick="_rm.stEdit=null;_rmStatusRender_()">إلغاء</button>';
+      } else if (x.status === 'planned') acts = (today >= bk.ciIso ? btn(x.assignId, 'in', '✓ وصل') : '') + btn(x.assignId, 'noshow', 'لم يحضر', 'rm-red');
+      else if (x.status === 'in') acts = btn(x.assignId, 'out', '⎋ خرج') + btn(x.assignId, 'extend', '⏩ مدد') + (bk.nights > 1 ? btn(x.assignId, 'early', '⏪ خروج مبكر') : '');
+      else acts = btn(x.assignId, 'undo', '↩ تراجع');
+    }
+    return '<tr><td><b>' + escapeHtml(x.roomNo) + '</b>' + (x.kind === 'ext' ? ' <span style="color:#a21caf;font-size:7pt;">مورد</span>' : '') + '</td><td>' + x.pax + '</td><td>' + badge(x) + '</td><td style="white-space:nowrap;">' + acts + '</td></tr>';
+  }).join('');
+  var anyPlanned = s.current.some(function(x) { return x.status === 'planned'; }), anyIn = s.current.some(function(x) { return x.status === 'in'; });
+  box.style.display = '';
+  box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><b style="font-size:8.5pt;">🧾 حالة الغرف (الوصول والمغادرة)</b><span>'
+    + (can && anyPlanned && today >= bk.ciIso ? '<button type="button" class="btn-primary-dark" style="font-size:7.5pt;padding:4px 10px;" onclick="rmStatusAll(\'in\')">✓ تأكيد وصول الكل</button> ' : '')
+    + (can && anyIn ? '<button type="button" class="btn-secondary" style="font-size:7.5pt;padding:4px 10px;" onclick="rmStatusAll(\'out\')">⎋ تأكيد خروج الكل</button>' : '') + '</span></div>'
+    + '<div style="overflow-x:auto;"><table class="data-table rm-tbl" style="width:100%;"><thead><tr><th>الغرفة</th><th>الأفراد</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
+function rmStatusAct(assignId, action) {
+  if (action === 'extend' || action === 'early') { _rm.stEdit = { assignId: assignId, action: action }; _rmStatusRender_(); return; }
+  var go = function() { _rmStatusSend_([{ assignId: assignId, action: action }]); };
+  if (action === 'noshow') showConfirm('تسجيل الغرفة «لم يحضر»؟ ستتحرر الغرفة لكل ليالي الحجز.', go); else go();
+}
+function rmStatusConfirm() {
+  var ed = _rm.stEdit, d = _rmVal_('rma_st_date'); if (!ed) return;
+  if (!d) { _rmErr_('rmaError', 'اختر التاريخ.'); return; }
+  _rmStatusSend_([{ assignId: ed.assignId, action: ed.action, date: d }]);
+}
+function rmStatusAll(action) {
+  var s = _rm.sug; if (!s) return;
+  var ops = s.current.filter(function(x) { return action === 'in' ? x.status === 'planned' : x.status === 'in'; }).map(function(x) { return { assignId: x.assignId, action: action }; });
+  if (ops.length) _rmStatusSend_(ops);
+}
+function _rmStatusSend_(ops) {
+  _rmErr_('rmaError', '');
+  google.script.run.withSuccessHandler(function(res) {
+    _rmSugApply_(res, true);
+    if (res.conflicts && res.conflicts.length) showAppAlert('⚠️ التمديد يتعارض مع حجوزات مسكّنة على نفس الغرفة:\n' + res.conflicts.map(function(c) { return 'غرفة ' + c.roomNo + ' — حجز #' + c.bookingId + ' (' + c.client + ') يدخل ' + _rmFmt_(c.ciIso); }).join('\n') + '\nأعد تسكين هذه الحجوزات على غرف أخرى.');
+    else showToast('تم تحديث حالة الغرف.', 'success');
+    _rmAfterChange_();
+  }).withFailureHandler(function(e) { _rmErr_('rmaError', e.message || String(e)); }).updateRoomStatus(_rm.bookingId, ops, sessionUser.username);
+}
+function _rmAfterChange_() {
+  if (document.getElementById('Rooming_Screen').classList.contains('active-screen')) rmLoad();
+  rmDueRefresh();
+}
+// ── إضافة غرفة مورد (من حجز شراء) ──
+function rmExtShow() {
+  var s = _rm.sug; if (!s) return;
+  document.getElementById('rma_ext_pid').innerHTML = (s.purchases || []).map(function(p) { return '<option value="' + escapeHtmlAttr(p.bookingId) + '">#' + escapeHtml(p.bookingId) + ' — ' + escapeHtml(p.client) + ' (' + p.rooms + ' غرفة · ' + _rmFmt_(p.ciIso) + ' ← ' + _rmFmt_(p.coIso) + ')</option>'; }).join('');
+  document.getElementById('rma_ext_no').value = ''; document.getElementById('rma_ext_form').style.display = '';
+}
+function rmExtAdd() {
+  var pid = _rmVal_('rma_ext_pid'), no = _rmVal_('rma_ext_no').trim(), beds = parseInt(_rmVal_('rma_ext_beds'), 10) || 0;
+  if (!pid || !no) { _rmErr_('rmaError', 'اختر حجز الشراء واكتب رقم غرفة المورد.'); return; }
+  var k = 'EXT|' + pid + '|' + no; if (_rm.ext[k]) { _rmErr_('rmaError', 'غرفة المورد ' + no + ' مضافة بالفعل.'); return; }
+  _rmErr_('rmaError', '');
+  _rm.ext[k] = { roomNo: no, beds: beds, purchaseId: pid };
+  if (Object.keys(_rm.sel).length < _rmNeed_()) _rm.sel[k] = beds;
+  document.getElementById('rma_ext_form').style.display = 'none';
+  _rmAssignRender_();
+}
+// ── غرف المورد والإعارة (حجز الشراء) ──
+function rmOpenSupplier(pid) {
+  _rm.sup = { pid: String(pid), data: null };
+  document.getElementById('rmsup_title').innerText = '🤝 غرف المورد والإعارة — حجز الشراء #' + pid;
+  document.getElementById('rmsup_body').innerHTML = '<div style="padding:14px;color:var(--clr-muted);">جاري التحميل...</div>';
+  _rmErr_('rmsupError', '');
+  document.getElementById('RmSupplier_Modal').classList.add('open');
+  google.script.run.withSuccessHandler(_rmSupRender_).withFailureHandler(function(e) { _rmErr_('rmsupError', e.message || String(e)); }).getSupplierExchange(pid, sessionUser.username);
+}
+function _rmSupRender_(d) {
+  _rm.sup.data = d;
+  var p = d.purchase, bal = d.balance, can = _permCan('rooming', 'canEdit'), del = _permCan('rooming', 'canDelete');
+  var card = function(l, v, c) { return '<div class="rm-sup-c"><span>' + l + '</span><b style="color:' + (c || 'var(--clr-primary-dark)') + ';">' + v + '</b></div>'; };
+  var rooms = (_rm.board && _rm.board.rooms) || [];
+  var html = '<div style="font-size:8.5pt;margin-bottom:8px;"><b>' + escapeHtml(p.client) + '</b> · ' + escapeHtml(p.hotel) + ' · ' + p.rooms + ' غرفة · ' + _rmFmt_(p.ciIso) + ' ← ' + _rmFmt_(p.coIso) + ' (' + p.nights + ' ليلة)</div>'
+    + '<div class="rm-sup-cards">' + card('ليالٍ مشتراة', d.boughtNights) + card('ليالٍ استخدمها نزلاؤنا', d.usedNights) + card('مطلوب إعارتها', d.owedNights, '#b45309') + card('أُعيرت', d.lentNights, '#7c3aed')
+    + card('الرصيد', bal > 0 ? 'باقي ' + bal + ' ليلة للمورد' : (bal < 0 ? 'أعرنا زيادة ' + (-bal) : 'متوازن ✓'), bal > 0 ? '#b91c1c' : '#15803d') + '</div>'
+    + '<h4 style="margin:10px 0 4px;font-size:9pt;">🛏 نزلاؤنا في غرف المورد</h4>'
+    + (d.uses.length ? '<table class="data-table rm-tbl" style="width:100%;"><thead><tr><th>غرفة المورد</th><th>الحجز</th><th>العميل</th><th>الفترة</th><th>الليالي</th></tr></thead><tbody>' + d.uses.map(function(u) { return '<tr><td><b>' + escapeHtml(u.roomNo) + '</b></td><td><a href="javascript:void(0)" onclick="document.getElementById(\'RmSupplier_Modal\').classList.remove(\'open\');rmOpenAssign(\'' + escapeHtmlAttr(u.bookingId) + '\')">#' + escapeHtml(u.bookingId) + '</a></td><td>' + escapeHtml(u.client) + '</td><td>' + _rmFmt_(u.ciIso) + ' ← ' + _rmFmt_(u.coIso) + '</td><td>' + u.nights + '</td></tr>'; }).join('') + '</tbody></table>' : '<div style="font-size:8pt;color:var(--clr-muted);">لم يُسكَّن أحد في غرف هذا المورد بعد — من نافذة تسكين أي حجز: «➕ غرفة مورد».</div>')
+    + '<h4 style="margin:12px 0 4px;font-size:9pt;">🤝 غرفنا المعارة للمورد (حتى التبديل)</h4>'
+    + (d.lends.length ? '<table class="data-table rm-tbl" style="width:100%;"><thead><tr><th>غرفتنا</th><th>من</th><th>إلى</th><th>الليالي</th><th></th></tr></thead><tbody>' + d.lends.map(function(l) { return '<tr><td><b>' + escapeHtml(l.roomNo) + '</b></td><td>' + _rmFmt_(l.fromIso) + '</td><td>' + _rmFmt_(l.toIso) + '</td><td>' + l.nights + '</td><td>' + (del ? '<button type="button" class="btn-secondary" style="font-size:7.5pt;padding:2px 8px;color:var(--clr-danger);" onclick="rmSupDel(\'' + escapeHtmlAttr(l.assignId) + '\')">🗑</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' : '<div style="font-size:8pt;color:var(--clr-muted);">لا توجد إعارات.</div>')
+    + (can ? '<div style="background:var(--clr-bg);border-radius:var(--radius-md);padding:10px;margin-top:10px;"><b style="font-size:8.5pt;">➕ إعارة غرفة من غرفنا للمورد</b><div class="form-row" style="margin-top:6px;">'
+      + '<div class="form-group"><label>الغرفة (الفاضية طوال الفترة)</label><select id="rmsup_room"></select></div>'
+      + '<div class="form-group"><label>من</label><input type="date" id="rmsup_from" onchange="_rmSupRooms_()" value="' + (_rm.board ? _rm.board.todayIso : p.ciIso) + '"></div><div class="form-group"><label>إلى (يوم التبديل)</label><input type="date" id="rmsup_to" onchange="_rmSupRooms_()" value="' + _rmAdd_(_rm.board ? _rm.board.todayIso : p.ciIso, Math.max(1, bal)) + '"></div>'
+      + '<div class="form-group"><label>&nbsp;</label><button type="button" class="btn-primary-dark" style="min-height:38px;" id="rmsup_save" onclick="rmSupLend()">💾 إعارة</button></div></div></div>' : '');
+  document.getElementById('rmsup_body').innerHTML = html;
+  if (can) _rmSupRooms_();
+}
+// غرف الإعارة المتاحة: فعّالة، بلا صيانة ولا تسكين/إعارة متداخلة مع الفترة (من لوحة الرف الحالية)
+function _rmSupRooms_() {
+  var sel = document.getElementById('rmsup_room'); if (!sel) return;
+  var b = _rm.board || { rooms: [], assignments: [] }, f = _rmVal_('rmsup_from'), t = _rmVal_('rmsup_to'), prev = sel.value;
+  var busy = {};
+  (b.assignments || []).forEach(function(a) { if (f && t && a.ciIso < t && a.coIso > f) busy[a.roomId] = 1; });
+  var list = (b.rooms || []).filter(function(r) { return r.active && !busy[r.roomId] && !(r.oooFrom && r.oooTo && f && t && r.oooFrom < t && r.oooTo >= f); });
+  sel.innerHTML = list.length ? list.map(function(r) { return '<option value="' + escapeHtmlAttr(r.roomId) + '">' + escapeHtml(r.roomNo) + ' — ' + escapeHtml(r.type) + '</option>'; }).join('') : '<option value="">لا توجد غرفة فاضية طوال الفترة</option>';
+  if (prev && list.some(function(r) { return r.roomId === prev; })) sel.value = prev;
+}
+function rmSupLend() {
+  var s = _rm.sup; if (!s) return; _rmErr_('rmsupError', '');
+  _lockSubmit('rmsup_save');
+  google.script.run.withSuccessHandler(function(d) { _rmSupRender_(d); showToast('تمت إعارة الغرفة للمورد.', 'success'); _rmAfterChange_(); })
+    .withFailureHandler(function(e) { _unlockSubmit('rmsup_save'); _rmErr_('rmsupError', e.message || String(e)); })
+    .saveSupplierLend(s.pid, { roomId: _rmVal_('rmsup_room'), fromIso: _rmVal_('rmsup_from'), toIso: _rmVal_('rmsup_to') }, sessionUser.username);
+}
+function rmSupDel(assignId) {
+  var s = _rm.sup; if (!s) return;
+  showConfirm('إلغاء إعارة هذه الغرفة للمورد؟', function() {
+    google.script.run.withSuccessHandler(function(d) { _rmSupRender_(d); _rmAfterChange_(); }).withFailureHandler(function(e) { _rmErr_('rmsupError', e.message || String(e)); }).deleteSupplierLend(s.pid, assignId, sessionUser.username);
+  });
+}
+// ── التأكيد اليومي: الشريط الأحمر + نافذة التأكيد ──
+var _rmDueTimer = null;
+function rmDueRefresh() {
+  var ban = document.getElementById('rm_due_banner'); if (!ban) return;
+  if (typeof sessionUser === 'undefined' || !sessionUser || !_permCan('rooming', 'canEdit')) { ban.style.display = 'none'; return; }
+  if (!_rmDueTimer) _rmDueTimer = setInterval(rmDueRefresh, 10 * 60 * 1000);
+  google.script.run.withSuccessHandler(function(d) {
+    _rm.due = d;
+    if (!d || !d.total) { ban.style.display = 'none'; if (document.getElementById('RmDue_Modal').classList.contains('open')) _rmDueRender_(); return; }
+    var a = 0, dp = 0, u = 0, req = false; d.hotels.forEach(function(h) { a += h.arrivals.length; dp += h.departures.length; u += h.unassigned.length; h.unassigned.forEach(function(x) { if (x.required) req = true; }); });
+    var parts = []; if (a) parts.push(a + ' وصول'); if (dp) parts.push(dp + ' مغادرة'); if (u) parts.push(u + ' حجز غير مسكّن' + (req ? ' (إلزامي)' : ''));
+    ban.innerHTML = '⚠️ <b>تأكيد التسكين اليوم:</b> ' + parts.join(' · ') + ' <span style="opacity:.85;">— ' + d.hotels.map(function(h) { return escapeHtml(h.hotel); }).join('، ') + '</span><button type="button" onclick="event.stopPropagation();rmOpenDue()">تأكيد الآن</button>';
+    ban.style.display = '';
+    if (document.getElementById('RmDue_Modal').classList.contains('open')) _rmDueRender_();
+  }).withFailureHandler(function() {}).getRoomingDue(sessionUser.username);
+}
+function rmOpenDue() { _rmDueRender_(); document.getElementById('RmDue_Modal').classList.add('open'); }
+function _rmDueRender_() {
+  var d = _rm.due, box = document.getElementById('rmdue_body'); if (!box) return;
+  if (!d || !d.total) { box.innerHTML = '<div style="padding:16px;text-align:center;color:#15803d;font-weight:800;">✓ لا يوجد ما يحتاج تأكيداً اليوم.</div>'; return; }
+  box.innerHTML = d.hotels.map(function(h) {
+    var o = '<h4 style="margin:6px 0;font-size:10pt;color:var(--clr-primary-dark);">🏨 ' + escapeHtml(h.hotel) + '</h4>';
+    if (h.arrivals.length) o += '<div class="rm-due-sec"><b>🛬 وصول لم يُؤكَّد (' + h.arrivals.length + ')</b>' + h.arrivals.map(function(a) {
+      return '<div class="rm-due-row"><span><b>#' + escapeHtml(a.bookingId) + '</b> ' + escapeHtml(a.client) + ' · دخول ' + _rmFmt_(a.ciIso) + ' · غرف: ' + a.rooms.map(function(r) { return escapeHtml(r.roomNo); }).join('، ') + '</span><span>'
+        + '<button type="button" class="btn-primary-dark" onclick="rmDueOps(\'' + escapeHtmlAttr(a.bookingId) + '\',' + escapeHtmlAttr(JSON.stringify(a.rooms.map(function(r) { return r.assignId; }))) + ',\'in\')">✓ وصل</button> '
+        + '<button type="button" class="btn-secondary rm-red" onclick="rmDueOps(\'' + escapeHtmlAttr(a.bookingId) + '\',' + escapeHtmlAttr(JSON.stringify(a.rooms.map(function(r) { return r.assignId; }))) + ',\'noshow\')">لم يحضر</button> '
+        + '<button type="button" class="btn-secondary" onclick="rmDueOpen(\'' + escapeHtmlAttr(a.bookingId) + '\')">فتح</button></span></div>';
+    }).join('') + '</div>';
+    if (h.departures.length) o += '<div class="rm-due-sec"><b>🛫 مغادرة لم تُؤكَّد (' + h.departures.length + ')</b>' + h.departures.map(function(x) {
+      return '<div class="rm-due-row"><span>غرفة <b>' + escapeHtml(x.roomNo) + '</b> · #' + escapeHtml(x.bookingId) + ' ' + escapeHtml(x.client) + ' · خروج ' + _rmFmt_(x.coIso) + (x.extended ? ' (بعد تمديد)' : '') + '</span><span>'
+        + '<button type="button" class="btn-primary-dark" onclick="rmDueOps(\'' + escapeHtmlAttr(x.bookingId) + '\',' + escapeHtmlAttr(JSON.stringify([x.assignId])) + ',\'out\')">⎋ خرج</button> '
+        + '<button type="button" class="btn-secondary" onclick="rmDueOpen(\'' + escapeHtmlAttr(x.bookingId) + '\')">⏩ مدد…</button></span></div>';
+    }).join('') + '</div>';
+    if (h.unassigned.length) o += '<div class="rm-due-sec"><b>🛏 حجوزات تحتاج تسكيناً قبل وصولها (' + h.unassigned.length + ')' + (h.policy === 'required' ? ' — إلزامي' : '') + '</b>' + h.unassigned.map(function(x) {
+      return '<div class="rm-due-row"><span><b>#' + escapeHtml(x.bookingId) + '</b> ' + escapeHtml(x.client) + ' · دخول ' + _rmFmt_(x.ciIso) + ' · مسكّن ' + x.assigned + '/' + x.rooms + (x.required ? ' <span class="rm-stb st-noshow">إلزامي</span>' : '') + '</span><span><button type="button" class="btn-primary-dark" onclick="rmDueOpen(\'' + escapeHtmlAttr(x.bookingId) + '\')">🛏 تسكين</button></span></div>';
+    }).join('') + '</div>';
+    return o;
+  }).join('');
+}
+function rmDueOpen(bid) { document.getElementById('RmDue_Modal').classList.remove('open'); rmOpenAssign(bid); }
+function rmDueOps(bid, ids, action) {
+  var go = function() {
+    google.script.run.withSuccessHandler(function() { showToast('تم التأكيد.', 'success'); rmDueRefresh(); if (document.getElementById('Rooming_Screen').classList.contains('active-screen')) rmLoad(); })
+      .withFailureHandler(function(e) { showToast(e.message || String(e), 'error'); })
+      .updateRoomStatus(bid, ids.map(function(id) { return { assignId: id, action: action }; }), sessionUser.username);
+  };
+  if (action === 'noshow') showConfirm('تسجيل الحجز #' + bid + ' «لم يحضر» وتحرير غرفه؟', go); else go();
+}
+
 
 // ── شريط التنقل السفلي: أول 4 شاشات مسموحة بهذا الترتيب + "المزيد" (يفتح القائمة الكاملة) ──
 var _M_TABS = [
@@ -12863,7 +13158,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V3.88';
+var CLIENT_APP_VERSION = 'V3.89';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {
@@ -13309,6 +13604,7 @@ function submitHotelPurge() {
     <div class="modal-header"><span id="rma_title">🛏 تسكين الحجز</span><button class="modal-close-btn" onclick="document.getElementById('RmAssign_Modal').classList.remove('open')">×</button></div>
     <div class="modal-body">
       <div id="rma_info" style="font-size:8.5pt;margin-bottom:8px;"></div>
+      <div id="rma_status" class="rm-stbox" style="display:none;"></div>
       <div id="rma_plan" style="display:none;background:var(--clr-bg);border-radius:var(--radius-md);padding:10px 12px;margin-bottom:8px;">
         <div class="form-row">
           <div class="form-group" style="flex:2;"><label>العميل / المجموعة</label><input type="text" id="rmp_client" placeholder="اسم العميل أو المجموعة"></div>
@@ -13323,6 +13619,15 @@ function submitHotelPurge() {
         <div class="form-group" style="flex:1;"><label>رقم حجز الفندق (اختياري)</label><input type="text" id="rma_ref" maxlength="60"></div>
       </div>
       <div id="rma_sum" class="rm-sum"></div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:6px;"><button type="button" class="btn-secondary" id="rma_ext_btn" style="display:none;font-size:7.8pt;padding:4px 10px;" onclick="rmExtShow()">➕ غرفة مورد (من حجز شراء)</button></div>
+      <div id="rma_ext_form" style="display:none;background:#fdf4ff;border:1px solid #f5d0fe;border-radius:var(--radius-md);padding:8px 10px;margin-bottom:8px;">
+        <div class="form-row" style="align-items:flex-end;">
+          <div class="form-group" style="flex:2;"><label>حجز الشراء</label><select id="rma_ext_pid"></select></div>
+          <div class="form-group"><label>رقم غرفة المورد</label><input type="text" id="rma_ext_no" maxlength="20"></div>
+          <div class="form-group"><label>الأسرّة</label><select id="rma_ext_beds"><option value="2">2 — دبل</option><option value="3">3 — ثلاثي</option><option value="4" selected>4 — رباعي</option><option value="5">5 — خماسي</option><option value="6">6 — سداسي</option></select></div>
+          <div class="form-group"><button type="button" class="btn-primary-dark" style="min-height:38px;" onclick="rmExtAdd()">إضافة</button></div>
+        </div>
+      </div>
       <div style="overflow-x:auto;"><table class="data-table rm-tbl" style="width:100%;"><thead><tr><th>✔</th><th>الغرفة</th><th>التسكين</th><th>الأسرّة</th><th>الأفراد</th><th>ملاحظة</th></tr></thead><tbody id="rma_body"></tbody></table></div>
       <div class="rm-gbar"><b style="font-size:8.5pt;">👥 أسماء النزلاء وأرقام الجوازات</b><span id="rma_g_note"></span><button type="button" class="btn-secondary" style="font-size:7.8pt;padding:4px 10px;" id="rma_g_btn" onclick="rmToggleGuests()">إظهار القسم</button></div>
       <div id="rma_guests" style="display:none;"></div>
@@ -13345,6 +13650,20 @@ function submitHotelPurge() {
       <p id="rmo_hint" style="font-size:7.5pt;color:var(--clr-muted);margin:8px 0 0;"></p>
     </div>
     <div class="modal-footer"><button class="btn-secondary" onclick="rmOutImage()">📷 صورة 4K</button><button class="btn-primary-dark" onclick="rmOutPrint()">🖨 طباعة / PDF / مشاركة</button></div>
+  </div>
+</div>
+<div id="RmSupplier_Modal" class="modal-overlay">
+  <div class="modal-box" style="max-width:760px;">
+    <div class="modal-header"><span id="rmsup_title">🤝 غرف المورد والإعارة</span><button class="modal-close-btn" onclick="document.getElementById('RmSupplier_Modal').classList.remove('open')">×</button></div>
+    <div class="modal-body"><div id="rmsup_body"></div><div class="modal-error" id="rmsupError"></div></div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="document.getElementById('RmSupplier_Modal').classList.remove('open')">إغلاق</button></div>
+  </div>
+</div>
+<div id="RmDue_Modal" class="modal-overlay">
+  <div class="modal-box" style="max-width:760px;">
+    <div class="modal-header"><span>⚠️ تأكيد التسكين اليوم</span><button class="modal-close-btn" onclick="document.getElementById('RmDue_Modal').classList.remove('open')">×</button></div>
+    <div class="modal-body" id="rmdue_body" style="max-height:70vh;overflow-y:auto;"></div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="document.getElementById('RmDue_Modal').classList.remove('open')">إغلاق</button><button class="btn-secondary" onclick="document.getElementById('RmDue_Modal').classList.remove('open');switchScreen('Rooming_Screen')">🛏 فتح شاشة التسكين</button></div>
   </div>
 </div>
 <div id="RmImage_Modal" class="modal-overlay">
