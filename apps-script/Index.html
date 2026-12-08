@@ -3116,11 +3116,11 @@ function _buildConfirmationHtmlDoc(b, confType, mgr, attn, optDateStr, displayNa
     + '<tbody><tr>'
       + '<td style="padding:8px 14px;text-align:center;font-weight:700;border-right:1px solid #e0e7e0;">'+(b.roomCount||0)+'</td>'
       + '<td style="padding:8px 14px;text-align:center;border-right:1px solid #e0e7e0;">-</td>'
-      + '<td style="padding:8px 14px;text-align:center;font-weight:700;color:'+accentClr+';border-right:1px solid #e0e7e0;">'+(b.salePrice!==undefined?Number(b.salePrice).toLocaleString('en-US',{minimumFractionDigits:2}):'—')+'</td>'
+      + '<td style="padding:8px 14px;text-align:center;font-weight:700;color:'+accentClr+';border-right:1px solid #e0e7e0;">'+(b.salePrice!==undefined&&!_bkIsCancelled_(b)?Number(b.salePrice).toLocaleString('en-US',{minimumFractionDigits:2}):'—')+'</td>'
       + '<td style="padding:8px 14px;text-align:center;">R.O</td>'
     + '</tr></tbody></table>'
 
-    + (b.bookingValue!==undefined ? ('<div style="font-size:10pt;margin:6px 0 10px;"><b>Total Net Value :</b> <span style="font-weight:900;font-size:11pt;color:'+accentClr+';">'+totalNet+'</span></div>') : '')
+    + (b.bookingValue!==undefined && !_bkIsCancelled_(b) ? ('<div style="font-size:10pt;margin:6px 0 10px;"><b>Total Net Value :</b> <span style="font-weight:900;font-size:11pt;color:'+accentClr+';">'+totalNet+'</span></div>') : '')
 
     // ── Option Date ──
     + (optLine ? ('<table style="border:1.5px solid '+accentClr+';margin:8px 0;width:100%;"><tr>'
@@ -6070,8 +6070,8 @@ function renderBookingsTable(list) {
     checkIn: function(b){ return '<td class="two-line-date">'+b.checkIn+'<small>'+b.checkInHijri+'</small></td>'; },
     checkOut: function(b){ return '<td class="two-line-date">'+b.checkOut+'<small>'+b.checkOutHijri+'</small></td>'; },
     nights: function(b){ return tdT(b.nights); },
-    salePrice: function(b){ return tdT(Number(b.salePrice).toLocaleString('en-US')); },
-    bookingValue: function(b){ return tdT(Number(b.bookingValue).toLocaleString('en-US')); },
+    salePrice: function(b){ return tdT(_bkIsCancelled_(b) ? '—' : Number(b.salePrice).toLocaleString('en-US')); },
+    bookingValue: function(b){ return tdT(_bkIsCancelled_(b) ? '—' : Number(b.bookingValue).toLocaleString('en-US')); },
     notes: function(b){ return tdT(b.notes); },
     createdBy: function(b){ return '<td class="two-line-date">'+escapeHtml(_uname(b.createdBy))+'<small>'+escapeHtml(b.createdAt)+'</small></td>'; },
     lastEdit: function(b){
@@ -6271,13 +6271,16 @@ function _bkRecalc() {
   var nights=0;
   if(ciIso&&coIso){var d1=new Date(ciIso+'T00:00:00'),d2=new Date(coIso+'T00:00:00');nights=Math.round((d2-d1)/86400000);if(nights<0)nights=0;}
   var rooms=parseFloat(document.getElementById('bk_room_count').value)||0;
-  var price=parseFloat(document.getElementById('bk_sale_price').value)||0;
+  var _spEl=document.getElementById('bk_sale_price'), _stEl=document.getElementById('bk_status');
+  var _cz=_bkIsCancelled_(_stEl ? _stEl.value : ''); // V3.87 — الملغي بلا سعر ولا قيمة: الحقل يُقفل والقيمة "—"
+  if (_spEl) { _spEl.disabled=_cz; _spEl.title=_cz?'الحجز الملغي بلا سعر ولا قيمة — يُصفَّر عند الحفظ (السابق يبقى في سجل التعديلات)':''; }
+  var price=_cz?0:(parseFloat(_spEl.value)||0);
   document.getElementById('bk_nights_preview').innerText=nights;
   // v3.2 — لو القيمة صفر (لا سعر بيع مدخل)، لا نعرض 0.00 بل نتركها فارغة/شرطة
   var _bkVal = nights*rooms*price;
   var _bvEl = document.getElementById('bk_value_preview');
   // V3.81 — حجز الشراء (غرف بالسالب) قيمته سالبة وتظهر كبقية الحجوزات (كانت تُخفى لأن الشرط "أكبر من صفر")
-  _bvEl.innerText = _bkVal !== 0 ? _bkVal.toLocaleString('en-US',{minimumFractionDigits:2}) : '—';
+  _bvEl.innerText = _cz ? '— (ملغي: بلا قيمة)' : (_bkVal !== 0 ? _bkVal.toLocaleString('en-US',{minimumFractionDigits:2}) : '—');
   _bvEl.style.color = _bkVal < 0 ? '#b91c1c' : '';
   var hint=document.getElementById('bk_room_count_hint');
   if (hint) hint.style.display = rooms<0 ? 'block' : 'none';
@@ -6404,8 +6407,9 @@ function openBookingViewModal(bookingId) {
       +(b.notes?('<div class="bv-section"><h4>📝 ملاحظات</h4><div style="font-size:8.7pt;color:var(--clr-text);white-space:pre-wrap;">'+escapeHtml(b.notes)+'</div></div>'):'')
       +(b.salePrice!==undefined?(
         '<div class="bv-section finance"><h4>💰 البيانات المالية</h4>'
-        +bvRow('سعر البيع (لليلة)',Number(b.salePrice).toLocaleString('en-US'))
-        +bvRow('قيمة الحجز الإجمالية',Number(b.bookingValue).toLocaleString('en-US'))+'</div>'
+        +(_bkIsCancelled_(b) ? bvRow('سعر البيع / القيمة','— حجز ملغي: بلا سعر ولا قيمة (القيم السابقة في سجل تعديلات الحجز)')
+          : (bvRow('سعر البيع (لليلة)',Number(b.salePrice).toLocaleString('en-US'))
+        +bvRow('قيمة الحجز الإجمالية',Number(b.bookingValue).toLocaleString('en-US'))))+'</div>'
       ):'')
       +'<div class="bv-section system"><h4>🕓 بيانات النظام</h4>'
       +bvRow('منشئ الحجز',escapeHtml(_uname(b.createdBy)))+bvRow('تاريخ الإنشاء',b.createdAt)
@@ -6517,6 +6521,8 @@ function openBookingsFilterModal() {
 function closeBookingsFilterModal(){ document.getElementById('BookingsFilter_Modal').classList.remove('open'); }
 
 var BOOKING_STATUSES_LIST=['مبدئي','انتظار','مؤكد','مؤكد نسك','ملغي'];
+// V3.87 — الحجز الملغي (أو «لاغي») بلا سعر ولا قيمة في كل العروض والتقارير (السابق يظهر في سجل تعديلات الحجز فقط)
+function _bkIsCancelled_(b) { var s = String((b && typeof b === 'object') ? (b.status || '') : (b || '')).trim(); return s === 'ملغي' || s === 'لاغي'; }
 var _bkFilters={bookingId:'',clientName:'',statuses:[],hotels:[],colls:[],creators:[],checkInFrom:'',checkInTo:'',checkOutFrom:'',checkOutTo:''};
 
 // دالة مساعدة: تُعيد قيم كل مربعات الاختيار المُفعّلة داخل حاوية معيّنة
@@ -6556,8 +6562,8 @@ function _bkRowPlainValue(b, key) {
     case 'checkIn': return b.checkIn;
     case 'checkOut': return b.checkOut;
     case 'nights': return b.nights;
-    case 'salePrice': return Number(b.salePrice||0).toLocaleString('en-US');
-    case 'bookingValue': return Number(b.bookingValue||0).toLocaleString('en-US');
+    case 'salePrice': return _bkIsCancelled_(b) ? '—' : Number(b.salePrice||0).toLocaleString('en-US');
+    case 'bookingValue': return _bkIsCancelled_(b) ? '—' : Number(b.bookingValue||0).toLocaleString('en-US');
     case 'paymentDate': return b.paymentDate||'';
     case 'notes': return b.notes||'';
     case 'createdBy': return b.createdBy;
@@ -7327,7 +7333,7 @@ function _mLabelTables_() {
 function _mTdInner_(html) { return String(html || '').replace(/^\s*<td[^>]*>/, '').replace(/<\/td>\s*$/, ''); }
 function _mBookingCardRow_(b, cellRenderers, canFin, colCount) {
   var rooms = Number(b.roomCount) || 0;
-  var val = (canFin && b.bookingValue != null && b.bookingValue !== '') ? '<b>' + Number(b.bookingValue || 0).toLocaleString('en-US') + '</b> ر.س' : '';
+  var val = (canFin && !_bkIsCancelled_(b) && b.bookingValue != null && b.bookingValue !== '') ? '<b>' + Number(b.bookingValue || 0).toLocaleString('en-US') + '</b> ر.س' : '';
   return '<tr class="m-bk' + (rooms < 0 ? ' purchase-row' : '') + '"><td colspan="' + colCount + '">'
     + '<div class="mc-top"><span class="mc-title">' + escapeHtml(b.clientName) + '</span><span>' + _mTdInner_(cellRenderers.status(b)) + '</span></div>'
     + '<div class="mc-sub">🏨 ' + escapeHtml(b.hotelName) + ' · ' + Math.abs(rooms) + ' غرفة' + (b.collectionAccount ? ' · ' + escapeHtml(b.collectionAccount) : '') + '</div>'
@@ -12334,7 +12340,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V3.86';
+var CLIENT_APP_VERSION = 'V3.87';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {
@@ -12658,7 +12664,7 @@ function submitHotelPurge() {
         </div>
         <div class="form-group">
           <label>حالة الحجز *</label>
-          <select id="bk_status">
+          <select id="bk_status" onchange="_bkRecalc()">
             <option value="مبدئي">مبدئي</option><option value="انتظار">انتظار</option>
             <option value="مؤكد">مؤكد</option><option value="مؤكد نسك">مؤكد نسك</option>
             <option value="ملغي">ملغي</option>

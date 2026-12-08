@@ -2406,6 +2406,9 @@ function checkDuePaymentsAndNotify(currentUser, force) { _apiGuard_();
  * ======================================================================
  */
 var BOOKING_STATUSES=["مبدئي","انتظار","مؤكد","مؤكد نسك","ملغي"];
+// V3.87 — الحجز الملغي (أو «لاغي») بلا قيمة ولا سعر في كل الشاشات والتقارير والتصدير والإشعارات؛ قيمته وسعره السابقان
+// يبقيان في سجل تعديلات الحجز فقط (يُصفَّران عند الحفظ، والحجوزات الملغاة القديمة تُصفَّر مرة واحدة مع تسجيل قيمها بالسجل)
+function _isCancelledStatus_(s) { s = String(s == null ? "" : s).trim(); return s === "ملغي" || s === "لاغي"; }
 
 // ─── قائمة التعاقدات للاختيار في نموذج الحجز ───
 // يظهر التعاقد الرئيسي فقط بنطاق تاريخ يشمل التعاقدات الإضافية الممتدة بعده
@@ -2615,7 +2618,7 @@ function _bookingObj_(row, ctx) {
     lastEditSummary:row[13]||"",
     notes:row[15]||"", overCapacity:_isOverCap_(row[16]), overCapacityType:row[17]||""
   };
-  if (ctx.canViewFinance) { obj.salePrice=row[9]; obj.bookingValue=row[10]; }
+  if (ctx.canViewFinance) { obj.salePrice=_isCancelledStatus_(row[4])?0:row[9]; obj.bookingValue=_isCancelledStatus_(row[4])?0:row[10]; }
   return obj;
 }
 function _canViewFinance_(currentUser) {
@@ -2723,7 +2726,7 @@ function getBookingForEdit(bookingId) { _apiGuard_();
       return { bookingId:row[0],contractId:row[1],clientName:row[2],collectionAccountId:row[3],
         status:row[4],roomCount:row[5],
         checkIn:_fmtDate_(ci,tz,"yyyy-MM-dd"),
-        checkOut:_fmtDate_(co,tz,"yyyy-MM-dd"),salePrice:row[9], notes:row[15]||"",
+        checkOut:_fmtDate_(co,tz,"yyyy-MM-dd"),salePrice:_isCancelledStatus_(row[4])?0:row[9], notes:row[15]||"",
         // V3.58 — إصلاح فقد بيانات: النموذج لم يكن يستلم تاريخ السداد، فكان أي تعديل يحفظه فارغاً ويمسح المسجَّل
         paymentDateIso: (row[21] !== "" && row[21] != null && !isNaN(new Date(row[21]).getTime())) ? _fmtDate_(row[21] instanceof Date ? row[21] : new Date(row[21]), tz, "yyyy-MM-dd") : "" };
     }
@@ -2770,7 +2773,7 @@ function getBookingFullDetails(bookingId, currentUser) { _apiGuard_();
         lastEditSummary:row[13]||"",
         notes:row[15]||"", overCapacity:_isOverCap_(row[16]), overCapacityType:row[17]||""
       };
-      if (canViewFinance) { obj.salePrice=row[9]; obj.bookingValue=row[10]; }
+      if (canViewFinance) { obj.salePrice=_isCancelledStatus_(row[4])?0:row[9]; obj.bookingValue=_isCancelledStatus_(row[4])?0:row[10]; }
       obj.nusuk = _nusukForBookingIfAllowed_(bookingId, currentUser); // V3.76 — كانت نداءً ثانياً من نافذة العرض
       return obj;
     }
@@ -2815,6 +2818,7 @@ function saveBooking(b, currentUser) { _apiGuard_();
   if (paymentDate && isNaN(paymentDate.getTime())) throw new Error("تاريخ السداد غير صحيح.");
   var nights=Math.round((checkOut-checkIn)/86400000);
   var bookingValue=Math.round(roomCount*nights*salePrice*100)/100;
+  if (_isCancelledStatus_(status)) { salePrice = 0; bookingValue = 0; } // V3.87 — الملغي بلا سعر ولا قيمة
   var now=new Date(), hotelMap=_buildContractHotelMap_(), collMap=_buildCollectionAccountMap_();
   _requireHotelAccess_(currentUser, hotelMap[contractId]); // V3.63
 
@@ -2872,10 +2876,14 @@ function saveBooking(b, currentUser) { _apiGuard_();
           {label:"سعر البيع",  old:oldRow[9], new:salePrice},
           {label:"ملاحظات",    old:oldRow[15]||"", new:notes}
         ];
+        // V3.87 — عند الإلغاء: القيمة السابقة تُسجَّل بسجل تعديلات الحجز، ولا يظهر السعر/القيمة في ملخص آخر تعديل (يظهر بالجداول)
+        var _czNow = _isCancelledStatus_(status);
+        if (_czNow && !_isCancelledStatus_(oldRow[4])) comparisons.push({label:"قيمة الحجز", old:oldRow[10], new:bookingValue});
         var changedParts=[];
         comparisons.forEach(function(cmp){
           if(String(cmp.old)!==String(cmp.new)){
             logAudit("الحجوزات","تعديل",b.editId,cmp.label,cmp.old,cmp.new,cmp.label+": "+cmp.old+" ← "+cmp.new,currentUser);
+            if (_czNow && (cmp.label === "سعر البيع" || cmp.label === "قيمة الحجز")) return;
             changedParts.push(cmp.label+": "+cmp.old+" ← "+cmp.new);
           }
         });
@@ -3286,7 +3294,7 @@ function _bookingNotifDetails_(p) {
   if (p.collectionName) L.push("💼 جهة التحصيل: " + p.collectionName);
   L.push("🛏️ عدد الغرف: " + (p.roomCount) + "  —  🌙 عدد الليالي: " + (p.nights));
   L.push("📅 الدخول: " + d(p.checkIn) + "  —  الخروج: " + d(p.checkOut));
-  L.push("💵 سعر البيع: " + m(p.salePrice) + " ر.س  —  💰 قيمة الحجز: " + m(p.bookingValue) + " ر.س");
+  if (!_isCancelledStatus_(p.status)) L.push("💵 سعر البيع: " + m(p.salePrice) + " ر.س  —  💰 قيمة الحجز: " + m(p.bookingValue) + " ر.س"); // V3.87 — الملغي بلا سعر ولا قيمة
   L.push("📌 الحالة: " + (p.status||""));
   if (p.overCapacityType) L.push("⚠️ حالة الأوفر: " + p.overCapacityType);
   if (p.notes) L.push("📝 ملاحظات: " + p.notes);
@@ -3596,7 +3604,7 @@ function _buildAvailabilityFull_(hotelName, year, month) {
     var ci=_dateOnly_(brow[6] instanceof Date?brow[6]:new Date(brow[6]));
     var co=_dateOnly_(brow[7] instanceof Date?brow[7]:new Date(brow[7]));
     if (co<=monthStart||ci>monthEnd) continue;
-    var bStatus=brow[4], bRC=parseFloat(brow[5])||0, bSalePrice=parseFloat(brow[9])||0, dayValues=[];
+    var bStatus=brow[4], bRC=parseFloat(brow[5])||0, bSalePrice=_isCancelledStatus_(brow[4])?0:(parseFloat(brow[9])||0), dayValues=[];
     for (var d2=1; d2<=daysInMonth; d2++) {
       var dd2=new Date(year,month-1,d2);
       if (bStatus!=="ملغي"&&dd2>=ci&&dd2<co) {
@@ -3616,7 +3624,7 @@ function _buildAvailabilityFull_(hotelName, year, month) {
         notes:brow[15]||"",
         paymentDate:brow[21]&&brow[21]!==""?_fmtDate_(brow[21] instanceof Date?brow[21]:new Date(brow[21]),tz,"dd/MM/yyyy"):"",
         paymentDateIso:brow[21]&&brow[21]!==""?_fmtDate_(brow[21] instanceof Date?brow[21]:new Date(brow[21]),tz,"yyyy-MM-dd"):"", overCapacity:_isOverCap_(brow[16])};
-      if (canViewFinance) { bObj.salePrice=brow[9]; bObj.bookingValue=brow[10]; }
+      if (canViewFinance) { bObj.salePrice=_isCancelledStatus_(brow[4])?0:brow[9]; bObj.bookingValue=_isCancelledStatus_(brow[4])?0:brow[10]; }
       bookingRows.push(bObj);
     }
   }
@@ -5018,7 +5026,7 @@ function getBookingForConfirmation(bookingId, currentUser) { _apiGuard_();
       checkIn: _fmtDate_(ci,tz,"dd/MM/yyyy"), checkInHijri: formatHijriDisplay(ci),
       checkOut: _fmtDate_(co,tz,"dd/MM/yyyy"), checkOutHijri: formatHijriDisplay(co),
       checkInFile: _fmtDate_(ci,tz,"yyyy-MM-dd"),
-      nights: row[8], salePrice: row[9], bookingValue: row[10], notes: row[15]||"",
+      nights: row[8], salePrice: _isCancelledStatus_(row[4]) ? 0 : row[9], bookingValue: _isCancelledStatus_(row[4]) ? 0 : row[10], notes: row[15]||"",
       confirmationType: row[18]||"", reservationManager: row[19]||"", clientOptionDateStr: row[20] ? _fmtDate_(row[20] instanceof Date?row[20]:new Date(row[20]),tz,"dd/MM/yyyy") : ""
     };
   }
@@ -5451,7 +5459,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V3.86";
+var APP_VERSION = "V3.87";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
@@ -6989,12 +6997,47 @@ function getPerfLog(currentUser, filters) { _apiGuard_();
 }
 
 // يُشغَّل كل 10 دقائق عبر مشغّل زمني (يُقاس وقته ضمن حصة المشغّلات) — المنطق الفعلي في _flushPerfBucketsCore_
+// V3.87 — مرة واحدة بعد النشر (من المشغّل الزمني): كل حجز ملغي/لاغي بسعر أو قيمة يُصفَّر، وتُسجَّل قيمته وسعره السابقان
+// بسجل تعديلات ذلك الحجز (فلا تظهر إلا هناك). يُعلَّم بخاصية سكربت فلا يتكرر.
+var _ZERO_CANCEL_FLAG = "MIG_V387_ZERO_CANCELLED";
+function _zeroCancelledBookingsOnce_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty(_ZERO_CANCEL_FLAG) === "done") return { skipped: true };
+  return _withLock_(function() {
+    if (props.getProperty(_ZERO_CANCEL_FLAG) === "done") return { skipped: true };
+    var sh = _getOrCreateSheet_("Bookings_Master"), n = sh.getLastRow(), out = { zeroed: 0 };
+    if (n >= 2) {
+      var vals = sh.getRange(2, 1, n - 1, 11).getValues(), money = [], audits = [], inval = [], now = new Date(), changed = false;
+      for (var i = 0; i < vals.length; i++) {
+        var r = vals[i], pr = r[9], bv = r[10];
+        money.push([pr, bv]);
+        if (!r[0] || !_isCancelledStatus_(r[4])) continue;
+        var hasP = pr !== "" && pr !== null && parseFloat(pr) !== 0, hasV = bv !== "" && bv !== null && parseFloat(bv) !== 0;
+        if (!hasP && !hasV) continue;
+        money[i] = [0, 0]; changed = true; out.zeroed++; inval.push([r[1], r[6], r[7]]);
+        var stamp = _fmtDate_(now, _tz_(), "yyyyMMddHHmmssSSS") + "-" + i;
+        if (hasP) audits.push(["LOG-" + stamp + "p", now, "الحجوزات", "تعديل", r[0], "سعر البيع", pr, 0, "سعر البيع: " + pr + " ← 0 (حجز ملغي — لا سعر ولا قيمة للملغي)", "النظام"]);
+        if (hasV) audits.push(["LOG-" + stamp + "v", now, "الحجوزات", "تعديل", r[0], "قيمة الحجز", bv, 0, "قيمة الحجز: " + bv + " ← 0 (حجز ملغي — لا سعر ولا قيمة للملغي)", "النظام"]);
+      }
+      if (changed) {
+        sh.getRange(2, 10, money.length, 2).setValues(money);
+        if (audits.length) { var al = _getOrCreateSheet_("Global_Audit_Log"); al.getRange(al.getLastRow() + 1, 1, audits.length, audits[0].length).setValues(audits); }
+        _invalidateSheetCache_("Bookings_Master"); _invalidateSheetCache_("Global_Audit_Log");
+        try { _bumpAvailabilityVersion_(); } catch (eV) {}
+        try { var hm = _buildContractHotelMap_(); inval.forEach(function(x) { _invalidateAvailCacheForRange_(hm[x[0]] || x[0], x[1], x[2]); }); } catch (eI) {}
+      }
+    }
+    props.setProperty(_ZERO_CANCEL_FLAG, "done");
+    return out;
+  }, 20000);
+}
 function _flushPerfBuckets_() {
   __TRUSTED_DEPTH++; // V3.63 — مشغّل زمني: نقطة دخول موثوقة (لا تُنادى من المتصفح لانتهاء اسمها بـ "_")
   try { _flushPerfBucketsWork_(); } finally { __TRUSTED_DEPTH--; }
 }
 function _flushPerfBucketsWork_() {
   try { _sessionsPrune_(); } catch(e0) {}
+  try { _zeroCancelledBookingsOnce_(); } catch(eZ) { _logError_("[_flushPerfBuckets_→zeroCancelled]", eZ); } // V3.87
   try { _notifQueueDrain_(); } catch(eQ) { _logError_("[_flushPerfBuckets_→notifQueue]", eQ); } // V3.70 — شبكة أمان لإشعارات لم تطلب الواجهة تفريغها
   try { _flushPerfBucketsCore_(); } catch(e) { _logError_("[_flushPerfBuckets_]", e); }
   try { if (_tgQueuePending_()) _flushTelegramQueue_(); } catch(e2) { _logError_("[_flushPerfBuckets_→Telegram]", e2); } // V3.55 — شبكة أمان للرسائل العالقة
