@@ -554,6 +554,22 @@ body.m-view table.data-table tbody tr.hs-total td { background:#f9e3a0 !importan
 .rm-note.warn { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; }
 .rm-note.info { background:#eef6ff; border:1px solid #bfdbfe; color:#1e3a8a; }
 .rm-unas { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+/* V3.90 — الدفعة متعددة الأطراف */
+.pay-split-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0; }
+.pay-split-row select, .pay-split-row input { min-height:34px; font-size:8pt; }
+.pay-split-row .ps-type { width:118px; flex:0 0 118px; }
+.pay-split-row .ps-party { flex:2 1 170px; min-width:0; }
+.pay-split-row .ps-party select, .pay-split-row .ps-party input { width:100%; }
+.pay-split-row .ps-inst { flex:1 1 150px; min-width:0; }
+.pay-split-row .ps-amt { width:150px; flex:0 1 150px; }
+.pay-split-row .ps-del { border:1px solid #fecaca; background:#fff; color:var(--clr-danger); border-radius:8px; min-width:34px; min-height:34px; cursor:pointer; font-weight:900; }
+.pay-split-add { font-size:7.8pt !important; padding:4px 10px !important; margin-top:4px; }
+.pay-split-sum { font-size:8pt; font-weight:800; color:var(--clr-primary-dark); background:#f1f5f9; border-radius:var(--radius-sm); padding:6px 9px; margin-top:6px; }
+.pay-split-sum:empty { display:none; }
+.pay-split-sum.bad { color:#b91c1c; background:#fef2f2; }
+.pay-grp { font-size:7.2pt; color:#6d28d9; background:#f5f3ff; border-radius:6px; padding:2px 6px; margin-top:3px; display:inline-block; font-weight:700; }
+:root[data-theme="dark"] .pay-split-sum { background:var(--clr-card); } :root[data-theme="dark"] .pay-grp { background:#2e1065; color:#ddd6fe; }
+body.m-view .pay-split-row .ps-amt { flex:1 1 120px; width:auto; }
 /* V3.89 — المنتقي التنبؤي + الحالات الجديدة + الشريط اليومي */
 .rm-pick { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; background:#fff; border:1px solid #fcd34d; border-radius:var(--radius-md); padding:8px 10px; margin-bottom:10px; }
 .rm-pick .form-group { margin:0; }
@@ -1389,6 +1405,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
 </div>
 
 <!-- ══════════════ التطبيق الرئيسي ══════════════ -->
+<datalist id="paySplitClients"></datalist>
 <div id="Main_Application" style="display:none;">
   <div class="page-content">
     <div id="rm_due_banner" style="display:none;" onclick="rmOpenDue()"></div>
@@ -4040,7 +4057,7 @@ function renderCpReceiptsLedger(data) {
         return '<tr class="cp-ledger-row" style="background:#f0fdf4;">'
           + '<td style="white-space:nowrap;">' + escapeHtml(r.payDate || '') + '</td>'
           + '<td style="text-align:center;font-weight:700;color:#15803d;">' + n(r.amount) + '</td>'
-          + '<td>' + escapeHtml(r.statement || r.notes || '') + (r.linkedAccountPaymentId ? ' <span style="font-size:6.8pt;color:#1d4ed8;font-weight:700;">🔗 مزدوجة' + (r.payerName ? ' من ' + (r.payerType === 'client' ? 'العميل ' : 'جهة التحصيل ') + escapeHtml(r.payerName) : '') + '</span>' : '') + '</td>'
+          + '<td>' + escapeHtml(r.statement || r.notes || '') + (r.linkedAccountPaymentId ? ' <span style="font-size:6.8pt;color:#1d4ed8;font-weight:700;">🔗 مزدوجة' + (r.payerName ? ' من ' + (r.payerType === 'client' ? 'العميل ' : 'جهة التحصيل ') + escapeHtml(r.payerName) : '') + '</span>' : '') + _payGrpHtml_(r) + '</td>'
           + '<td style="text-align:center;white-space:nowrap;">' + (r.installmentDue ? escapeHtml(r.installmentDue) : '<span style="color:var(--clr-muted);">بلا قسط</span>') + '</td>'
           + '<td style="text-align:center;font-weight:700;">' + n(r.cumPaid) + '</td>'
           + '<td style="text-align:center;font-weight:900;color:' + remColor + ';">' + n(Math.abs(r.remainingAfter)) + (r.remainingAfter < -0.004 ? ' زيادة' : '') + '</td></tr>';
@@ -7403,6 +7420,111 @@ function _mRerender_() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _mApplyViewMode_); else _mApplyViewMode_();
 })();
 
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V3.90 — الدفعة متعددة الأطراف: أسطر الأطراف المسدِّدة (نموذج الفندق) وأسطر الفنادق (نموذج العميل/الجهة)
+// الباقي من إجمالي الدفعة يُحسب على الشركة تلقائياً. سطر واحد بكامل المبلغ = الدفعة المزدوجة المعتادة.
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+var _paySplit = { lists: null, payers: [], hotels: [], contracts: null };
+function _payN_(v) { return (Math.round((parseFloat(v) || 0) * 100) / 100).toLocaleString('en-US'); }
+function _payGrpHtml_(r) { return r && r.groupLabel ? '<div class="pay-grp">' + escapeHtml(r.groupLabel) + '</div>' : ''; }
+function _payLists_(cb) {
+  if (_paySplit.lists) { cb(_paySplit.lists); return; }
+  google.script.run.withSuccessHandler(function(d) { _paySplit.lists = d || { collections: [], clients: [] }; var dl = document.getElementById('paySplitClients'); if (dl) dl.innerHTML = (_paySplit.lists.clients || []).map(function(n) { return '<option value="' + escapeHtmlAttr(n) + '">'; }).join(''); cb(_paySplit.lists); })
+    .withFailureHandler(function() { cb({ collections: [], clients: [] }); }).getPaymentPartyLists(sessionUser.username);
+}
+// ── نموذج دفعة الفندق: الأطراف المسدِّدة ──
+function ahpAddPayer() { _payLists_(function() { _paySplit.payers.push({ type: 'collection', key: '', amount: '' }); _ahpPayersRender_(); }); }
+function ahpRemovePayer(i) { _paySplit.payers.splice(i, 1); _ahpPayersRender_(); }
+function ahpPayerSet(i, f, el) { var x = _paySplit.payers[i]; if (!x) return; x[f] = el.value; if (f === 'type') { x.key = ''; _ahpPayersRender_(); } else _ahpPayersSum_(); }
+function _ahpPayersRender_() {
+  var box = document.getElementById('ahp_payers'); if (!box) return;
+  var L = _paySplit.lists || { collections: [] };
+  box.innerHTML = _paySplit.payers.map(function(x, i) {
+    var party = x.type === 'client'
+      ? '<input type="text" list="paySplitClients" placeholder="اسم العميل كما في الحجوزات" value="' + escapeHtmlAttr(x.key) + '" oninput="ahpPayerSet(' + i + ',\'key\',this)">'
+      : '<select onchange="ahpPayerSet(' + i + ',\'key\',this)"><option value="">— اختر جهة التحصيل —</option>' + (L.collections || []).map(function(a) { return '<option value="' + escapeHtmlAttr(a.id) + '"' + (String(a.id) === String(x.key) ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>'; }).join('') + '</select>';
+    return '<div class="pay-split-row"><select class="ps-type" onchange="ahpPayerSet(' + i + ',\'type\',this)"><option value="collection"' + (x.type !== 'client' ? ' selected' : '') + '>جهة تحصيل</option><option value="client"' + (x.type === 'client' ? ' selected' : '') + '>عميل</option></select>'
+      + '<span class="ps-party">' + party + '</span><input type="number" class="ps-amt" min="0" step="0.01" placeholder="' + (_paySplit.payers.length === 1 ? 'المبلغ (فارغ = كامل الدفعة)' : 'المبلغ') + '" value="' + escapeHtmlAttr(x.amount) + '" oninput="ahpPayerSet(' + i + ',\'amount\',this)">'
+      + '<button type="button" class="ps-del" title="حذف السطر" onclick="ahpRemovePayer(' + i + ')">✕</button></div>';
+  }).join('');
+  _ahpPayersSum_();
+}
+function _ahpPayersSum_() {
+  var el = document.getElementById('ahp_payers_sum'); if (!el) return;
+  var P = _paySplit.payers; if (!P.length) { el.innerHTML = ''; return; }
+  var total = parseFloat(document.getElementById('ahp_amount').value) || 0, L = _paySplit.lists || { collections: [] }, sum = 0, parts = [];
+  var single = P.length === 1 && !(parseFloat(P[0].amount) > 0);
+  P.forEach(function(x) {
+    var a = single ? total : (parseFloat(x.amount) || 0); sum += a;
+    var nm = x.type === 'client' ? x.key : (((L.collections || []).filter(function(c) { return String(c.id) === String(x.key); })[0] || {}).name || '');
+    parts.push((nm || '؟') + ' ' + _payN_(a));
+  });
+  var rest = Math.round((total - sum) * 100) / 100;
+  if (rest > 0.005) parts.push('الشركة ' + _payN_(rest));
+  el.className = 'pay-split-sum' + (rest < -0.005 ? ' bad' : '');
+  el.innerHTML = total > 0 ? ('الإجمالي ' + _payN_(total) + ' = ' + escapeHtml(parts.join(' + ')) + (rest < -0.005 ? ' — ⚠️ الأجزاء أكبر من الإجمالي بـ ' + _payN_(-rest) : '')) : 'أدخل قيمة الدفعة أولاً';
+}
+// يُعيد: null = دفعة عادية، {dual} = دفعة مزدوجة عادية، {split} = متعددة الأطراف، أو {err}
+function _ahpPayersPlan_(total) {
+  var P = _paySplit.payers.filter(function(x) { return String(x.key || '').trim() || parseFloat(x.amount) > 0; });
+  if (!P.length) return null;
+  var L = _paySplit.lists || { collections: [] };
+  for (var i = 0; i < P.length; i++) { if (!String(P[i].key || '').trim()) return { err: 'الطرف المسدِّد ' + (i + 1) + ': اختر الجهة أو اكتب اسم العميل.' }; }
+  if (P.length === 1 && (!(parseFloat(P[0].amount) > 0) || Math.abs(parseFloat(P[0].amount) - total) < 0.005)) {
+    var nm = P[0].type === 'client' ? P[0].key.trim() : (((L.collections || []).filter(function(c) { return String(c.id) === String(P[0].key); })[0] || {}).name || P[0].key);
+    return { dual: { partyType: P[0].type === 'client' ? 'client' : 'collection', partyKey: P[0].key.trim(), partyName: nm } };
+  }
+  for (var j = 0; j < P.length; j++) { if (!(parseFloat(P[j].amount) > 0)) return { err: 'الطرف المسدِّد ' + (j + 1) + ': أدخل المبلغ.' }; }
+  return { split: P.map(function(x) { return { partyType: x.type === 'client' ? 'client' : 'collection', partyKey: String(x.key).trim(), amount: parseFloat(x.amount) }; }) };
+}
+// ── نموذج دفعة العميل/الجهة: الفنادق المسدَّد لها مباشرة ──
+function asDualAddHotel() { _paySplit.hotels.push({ contractId: '', paymentId: '', amount: '', inst: null }); _asDualHotelsRender_(); }
+function asDualRemoveHotel(i) { _paySplit.hotels.splice(i, 1); _asDualHotelsRender_(); }
+function asDualHotelSet(i, f, el) {
+  var x = _paySplit.hotels[i]; if (!x) return; x[f] = el.value;
+  if (f === 'contractId') {
+    x.paymentId = ''; x.inst = null; _asDualHotelsRender_();
+    if (x.contractId) google.script.run.withSuccessHandler(function(data) { x.inst = (data.payments || []).filter(function(p) { return p.status !== 'تم السداد'; }); _asDualHotelsRender_(); }).withFailureHandler(function() {}).getContractPayments(x.contractId, sessionUser.username);
+  } else _asDualSum_();
+}
+function _asDualHotelsRender_() {
+  var box = document.getElementById('as_dual_more'); if (!box) return;
+  var opts = document.getElementById('as_dual_contract').innerHTML;
+  box.innerHTML = _paySplit.hotels.map(function(x, i) {
+    return '<div class="pay-split-row"><select class="ps-party" onchange="asDualHotelSet(' + i + ',\'contractId\',this)">' + opts + '</select>'
+      + '<select class="ps-inst" onchange="asDualHotelSet(' + i + ',\'paymentId\',this)"><option value="">— بدون قسط محدد —</option>' + (x.inst || []).map(function(p) { return '<option value="' + escapeHtmlAttr(p.paymentId) + '"' + (p.paymentId === x.paymentId ? ' selected' : '') + '>قسط #' + escapeHtml(p.paymentId) + ' — متبقي ' + _payN_(p.remaining) + '</option>'; }).join('') + '</select>'
+      + '<input type="number" class="ps-amt" min="0" step="0.01" placeholder="المبلغ" value="' + escapeHtmlAttr(x.amount) + '" oninput="asDualHotelSet(' + i + ',\'amount\',this)">'
+      + '<button type="button" class="ps-del" title="حذف السطر" onclick="asDualRemoveHotel(' + i + ')">✕</button></div>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.pay-split-row'), function(row, i) { row.querySelector('.ps-party').value = _paySplit.hotels[i].contractId; });
+  document.getElementById('as_dual_amt').placeholder = _paySplit.hotels.length ? 'المبلغ' : 'المبلغ (فارغ = كامل الدفعة)';
+  _asDualSum_();
+}
+function _asDualRows_() {
+  var first = { contractId: document.getElementById('as_dual_contract').value, paymentId: document.getElementById('as_dual_installment').value || '', amount: document.getElementById('as_dual_amt').value, sel: document.getElementById('as_dual_contract') };
+  return [first].concat(_paySplit.hotels.map(function(x) { return { contractId: x.contractId, paymentId: x.paymentId, amount: x.amount }; }));
+}
+function _asDualSum_() {
+  var el = document.getElementById('as_dual_sum'); if (!el) return;
+  var rows = _asDualRows_(), total = parseFloat(document.getElementById('as_amount').value) || 0;
+  if (rows.length === 1 && !(parseFloat(rows[0].amount) > 0)) { el.innerHTML = ''; return; }
+  var sel = document.getElementById('as_dual_contract'), nameOf = function(cid) { for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === cid && cid) return sel.options[i].text.split(/\s+[—(]/)[0]; return '؟'; };
+  var sum = 0, parts = rows.map(function(r) { var a = parseFloat(r.amount) || 0; sum += a; return nameOf(r.contractId) + ' ' + _payN_(a); });
+  var rest = Math.round((total - sum) * 100) / 100;
+  if (rest > 0.005) parts.push('الشركة ' + _payN_(rest));
+  el.className = 'pay-split-sum' + (rest < -0.005 ? ' bad' : '');
+  el.innerHTML = total > 0 ? ('الإجمالي ' + _payN_(total) + ' = ' + escapeHtml(parts.join(' + ')) + (rest < -0.005 ? ' — ⚠️ الأجزاء أكبر من الإجمالي بـ ' + _payN_(-rest) : '')) : 'أدخل قيمة الدفعة أولاً';
+}
+// ── حذف جزء من دفعة متعددة الأطراف: حذف الدفعة كاملة أو هذا الجزء فقط ──
+function _payGroupDeleteAsk_(groupId, partOnly) {
+  showConfirm('هذه الدفعة جزء من دفعة متعددة الأطراف ' + groupId + '.\nحذف الدفعة كاملة يحذف كل أجزائها في كل الأطراف (الفنادق والعملاء وجهات التحصيل).', function() {
+    google.script.run.withSuccessHandler(function(res) {
+      showToast('تم حذف الدفعة متعددة الأطراف كاملة (' + (res.accounts + res.receipts) + ' سطر).', 'success');
+      try { resetAhpPaymentForm(); } catch (e1) {}
+      invalidateScreenCache('Accounts_Screen'); loadAccountStatement(); loadAccountsSummary();
+    }).withFailureHandler(function(e) { showToast(e.message || String(e), 'error'); }).deletePaymentGroup(groupId, sessionUser.username);
+  }, null, '🗑️ حذف دفعة متعددة الأطراف', { label: 'حذف هذا الجزء فقط', onClick: partOnly });
+}
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 // V3.88/V3.89 — نظام التسكين: رف الغرف (بطاقات/مربعات حالة)، موقف اليوم، إعدادات الفندق، غرف الفندق،
 // نافذة التسكين بالتوزيعة العادلة (الأفراد ≤ الأسرّة)، نموذج التسكين للعميل والتوزيعة اليومية (طباعة/PDF/مشاركة/صورة 4K)
@@ -11703,15 +11825,15 @@ function renderHotelSchedule() {
     rows.forEach(function(r) {
       if (!todayShown && r.future) { todayShown = true; html += '<tr class="hs-today"><td colspan="' + _ncol + '">— اليوم ' + escapeHtml(d.today) + ' —</td></tr>'; }
       if (r.type === 'pay') {
-        var who = r.payerName ? ('دفعة من ' + (r.payerType === 'client' ? 'العميل ' : '') + escapeHtml(r.payerName)) : 'دفعة سداد';
+        var who = r.payerName ? ('دفعة من ' + (r.payerType === 'client' ? 'العميل ' : '') + escapeHtml(r.payerName)) : (r.groupId ? 'دفعة من الشركة' : 'دفعة سداد');
         var stmt = r.statement || r.notes || '';
         if (r.payerName && /^دفعة مزدوجة من/.test(stmt)) stmt = (r.notes && !/^دفعة مزدوجة من/.test(r.notes)) ? r.notes : ''; // البيان الافتراضي يكرر اسم المسدِّد
         var pacts = _attBtnHtml_('receipt', r.receiptId, r.attCount, canEdit, (r.date || '') + ' — ' + n(r.amount) + ' ر.س') + (canEdit ? ('<button class="btn-secondary" style="font-size:7pt;padding:2px 7px;" title="تعديل / نقل الدفعة" onclick="hsEditReceipt(\'' + escapeHtmlAttr(r.receiptId) + '\')">✏️</button> '
-          + '<button class="btn-secondary" style="font-size:7pt;padding:2px 7px;color:var(--clr-danger);" title="حذف الدفعة" onclick="deleteAhpPayment(\'' + escapeHtmlAttr(r.receiptId) + '\',' + (r.linkedAccountPaymentId ? 'true' : 'false') + ',\'' + escapeHtmlAttr(r.linkedAccountPaymentId || '') + '\')">🗑</button>') : '');
+          + '<button class="btn-secondary" style="font-size:7pt;padding:2px 7px;color:var(--clr-danger);" title="حذف الدفعة" onclick="deleteAhpPayment(\'' + escapeHtmlAttr(r.receiptId) + '\',' + (r.linkedAccountPaymentId ? 'true' : 'false') + ',\'' + escapeHtmlAttr(r.linkedAccountPaymentId || '') + '\',\'' + escapeHtmlAttr(r.groupId || '') + '\')">🗑</button>') : '');
         html += _tr('hs-pay', {
           date: '<td style="white-space:nowrap;font-weight:700;">' + escapeHtml(r.date) + '</td>',
           desc: '<td>💳 <b>' + who + '</b>' + (r.linkedAccountPaymentId ? ' <span class="hs-dual" title="دفعة مزدوجة">🔗</span>' : '') + (stmt ? ' — ' + escapeHtml(stmt) : '')
-            + '<span class="hs-sub">تعاقد #' + escapeHtml(r.contractId) + ' · ' + (r.unassigned ? 'بلا قسط (يُخصم بالأقدمية)' : (r.orphan ? '⚠️ قسط #' + escapeHtml(r.paymentId) + ' محذوف' : 'مسجَّلة على قسط #' + escapeHtml(r.paymentId))) + '</span></td>',
+            + '<span class="hs-sub">تعاقد #' + escapeHtml(r.contractId) + ' · ' + (r.unassigned ? 'بلا قسط (يُخصم بالأقدمية)' : (r.orphan ? '⚠️ قسط #' + escapeHtml(r.paymentId) + ' محذوف' : 'مسجَّلة على قسط #' + escapeHtml(r.paymentId))) + '</span>' + _payGrpHtml_(r) + '</td>',
           due: '<td style="text-align:center;">—</td>',
           paid: '<td style="text-align:center;font-weight:800;color:#15803d;">' + n(r.amount) + '</td>',
           status: '<td style="text-align:center;">—</td>',
@@ -11834,12 +11956,12 @@ function printHotelSchedule() {
   V.rows.forEach(function(r) {
     if (!todayDone && r.future) { todayDone = true; body += todayRow; }
     if (r.type === 'pay') {
-      var who = r.payerName ? ('دفعة من ' + (r.payerType === 'client' ? 'العميل ' : '') + escapeHtml(r.payerName)) : 'دفعة سداد';
+      var who = r.payerName ? ('دفعة من ' + (r.payerType === 'client' ? 'العميل ' : '') + escapeHtml(r.payerName)) : (r.groupId ? 'دفعة من الشركة' : 'دفعة سداد');
       var stmt = r.statement || r.notes || '';
       if (r.payerName && /^دفعة مزدوجة من/.test(stmt)) stmt = (r.notes && !/^دفعة مزدوجة من/.test(r.notes)) ? r.notes : '';
       body += tr('pay', {
         date: '<td class="c nw">' + escapeHtml(r.date) + '</td>',
-        desc: '<td><b>' + who + '</b>' + (r.linkedAccountPaymentId ? ' 🔗' : '') + (stmt ? ' — ' + escapeHtml(stmt) : '') + '<div class="sb">تعاقد #' + escapeHtml(r.contractId) + ' · ' + (r.unassigned ? 'بلا قسط (يُخصم بالأقدمية)' : (r.orphan ? 'قسط #' + escapeHtml(r.paymentId) + ' محذوف' : 'على قسط #' + escapeHtml(r.paymentId))) + '</div></td>',
+        desc: '<td><b>' + who + '</b>' + (r.linkedAccountPaymentId ? ' 🔗' : '') + (stmt ? ' — ' + escapeHtml(stmt) : '') + '<div class="sb">تعاقد #' + escapeHtml(r.contractId) + ' · ' + (r.unassigned ? 'بلا قسط (يُخصم بالأقدمية)' : (r.orphan ? 'قسط #' + escapeHtml(r.paymentId) + ' محذوف' : 'على قسط #' + escapeHtml(r.paymentId))) + '</div>' + (r.groupLabel ? '<div class="sb">' + escapeHtml(r.groupLabel) + '</div>' : '') + '</td>',
         due: '<td class="c">—</td>', paid: '<td class="c" style="color:#15803d;font-weight:800;">' + n(r.amount) + '</td>', status: '<td class="c">—</td>',
         bal: '<td class="c" style="font-weight:800;">' + balP(r.balance) + '</td>' });
       return;
@@ -12195,12 +12317,12 @@ function renderAccountStatement() {
     } else if (r.kind === 'receipt') {
       actions += _attBtnHtml_('receipt', r.refId, r.attCount, canEdit, (r.date || '') + ' — ' + fmtSAR(r.amount || r.credit || 0) + ' ر.س');
       if (canEdit)   actions += '<button class="btn-secondary" style="font-size:7pt;padding:2px 7px;" title="تعديل الدفعة" onclick="editAhpPayment(\'' + escapeHtmlAttr(r.refId) + '\',\'' + escapeHtmlAttr(r.contractId) + '\',\'' + r.amount + '\',\'' + escapeHtmlAttr(r.payDateIso||'') + '\',\'' + escapeHtmlAttr(r.statement||'') + '\',\'' + escapeHtmlAttr(r.notes||'') + '\',\'' + escapeHtmlAttr(r.linkedAccountPaymentId||'') + '\')">✏️</button> ';
-      if (canDelete) actions += '<button class="btn-secondary" style="font-size:7pt;padding:2px 7px;color:var(--clr-danger);" title="حذف الدفعة" onclick="deleteAhpPayment(\'' + escapeHtmlAttr(r.refId) + '\',' + (r.linkedAccountPaymentId?'true':'false') + ',\'' + escapeHtmlAttr(r.linkedAccountPaymentId||'') + '\')">🗑</button>';
+      if (canDelete) actions += '<button class="btn-secondary" style="font-size:7pt;padding:2px 7px;color:var(--clr-danger);" title="حذف الدفعة" onclick="deleteAhpPayment(\'' + escapeHtmlAttr(r.refId) + '\',' + (r.linkedAccountPaymentId?'true':'false') + ',\'' + escapeHtmlAttr(r.linkedAccountPaymentId||'') + '\',\'' + escapeHtmlAttr(r.groupId||'') + '\')">🗑</button>';
     }
     var rowBg = (r.kind === 'payment' || r.kind === 'receipt') ? '#f0fdf4' : '#fff';
     var _c = {
       date: '<td style="white-space:nowrap;">' + escapeHtml(r.date||'') + '</td>',
-      desc: '<td>' + escapeHtml(r.description||'') + (r.kind === 'payment' && (r.hotelSide === 'deleted' || r.hotelSide === 'missing') ? ' <span class="hs-badge over" title="سداد الفندق المقابل محذوف">⚠️ غير ظاهرة في حساب الفندق</span>' : '') + '</td>',
+      desc: '<td>' + escapeHtml(r.description||'') + (r.kind === 'payment' && (r.hotelSide === 'deleted' || r.hotelSide === 'missing') ? ' <span class="hs-badge over" title="سداد الفندق المقابل محذوف">⚠️ غير ظاهرة في حساب الفندق</span>' : '') + _payGrpHtml_(r) + '</td>',
       debit: '<td style="text-align:center;color:#b45309;font-weight:700;">' + (r.debit ? fmtSAR(r.debit) : '—') + '</td>',
       credit: '<td style="text-align:center;color:#15803d;font-weight:700;">' + (r.credit ? fmtSAR(r.credit) : '—') + '</td>',
       bal: '<td style="text-align:center;font-weight:800;color:' + (r.runningBalance>0.004?'#b91c1c':(r.runningBalance<-0.004?'#15803d':'#475569')) + ';">' + fmtSAR(r.runningBalance) + '</td>',
@@ -12232,6 +12354,7 @@ function resetAsPaymentForm() {
   document.getElementById('as_dual_toggle').checked = false;
   document.getElementById('as_dual_toggle').disabled = false;
   document.getElementById('as_dual_statement').value = '';
+  document.getElementById('as_dual_amt').value = ''; _paySplit.hotels = []; _asDualHotelsRender_(); // V3.90
   toggleDualPaymentFields();
 }
 
@@ -12278,6 +12401,7 @@ function toggleDualPaymentFields() {
       var sel = document.getElementById('as_dual_contract');
       sel.innerHTML = '<option value="">— اختر الفندق —</option>'
         + (list||[]).map(function(c){ return '<option value="'+c.contractId+'">'+escapeHtmlAttr(c.label)+'</option>'; }).join('');
+      if (_paySplit.hotels.length) _asDualHotelsRender_(); // V3.90
     }).withFailureHandler(function(){ _asDualContractsLoaded = false; }).getActiveContractsForDropdown(sessionUser.username);
   }
 }
@@ -12311,6 +12435,7 @@ function resetAhpPaymentForm() {
   document.getElementById('ahp_statement').value = '';
   document.getElementById('ahp_notes').value = '';
   document.getElementById('ahp_collection').value = '';
+  _paySplit.payers = []; _ahpPayersRender_(); // V3.90
   document.getElementById('ahp_installment').innerHTML = '<option value="">— بدون قسط محدد (يُخصم بالأقدمية) —</option>';
   var now = new Date();
   var iso = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
@@ -12418,7 +12543,7 @@ function editAhpPayment(receiptId, contractId, amount, payDateIso, statement, no
   document.getElementById('ahpFormTitle').innerText = '✏️ تعديل دفعة سداد #' + receiptId + ' — يمكنك أيضاً نقلها لتعاقد/قسط آخر';
   _ahpFillEditSelects_();
   try { document.getElementById('asHotelPaymentFormBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (eS) {}
-  document.getElementById('ahp_collection_wrap').style.display = linkedAccountPaymentId ? '' : 'none';
+  document.getElementById('ahp_collection_wrap').style.display = 'none'; // V3.90 — الأطراف المسدِّدة عند الإضافة فقط
   document.getElementById('ahp_collection').disabled = true;
   var noteEl = document.getElementById('ahp_linked_note');
   if (linkedAccountPaymentId) {
@@ -12430,7 +12555,8 @@ function editAhpPayment(receiptId, contractId, amount, payDateIso, statement, no
 }
 
 // يحذف دفعة سداد لفندق بعد تأكيد المستخدم — تُحذف الدفعة المقابلة بالطرف الآخر تلقائياً أيضاً إن كانت دفعة مزدوجة
-function deleteAhpPayment(receiptId, isLinked, linkedId) {
+function deleteAhpPayment(receiptId, isLinked, linkedId, groupId) {
+  if (groupId) { _payGroupDeleteAsk_(groupId, function() { deleteAhpPayment(receiptId, isLinked, linkedId, ''); }); return; } // V3.90
   var msg = isLinked
     ? '⚠️ هذه الدفعة مزدوجة ومرتبطة بدفعة #'+linkedId+' — سيُحذف الطرفان معاً. هل تريد المتابعة؟'
     : 'هل تريد حذف هذه الدفعة؟';
@@ -12488,15 +12614,20 @@ function saveAhpPaymentSubmit() {
 
   var contractId = document.getElementById('ahp_contract').value;
   if (!contractId) { errEl.innerText = 'يرجى اختيار التعاقد.'; return; }
-  var collectionId = document.getElementById('ahp_collection').value;
   var paymentId = document.getElementById('ahp_installment').value || '';
+  var plan = _ahpPayersPlan_(amount); // V3.90 — الأطراف المسدِّدة
+  if (plan && plan.err) { errEl.innerText = plan.err; return; }
+  if (plan && plan.split) {
+    google.script.run.withSuccessHandler(function(res) {
+      var msg = 'تم تسجيل الدفعة متعددة الأطراف ' + res.groupId + (res.company > 0.005 ? ' — حصة الشركة ' + _payN_(res.company) : '') + '.';
+      _attAfterSave_('ahp_files', res.mainRef, function() { showToast(msg, 'success'); resetAhpPaymentForm(); invalidateScreenCache('Accounts_Screen'); loadAccountStatement(); loadAccountsSummary(); });
+    }).withFailureHandler(onErr).saveSplitPayment({ mode: 'hotel', contractId: contractId, paymentId: paymentId, amount: amount, payDate: payDate, statement: statement, notes: notes, payers: plan.split }, sessionUser.username);
+    return;
+  }
 
-  if (collectionId) {
-    var collSel = document.getElementById('ahp_collection');
-    var collOpt = collSel.options[collSel.selectedIndex];
-    var collName = collOpt ? (collOpt.getAttribute('data-name')||collOpt.text) : '';
+  if (plan && plan.dual) {
     var dualPayload = {
-      partyType: 'collection', partyKey: collectionId, partyName: collName || collectionId,
+      partyType: plan.dual.partyType, partyKey: plan.dual.partyKey, partyName: plan.dual.partyName,
       contractId: contractId, paymentId: paymentId,
       amount: amount, payDate: payDate, statement: statement, notes: notes
     };
@@ -12522,6 +12653,26 @@ function saveAccountPaymentSubmit() {
   if (isDual) {
     var dualContractId = document.getElementById('as_dual_contract').value;
     if (!dualContractId) { errEl.innerText = 'يرجى اختيار الفندق المسدَّد له.'; return; }
+    var dRows = _asDualRows_(); // V3.90 — فندق أو أكثر + الباقي للشركة
+    var multi = dRows.length > 1 || (parseFloat(dRows[0].amount) > 0 && Math.abs(parseFloat(dRows[0].amount) - amount) > 0.005);
+    if (multi) {
+      for (var di = 0; di < dRows.length; di++) {
+        if (!dRows[di].contractId) { errEl.innerText = 'الفندق ' + (di + 1) + ': اختر الفندق.'; return; }
+        if (!(parseFloat(dRows[di].amount) > 0)) { errEl.innerText = 'الفندق ' + (di + 1) + ': أدخل المبلغ.'; return; }
+      }
+      _lockSubmit('as_save_btn');
+      google.script.run.withSuccessHandler(function(res) {
+        _unlockSubmit('as_save_btn');
+        _attAfterSave_('as_files', res.mainRef, function() {
+          showToast('تم تسجيل الدفعة متعددة الأطراف ' + res.groupId + (res.company > 0.005 ? ' — للشركة ' + _payN_(res.company) : '') + '.', 'success');
+          resetAsPaymentForm(); invalidateScreenCache('Accounts_Screen'); loadAccountStatement(); loadAccountsSummary();
+        });
+      }).withFailureHandler(function(e) { _unlockSubmit('as_save_btn'); errEl.innerText = e.message || String(e); })
+        .saveSplitPayment({ mode: 'party', partyType: _asCurrent.partyType, partyKey: _asCurrent.partyKey, partyName: _asCurrent.partyName, amount: amount, payDate: payDate,
+          method: document.getElementById('as_method').value, notes: document.getElementById('as_notes').value, statement: document.getElementById('as_dual_statement').value.trim(),
+          hotels: dRows.map(function(r) { return { contractId: r.contractId, paymentId: r.paymentId, amount: parseFloat(r.amount) }; }) }, sessionUser.username);
+      return;
+    }
     var dualPayload = {
       partyType: _asCurrent.partyType, partyKey: _asCurrent.partyKey, partyName: _asCurrent.partyName,
       contractId: dualContractId, paymentId: document.getElementById('as_dual_installment').value || '',
@@ -12573,7 +12724,11 @@ function saveAccountPaymentSubmit() {
 
 // يحذف دفعة بعد تأكيد المستخدم
 // v3.34 — إن كانت الدفعة "مزدوجة"، يُحذَف سداد الفندق المقابل تلقائياً أيضاً مع تنبيه المستخدم بذلك
-function deleteAsPayment(paymentId) {
+function deleteAsPayment(paymentId, partOnly) {
+  if (!partOnly && _asStatementData && _asStatementData.rows) { // V3.90 — جزء من دفعة متعددة الأطراف
+    var _g = ''; _asStatementData.rows.forEach(function(x) { if (x.kind === 'payment' && String(x.refId) === String(paymentId) && x.groupId) _g = x.groupId; });
+    if (_g) { _payGroupDeleteAsk_(_g, function() { deleteAsPayment(paymentId, true); }); return; }
+  }
   var isLinked = false;
   if (_asStatementData && _asStatementData.rows) {
     _asStatementData.rows.forEach(function(x){ if (x.kind==='payment' && String(x.refId)===String(paymentId) && x.linkedHotelReceiptId) isLinked = true; });
@@ -12623,7 +12778,7 @@ function printAccountStatement() {
   var rowsHtml = d.rows.map(function(r) {
     return trP((r.kind === 'payment' || r.kind === 'receipt') ? 'pay' : '', {
       date: '<td class="c nw">' + escapeHtml(r.date||'') + '</td>',
-      desc: '<td>' + escapeHtml(r.description||'') + (r.refId ? '<div class="sb">' + escapeHtml(r.refId) + '</div>' : '') + '</td>',
+      desc: '<td>' + escapeHtml(r.description||'') + (r.groupLabel ? '<div class="sb">' + escapeHtml(r.groupLabel) + '</div>' : '') + (r.refId ? '<div class="sb">' + escapeHtml(r.refId) + '</div>' : '') + '</td>',
       debit: '<td class="c" style="color:#b45309;font-weight:700;">' + (r.debit ? fmtSAR(r.debit) : '—') + '</td>',
       credit: '<td class="c" style="color:#15803d;font-weight:700;">' + (r.credit ? fmtSAR(r.credit) : '—') + '</td>',
       bal: '<td class="c" style="font-weight:800;color:' + (r.runningBalance>0.004?'#b91c1c':(r.runningBalance<-0.004?'#15803d':'#475569')) + ';">' + fmtSAR(r.runningBalance) + '</td>' });
@@ -13158,7 +13313,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V3.89';
+var CLIENT_APP_VERSION = 'V3.90';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {
@@ -14220,7 +14375,7 @@ function submitHotelPurge() {
           </div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>قيمة الدفعة (ر.س) *</label><input type="number" id="ahp_amount" min="0" step="0.01"></div>
+          <div class="form-group"><label>قيمة الدفعة (ر.س) *</label><input type="number" id="ahp_amount" oninput="_ahpPayersSum_()" min="0" step="0.01"></div>
           <div class="form-group">
             <label>تاريخ الدفعة *</label>
             <div class="custom-date-field">
@@ -14235,9 +14390,12 @@ function submitHotelPurge() {
           <div class="form-group" style="flex:1;"><label>ملاحظات</label><input type="text" id="ahp_notes"></div>
         </div>
         <div class="form-group" id="ahp_collection_wrap">
-          <label>الجهة المسدِّدة (جهة تحصيل) — اختياري</label>
-          <select id="ahp_collection"><option value="">— بدون (دفعة عادية من الفندق) —</option></select>
-          <p style="font-size:7.2pt;color:var(--clr-muted);margin:4px 0 0;">🔗 عند تحديد جهة تحصيل، تُسجَّل هذه الدفعة أيضاً كسداد من هذه الجهة بكشف حسابها (دفعة مزدوجة) — بنفس المبلغ والتاريخ.</p>
+          <label>الأطراف المسدِّدة — اختياري (جهة تحصيل / عميل؛ الباقي من الإجمالي يُحسب على الشركة)</label>
+          <select id="ahp_collection" style="display:none;"><option value="">— بدون (دفعة عادية من الفندق) —</option></select>
+          <div id="ahp_payers"></div>
+          <button type="button" class="btn-secondary pay-split-add" onclick="ahpAddPayer()">➕ إضافة طرف مسدِّد</button>
+          <div id="ahp_payers_sum" class="pay-split-sum"></div>
+          <p style="font-size:7.2pt;color:var(--clr-muted);margin:4px 0 0;">🔗 كل طرف تُسجَّل له دفعة بكشف حسابه بمبلغه (دفعة مزدوجة). مثال: دفعة 50,000 للفندق = جهة تحصيل 5,000 + الشركة 45,000 (تلقائياً). طرف واحد بلا مبلغ = كامل الدفعة.</p>
         </div>
         <div class="form-group att-form-field"><label>📎 إيصال السداد (صورة أو PDF) — اختياري</label><input type="file" id="ahp_files" accept="image/*,application/pdf" multiple><div class="att-prog" id="ahp_files_prog" style="display:none;"></div></div>
         <div class="modal-error" id="ahpFormError"></div>
@@ -14254,24 +14412,28 @@ function submitHotelPurge() {
         <!-- v3.32 — دفعة مزدوجة: هذا الطرف سدَّد المبلغ مباشرة لفندق بدل تحويله للشركة؛ تُسجَّل الدفعة في الطرفين معاً -->
         <label id="as_dual_toggle_wrap" style="display:flex;align-items:center;gap:6px;font-size:7.8pt;margin:0 0 8px;cursor:pointer;background:#eef2ff;padding:6px 8px;border-radius:var(--radius-sm);">
           <input type="checkbox" id="as_dual_toggle" onchange="toggleDualPaymentFields()">
-          🔗 دفعة مزدوجة — هذا الطرف سدَّدها مباشرة لأحد الفنادق (تُسجَّل هنا وفي دفعات سداد الفندق معاً بعملية واحدة)
+          🔗 سدَّدها هذا الطرف مباشرة لفندق أو أكثر (دفعة مزدوجة / متعددة الأطراف — الباقي من الإجمالي يُحسب للشركة)
         </label>
         <div id="as_dual_fields" style="display:none;background:#fff;border:1px dashed #94a3b8;border-radius:var(--radius-sm);padding:8px;margin-bottom:8px;">
           <div class="form-row">
             <div class="form-group" style="flex:1;">
               <label>الفندق المسدَّد له *</label>
-              <select id="as_dual_contract" onchange="loadDualInstallments()"><option value="">— اختر الفندق —</option></select>
+              <select id="as_dual_contract" onchange="loadDualInstallments();_asDualSum_()"><option value="">— اختر الفندق —</option></select>
             </div>
             <div class="form-group" style="flex:1;">
               <label>القسط المطلوب تسديده</label>
               <select id="as_dual_installment"><option value="">— بدون قسط محدد (يُخصم بالأقدمية) —</option></select>
             </div>
           </div>
+          <div class="form-group" style="margin-top:6px;"><label>المبلغ لهذا الفندق</label><input type="number" id="as_dual_amt" min="0" step="0.01" placeholder="المبلغ (فارغ = كامل الدفعة)" oninput="_asDualSum_()"></div>
+          <div id="as_dual_more"></div>
+          <button type="button" class="btn-secondary pay-split-add" onclick="asDualAddHotel()">➕ فندق آخر</button>
+          <div id="as_dual_sum" class="pay-split-sum"></div>
           <div class="form-group"><label>بيان (اختياري)</label><input type="text" id="as_dual_statement" placeholder="مثال: سدَّدها العميل كاش بالفندق مباشرة"></div>
           <p style="font-size:7.2pt;color:var(--clr-muted);margin:4px 0 0;">ستُسجَّل هذه الدفعة كسداد من هذا الطرف هنا، وفي نفس اللحظة كسداد فعلي لصالح الفندق المختار — بنفس المبلغ والتاريخ.</p>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>قيمة الدفعة (ر.س) *</label><input type="number" id="as_amount" min="0" step="0.01"></div>
+          <div class="form-group"><label>قيمة الدفعة (ر.س) *</label><input type="number" id="as_amount" min="0" step="0.01" oninput="_asDualSum_()"></div>
           <div class="form-group">
             <label>تاريخ الدفعة *</label>
             <div class="custom-date-field">

@@ -64,7 +64,8 @@ const SHEET_SCHEMAS = {
   // Linked_Account_Payment_ID (اختياري): يُملأ فقط عند إنشاء هذه الدفعة تلقائياً عبر ميزة "الدفعة المزدوجة"
   // (عميل سدَّد مباشرة لفندق) — يشير لرقم دفعة العميل المقابلة في Account_Payments لتتبّع الطرفين معاً
   "Contract_Payment_Receipts": ["Receipt_ID", "Payment_ID", "Contract_ID", "Amount", "Pay_Date",
-                           "Statement", "Notes", "Created_By", "Created_At", "Is_Deleted", "Linked_Account_Payment_ID"],
+                           "Statement", "Notes", "Created_By", "Created_At", "Is_Deleted", "Linked_Account_Payment_ID",
+                           "Group_ID"], // V3.90 — الدفعة متعددة الأطراف
   // قائمة الانتظار: طلبات عملاء لفترات لا تتوفر لها سعة حالياً - تُحوَّل لحجز فعلي عند توفر الإمكانية
   // Last_Edit_Summary أُضيف لاحقاً بنهاية البنية (عمود 14) لتتبع آخر تعديل يدوي على الطلب
   "Waitlist_Master":     ["Waitlist_ID", "Contract_ID", "Client_Name", "Collection_Account", "Check_In", "Check_Out",
@@ -84,7 +85,7 @@ const SHEET_SCHEMAS = {
   // يشير لرقم دفعة السداد المقابلة بجانب الفندق في Contract_Payment_Receipts لتتبّع الطرفين معاً
   "Account_Payments":    ["Payment_ID", "Party_Type", "Party_Key", "Party_Name", "Amount", "Payment_Date",
                            "Method", "Notes", "Created_By", "Created_At", "Is_Deleted", "Hotel_Name",
-                           "Linked_Hotel_Receipt_ID"],
+                           "Linked_Hotel_Receipt_ID", "Group_ID"], // V3.90 — الدفعة متعددة الأطراف
   // V3.80 — مرفقات الدفعات (صور/PDF إيصالات السداد): Kind = account (دفعة عميل/جهة) أو receipt (سداد فندق)
   // الملف نفسه خاص على Drive (بلا رابط عام) ويُعرض عبر البرنامج فقط؛ في الدفعة المزدوجة يظهر المرفق عند الطرفين معاً
   "Payment_Attachments": ["Attachment_ID", "Kind", "Ref_ID", "File_ID", "File_Name", "Mime_Type", "Size",
@@ -537,6 +538,9 @@ function _apiTable_() {
     getContractPaymentReceipts: { f: getContractPaymentReceipts, u: 1 },
     editContractPaymentReceipt: { f: editContractPaymentReceipt, u: 1 },
     deleteContractPaymentReceipt: { f: deleteContractPaymentReceipt, u: 1 },
+    saveSplitPayment: { f: saveSplitPayment, u: 1 },
+    getPaymentPartyLists: { f: getPaymentPartyLists, u: 0 },
+    deletePaymentGroup: { f: deletePaymentGroup, u: 1 },
     saveDualPayment: { f: saveDualPayment, u: 1 },
     uploadPaymentAttachment: { f: uploadPaymentAttachment, u: 6 },
     listPaymentAttachments: { f: listPaymentAttachments, u: 2 },
@@ -1730,7 +1734,7 @@ function getContractPayments(contractId, currentUser) { _apiGuard_();
   var receipts=[];
   try {
     var dueOf={}; payments.forEach(function(p){ dueOf[String(p.paymentId)]=p.dueDate; });
-    var rData=_getSheetValues_("Contract_Payment_Receipts"), unalloc=0, payerMapC=_accPayerMap_();
+    var rData=_getSheetValues_("Contract_Payment_Receipts"), unalloc=0, payerMapC=_accPayerMap_(), grpMapC=_payGroupMap_();
     for (var r=1; r<rData.length; r++) {
       var rr=rData[r];
       if (!rr[0]||rr[9]===true) continue;
@@ -1740,7 +1744,8 @@ function getContractPayments(contractId, currentUser) { _apiGuard_();
       receipts.push({ receiptId:rr[0], paymentId:rr[1], amount:Math.round((parseFloat(rr[3])||0)*100)/100,
         _t:isNaN(pd.getTime())?0:pd.getTime(), payDate:isNaN(pd.getTime())?"":_fmtDate_(pd,tz,"dd/MM/yyyy"),
         statement:rr[5]||"", notes:rr[6]||"", installmentDue:dueOf[String(rr[1])]||"", linkedAccountPaymentId:rr[10]||"",
-        payerName:(payerMapC[String(rr[10]||"")]||{}).name||"", payerType:(payerMapC[String(rr[10]||"")]||{}).type||"" });
+        payerName:(payerMapC[String(rr[10]||"")]||{}).name||"", payerType:(payerMapC[String(rr[10]||"")]||{}).type||"",
+        groupId:String(rr[11]||""), groupLabel:_payGroupLabel_(grpMapC, rr[11]) }); // V3.90
     }
     receipts.sort(function(a,b){ return (a._t-b._t) || String(a.receiptId).localeCompare(String(b.receiptId), undefined, {numeric:true}); });
     var base = contractValue>0 ? contractValue : totalScheduled, cum=0;
@@ -1985,6 +1990,179 @@ function deleteContractPaymentReceipt(receiptId, currentUser) { _apiGuard_();
   throw new Error("لم يتم العثور على الدفعة.");
   } catch(e) { _logError_(_fn, e); throw e; }
 }
+
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V3.90 — الدفعة متعددة الأطراف: دفعة واحدة طرفها الآخر عدة أطراف
+//  • دفعة لفندق (مثال 50,000) سدّدها أكثر من طرف: الشركة 45,000 + جهة تحصيل/عميل 5,000
+//  • أو العكس: عميل/جهة سدّد 50,000 وُزّعت مباشرة على فندق أو أكثر (30,000 + 15,000) والباقي (5,000) للشركة
+// التسجيل: كل جزء زوج مربوط بنفس المبلغ (دفعة الطرف ↔ سداد الفندق) تماماً كالدفعة المزدوجة، وحصة الشركة سطر في جانب واحد؛
+// وكل الأسطر تحمل رقم مجموعة واحد (Group_ID) يظهر عليها بيان الدفعة كاملة. الأرصدة والكشوف لا تتغير طريقة حسابها.
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+var _PAY_COMPANY_LABEL = "الشركة";
+function _payEnsureGroupHeaders_() {
+  ["Account_Payments", "Contract_Payment_Receipts"].forEach(function(n) {
+    try { var sh = _getOrCreateSheet_(n), hdr = SHEET_SCHEMAS[n]; if (sh.getLastColumn() < hdr.length) sh.getRange(1, 1, 1, hdr.length).setValues([hdr]); } catch (e) {}
+  });
+}
+// خريطة المجموعات: groupId → {payers:{label→amount}, recipients:{label→amount}, total}
+function _payGroupMap_() {
+  var m = {}, hm = null;
+  try {
+    var ap = _getSheetValues_("Account_Payments"), rc = _getSheetValues_("Contract_Payment_Receipts"), apIds = {};
+    for (var i = 1; i < ap.length; i++) {
+      var g = String(ap[i][13] || ""); if (!g || !ap[i][0] || ap[i][10] === true) continue;
+      var G = m[g] || (m[g] = { payers: {}, recipients: {}, order: [], rorder: [], total: 0 }), amt = parseFloat(ap[i][4]) || 0;
+      var pl = (String(ap[i][1]) === "client" ? "العميل " : "جهة التحصيل ") + String(ap[i][3] || ap[i][2] || "");
+      if (G.payers[pl] === undefined) { G.payers[pl] = 0; G.order.push(pl); } G.payers[pl] += amt;
+      if (!String(ap[i][12] || "")) { if (G.recipients[_PAY_COMPANY_LABEL] === undefined) { G.recipients[_PAY_COMPANY_LABEL] = 0; G.rorder.push(_PAY_COMPANY_LABEL); } G.recipients[_PAY_COMPANY_LABEL] += amt; }
+      apIds[String(ap[i][0])] = 1;
+    }
+    for (var k = 1; k < rc.length; k++) {
+      var g2 = String(rc[k][11] || ""); if (!g2 || !rc[k][0] || rc[k][9] === true) continue;
+      var G2 = m[g2] || (m[g2] = { payers: {}, recipients: {}, order: [], rorder: [], total: 0 }), a2 = parseFloat(rc[k][3]) || 0;
+      if (!hm) hm = _buildContractHotelMap_();
+      var hn0 = String(hm[String(rc[k][2])] || ("تعاقد #" + rc[k][2])), rl = /^فندق/.test(hn0) ? hn0 : "فندق " + hn0;
+      if (G2.recipients[rl] === undefined) { G2.recipients[rl] = 0; G2.rorder.push(rl); } G2.recipients[rl] += a2;
+      if (!String(rc[k][10] || "") || !apIds[String(rc[k][10])]) { if (G2.payers[_PAY_COMPANY_LABEL] === undefined) { G2.payers[_PAY_COMPANY_LABEL] = 0; G2.order.push(_PAY_COMPANY_LABEL); } G2.payers[_PAY_COMPANY_LABEL] += a2; }
+    }
+    Object.keys(m).forEach(function(g) { var t = 0; m[g].order.forEach(function(l) { t += m[g].payers[l]; }); m[g].total = Math.round(t * 100) / 100; });
+  } catch (e) {}
+  return m;
+}
+function _payGroupLabel_(map, gid) {
+  gid = String(gid || ""); var G = gid && map[gid]; if (!G) return "";
+  var f = function(obj, order) { return order.map(function(l) { return l + " " + _fmtNum2_(obj[l]); }).join(" + "); };
+  return "🧩 دفعة متعددة الأطراف " + gid + " — الإجمالي " + _fmtNum2_(G.total) + ": " + f(G.payers, G.order) + " ← " + f(G.recipients, G.rorder);
+}
+// p: {mode:'hotel', contractId, paymentId, amount, payers:[{partyType, partyKey, partyName, amount}], payDate, statement, notes}
+//  أو {mode:'party', partyType, partyKey, partyName, amount, hotels:[{contractId, paymentId, amount}], payDate, method, notes, statement, hotelName}
+// حصة الشركة = الإجمالي − مجموع الأجزاء (≥ 0)
+function saveSplitPayment(p, currentUser) { _apiGuard_();
+  var _fn = "[saveSplitPayment]";
+  try {
+    return _withLock_(function() {
+      _requirePermission_(currentUser, "accounts", "canAdd");
+      _requireFinancePermission_(currentUser);
+      p = p || {};
+      var mode = p.mode === "party" ? "party" : "hotel", r2 = function(x) { return Math.round((parseFloat(x) || 0) * 100) / 100; };
+      var total = r2(p.amount), payDate = new Date(p.payDate), statement = String(p.statement || "").trim().slice(0, 300), notes = String(p.notes || "").trim().slice(0, 500);
+      if (total <= 0) throw new Error("قيمة الدفعة يجب أن تكون أكبر من صفر.");
+      if (isNaN(payDate.getTime())) throw new Error("تاريخ الدفعة غير صحيح.");
+      var hm = _buildContractHotelMap_(), allowed = _getUserAllowedHotels_(currentUser);
+      var coll = {}; _collectionAccountsRaw_().forEach(function(a) { coll[String(a.id)] = String(a.name); });
+      var clients = {}; (_getDistinctClientNamesCached_() || []).forEach(function(n) { clients[String(n).trim()] = 1; });
+      var party = function(x, where) {
+        var t = x.partyType === "client" ? "client" : "collection", key = String(x.partyKey || "").trim();
+        if (!key) throw new Error(where + ": اختر الطرف المسدِّد.");
+        if (t === "collection") { if (!coll[key]) throw new Error(where + ": جهة التحصيل غير موجودة."); return { type: t, key: key, name: coll[key] }; }
+        if (!clients[key]) throw new Error(where + ": العميل «" + key + "» غير موجود في الحجوزات — اكتب الاسم كما هو مسجَّل.");
+        return { type: t, key: key, name: key };
+      };
+      var hotelOf = function(cid, where) {
+        cid = String(cid || "").trim(); if (!cid) throw new Error(where + ": اختر الفندق/التعاقد.");
+        var hn = _liveContractHotel_(cid); if (!hn) throw new Error(where + ": التعاقد غير موجود أو محذوف.");
+        if (allowed && !allowed[hn]) throw new Error("ليس لديك صلاحية الوصول لفندق " + hn + ".");
+        return hn;
+      };
+      var parts = [], sum = 0, seen = {};
+      if (mode === "hotel") {
+        var hotel = hotelOf(p.contractId, "الفندق");
+        (Array.isArray(p.payers) ? p.payers : []).forEach(function(x, i) {
+          var w = "الطرف المسدِّد " + (i + 1), a = r2(x.amount); if (a <= 0) throw new Error(w + ": أدخل مبلغاً أكبر من صفر.");
+          var P = party(x, w), k = P.type + "|" + P.key; if (seen[k]) throw new Error("«" + P.name + "» مكرر — اجمع مبلغه في سطر واحد."); seen[k] = 1;
+          parts.push({ party: P, contractId: String(p.contractId), paymentId: String(p.paymentId || ""), hotel: hotel, amount: a }); sum = r2(sum + a);
+        });
+      } else {
+        var P0 = party(p, "الطرف");
+        (Array.isArray(p.hotels) ? p.hotels : []).forEach(function(x, i) {
+          var w = "الفندق " + (i + 1), a = r2(x.amount); if (a <= 0) throw new Error(w + ": أدخل مبلغاً أكبر من صفر.");
+          var hn = hotelOf(x.contractId, w), k = String(x.contractId) + "|" + String(x.paymentId || ""); if (seen[k]) throw new Error(w + ": نفس التعاقد/القسط مكرر."); seen[k] = 1;
+          parts.push({ party: P0, contractId: String(x.contractId), paymentId: String(x.paymentId || ""), hotel: hn, amount: a }); sum = r2(sum + a);
+        });
+      }
+      if (!parts.length) throw new Error(mode === "hotel" ? "أضف طرفاً مسدِّداً واحداً على الأقل." : "أضف فندقاً واحداً على الأقل.");
+      if (sum > total + 0.005) throw new Error("مجموع الأجزاء (" + _fmtNum2_(sum) + ") أكبر من إجمالي الدفعة (" + _fmtNum2_(total) + ").");
+      var company = r2(total - sum);
+      // الأقساط المختارة: موجودة وتابعة لنفس التعاقد
+      var cp = null;
+      parts.forEach(function(x) {
+        if (!x.paymentId) return;
+        if (!cp) cp = _getSheetValues_("Contract_Payments");
+        var ok = false; for (var q = 1; q < cp.length; q++) { if (String(cp[q][0]) === x.paymentId && cp[q][9] !== true && String(cp[q][1]) === x.contractId) { ok = true; break; } }
+        if (!ok) throw new Error("القسط #" + x.paymentId + " غير موجود على التعاقد #" + x.contractId + ".");
+      });
+      _payEnsureGroupHeaders_();
+      var gid = _getNextSequentialId_("GRP-", 4), apSh = _getOrCreateSheet_("Account_Payments"), rSh = _getOrCreateSheet_("Contract_Payment_Receipts");
+      var now = new Date(), created = { accounts: [], receipts: [] }, touched = {};
+      var addReceipt = function(contractId, paymentId, amount, stmt, linkedAp) {
+        var rid = _getNextSequentialId_("RCT-", 4);
+        rSh.appendRow([rid, paymentId, contractId, amount, payDate, stmt, notes, currentUser, now, false, linkedAp || "", gid]);
+        touched[paymentId] = 1; created.receipts.push(rid); return rid;
+      };
+      var addAp = function(P, amount, method, apNotes, hotelName) {
+        var id = _getNextSequentialId_("APY-", 4);
+        apSh.appendRow([id, P.type, P.key, P.name, amount, payDate, method, apNotes, currentUser, now, false, hotelName || "", "", gid]);
+        created.accounts.push(id); return id;
+      };
+      var setApLink = function(apId, rid) {
+        _invalidateSheetCache_("Account_Payments");
+        var d = apSh.getDataRange().getValues(); for (var i = d.length - 1; i >= 1; i--) { if (String(d[i][0]) === apId) { apSh.getRange(i + 1, 13).setValue(rid); break; } }
+      };
+      var lines = [];
+      if (mode === "hotel" && company > 0.005) { addReceipt(String(p.contractId), String(p.paymentId || ""), company, statement || ("سداد من " + _PAY_COMPANY_LABEL), ""); lines.push(_PAY_COMPANY_LABEL + " " + _fmtNum2_(company)); }
+      parts.forEach(function(x) {
+        var who = (x.party.type === "collection" ? "جهة التحصيل " : "العميل ") + x.party.name;
+        var apId = addAp(x.party, x.amount, "دفعة مزدوجة", notes || ("سدَّدها مباشرة لفندق " + x.hotel + (statement ? " — " + statement : "")), x.hotel);
+        var rid = addReceipt(x.contractId, x.paymentId, x.amount, statement || ("دفعة مزدوجة من " + who), apId);
+        setApLink(apId, rid);
+        lines.push((mode === "hotel" ? who : "فندق " + x.hotel) + " " + _fmtNum2_(x.amount));
+      });
+      if (mode === "party" && company > 0.005) {
+        addAp(parts[0].party, company, String(p.method || "").trim().slice(0, 60), notes || (statement || ""), String(p.hotelName || "").trim());
+        lines.push(_PAY_COMPANY_LABEL + " " + _fmtNum2_(company));
+      }
+      Object.keys(touched).forEach(function(pid) { if (pid) _recalcContractPaymentPaidAmount_(pid); });
+      _invalidateSheetCache_("Account_Payments"); _invalidateSheetCache_("Contract_Payment_Receipts");
+      var head = mode === "hotel" ? ("دفعة لفندق " + parts[0].hotel + " بقيمة " + _fmtNum2_(total) + " ر.س سدّدها: ") : ("دفعة من " + (parts[0].party.type === "collection" ? "جهة التحصيل " : "العميل ") + parts[0].party.name + " بقيمة " + _fmtNum2_(total) + " ر.س وُزّعت: ");
+      logAudit("الحسابات", "دفعة متعددة الأطراف", gid, "", "", "", head + lines.join(" + ") + " — بتاريخ " + _fmtDate_(payDate, _tz_(), "dd/MM/yyyy") + " (دفعات " + created.accounts.join("، ") + (created.receipts.length ? " / سداد " + created.receipts.join("، ") : "") + ")", currentUser);
+      return { success: true, groupId: gid, company: company, accountPaymentIds: created.accounts, receiptIds: created.receipts,
+        mainRef: mode === "party" ? { kind: "account", id: created.accounts[0] } : (created.receipts.length ? { kind: "receipt", id: created.receipts[0] } : null) };
+    }, 30000);
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+// قوائم الأطراف لنموذج الدفعة متعددة الأطراف: جهات التحصيل + أسماء العملاء (كما في الحجوزات)
+function getPaymentPartyLists(currentUser) { _apiGuard_();
+  var _fn = "[getPaymentPartyLists]";
+  try {
+    _requirePermission_(currentUser, "accounts", "canView");
+    return { collections: _collectionAccountsRaw_(), clients: (_getDistinctClientNamesCached_() || []).slice() };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+// حذف الدفعة متعددة الأطراف كاملة (كل أسطرها في الطرفين)
+function deletePaymentGroup(groupId, currentUser) { _apiGuard_();
+  var _fn = "[deletePaymentGroup]";
+  try {
+    return _withLock_(function() {
+      _requirePermission_(currentUser, "accounts", "canDelete");
+      _requireFinancePermission_(currentUser);
+      groupId = String(groupId || "").trim(); if (!/^GRP-\d+$/.test(groupId)) throw new Error("رقم المجموعة غير صحيح.");
+      var allowed = _getUserAllowedHotels_(currentUser), hm = _buildContractHotelMap_();
+      var apSh = _getOrCreateSheet_("Account_Payments"), rSh = _getOrCreateSheet_("Contract_Payment_Receipts");
+      var ap = apSh.getDataRange().getValues(), rc = rSh.getDataRange().getValues(), apRows = [], rcRows = [], total = 0;
+      for (var i = 1; i < ap.length; i++) if (String(ap[i][13] || "") === groupId && ap[i][10] !== true) { apRows.push(i); if (allowed && ap[i][11] && !allowed[String(ap[i][11])]) throw new Error("الدفعة تشمل فندقاً خارج الفنادق المسموح لك بها."); }
+      for (var k = 1; k < rc.length; k++) if (String(rc[k][11] || "") === groupId && rc[k][9] !== true) { rcRows.push(k); if (allowed && !allowed[String(hm[String(rc[k][2])] || "")]) throw new Error("الدفعة تشمل فندقاً خارج الفنادق المسموح لك بها."); }
+      if (!apRows.length && !rcRows.length) throw new Error("لم يتم العثور على الدفعة (أو حُذفت مسبقاً).");
+      var label = _payGroupLabel_(_payGroupMap_(), groupId);
+      apRows.forEach(function(i) { apSh.getRange(i + 1, 11).setValue(true); });
+      var pids = {}; rcRows.forEach(function(k) { rSh.getRange(k + 1, 10).setValue(true); pids[String(rc[k][1] || "")] = 1; });
+      _invalidateSheetCache_("Account_Payments"); _invalidateSheetCache_("Contract_Payment_Receipts");
+      Object.keys(pids).forEach(function(pid) { if (pid) _recalcContractPaymentPaidAmount_(pid); });
+      logAudit("الحسابات", "حذف دفعة متعددة الأطراف", groupId, "", "", "", "حذف " + label.replace(/^🧩 /, "") + " — " + apRows.length + " دفعة طرف و" + rcRows.length + " سداد فندق", currentUser);
+      return { success: true, accounts: apRows.length, receipts: rcRows.length };
+    }, 30000);
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+
 
 // ─── الدفعة المزدوجة: العميل/جهة التحصيل يسدّد مبلغاً مباشرة لأحد الفنادق (بدلاً من تحويله للشركة) ───
 // فيُسجَّل مرة واحدة في الطرفين معاً بعملية ذرية واحدة: (1) سداد من العميل/الجهة بشاشة الحسابات Account_Payments
@@ -5480,7 +5658,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V3.89";
+var APP_VERSION = "V3.90";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
@@ -8201,9 +8379,9 @@ function _hotelSchedulesFifo_(allowed, onlyHotel) {
     var rc = contracts[String(r[2])]; if (!rc) continue;
     var pd = toD(r[4]);
     hotels[rc.hotel].receipts.push({ amount: parseFloat(r[3]) || 0, t: pd ? pd.getTime() : 0, id: String(r[0]), paymentId: String(r[1] || ""), contractId: rc.id,
-      statement: String(r[5] || ""), notes: String(r[6] || ""), createdBy: String(r[7] || ""), linked: String(r[10] || "") });
+      statement: String(r[5] || ""), notes: String(r[6] || ""), createdBy: String(r[7] || ""), linked: String(r[10] || ""), group: String(r[11] || "") });
   }
-  var out = {}, attMapS = _attCountMap_(), payerMapS = _accPayerMap_();
+  var out = {}, attMapS = _attCountMap_(), payerMapS = _accPayerMap_(), grpMapS = _payGroupMap_();
   Object.keys(hotels).forEach(function(hn) {
     var H = hotels[hn];
     H.items.sort(function(a, b) {
@@ -8248,7 +8426,8 @@ function _hotelSchedulesFifo_(allowed, onlyHotel) {
         statement: x.statement, notes: x.notes, createdBy: x.createdBy, linkedAccountPaymentId: x.linked,
         contractId: x.contractId, paymentId: x.paymentId, installmentDue: inst ? fmt(inst.dueT) : "", orphan: !!x.paymentId && !inst, unassigned: !x.paymentId,
         attCount: _attCount_(attMapS, "receipt", x.id, "account", x.linked),
-        payerName: payerMapS[x.linked] ? payerMapS[x.linked].name : "", payerType: payerMapS[x.linked] ? payerMapS[x.linked].type : "" };
+        payerName: payerMapS[x.linked] ? payerMapS[x.linked].name : "", payerType: payerMapS[x.linked] ? payerMapS[x.linked].type : "",
+        groupId: x.group, groupLabel: _payGroupLabel_(grpMapS, x.group) }; // V3.90
     });
     var contractsOut = Object.keys(contracts).filter(function(id) { return contracts[id].hotel === hn; })
       .sort(function(a, b) { return (contracts[a].startT - contracts[b].startT) || idCmp(a, b); })
@@ -8344,7 +8523,7 @@ function getAccountStatement(partyType, partyKey, currentUser, hotelFilter, from
       });
     }
 
-    var rData = _getSheetValues_("Contract_Payment_Receipts"), attMapH = _attCountMap_(), payerMapH = _accPayerMap_();
+    var rData = _getSheetValues_("Contract_Payment_Receipts"), attMapH = _attCountMap_(), payerMapH = _accPayerMap_(), grpMapH = _payGroupMap_();
     for (var ri=1; ri<rData.length; ri++) {
       var rrow = rData[ri];
       if (!rrow[0] || rrow[9]===true || !allHotelContractIds[rrow[2]]) continue;
@@ -8365,6 +8544,7 @@ function getAccountStatement(partyType, partyKey, currentUser, hotelFilter, from
         payerName: payerMapH[linkedAp] ? payerMapH[linkedAp].name : "", payerType: payerMapH[linkedAp] ? payerMapH[linkedAp].type : "",
         statement: rrow[5]||"", notes: rrow[6]||"", createdBy: rrow[7]||"",
         linkedAccountPaymentId: linkedAp,
+        groupId: String(rrow[11]||""), groupLabel: _payGroupLabel_(grpMapH, rrow[11]), // V3.90
         amount: Math.round(amt*100)/100,
         debit: 0, credit: Math.round(amt*100)/100
       });
@@ -8438,6 +8618,7 @@ function getAccountStatement(partyType, partyKey, currentUser, hotelFilter, from
   // 2) الدفعات المسدَّدة (دائن) — تُستبعد عند فلتر فندق محدَّد أي دفعة عامة أو مخصَّصة لفندق آخر
   var pData = _getSheetValues_("Account_Payments");
   var attMap = _attCountMap_(); // V3.80
+  var grpMapP = _payGroupMap_(); // V3.90
   var rcState = {}; // V3.79 — حالة سداد الفندق المقابل لكل دفعة مزدوجة: ok / deleted
   try { var rcD = _getSheetValues_("Contract_Payment_Receipts"); for (var rz=1; rz<rcD.length; rz++) { if (rcD[rz][0]) rcState[String(rcD[rz][0])] = rcD[rz][9]===true ? "deleted" : "ok"; } } catch (eRc) {}
   for (var j=1; j<pData.length; j++) {
@@ -8463,6 +8644,7 @@ function getAccountStatement(partyType, partyKey, currentUser, hotelFilter, from
       amount: Math.round(amt*100)/100,
       paymentDateIso: isNaN(pd2.getTime()) ? "" : _fmtDate_(pd2, tz, "yyyy-MM-dd"),
       linkedHotelReceiptId: linkedReceiptId,
+      groupId: String(p[13]||""), groupLabel: _payGroupLabel_(grpMapP, p[13]), // V3.90
       hotelSide: linkedReceiptId ? (rcState[linkedReceiptId] || "missing") : "", // V3.79
       attCount: _attCount_(attMap, "account", p[0], "receipt", (rcState[linkedReceiptId] === "ok") ? linkedReceiptId : ""), // V3.80
       debit: 0,
