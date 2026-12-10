@@ -567,6 +567,10 @@ body.m-view table.data-table tbody tr.hs-total td { background:#f9e3a0 !importan
 .pay-split-sum { font-size:8pt; font-weight:800; color:var(--clr-primary-dark); background:#f1f5f9; border-radius:var(--radius-sm); padding:6px 9px; margin-top:6px; }
 .pay-split-sum:empty { display:none; }
 .pay-split-sum.bad { color:#b91c1c; background:#fef2f2; }
+.pay-split-sum.ok { color:#15803d; background:#f0fdf4; }
+.pg-co { font-size:7pt; color:#6d28d9; background:#f5f3ff; border-radius:999px; padding:1px 7px; font-weight:700; }
+#pg_body input.pg-amt { width:150px; min-height:34px; }
+#pg_body tr.pg-new td { background:#fafaf9; }
 .pay-grp { font-size:7.2pt; color:#6d28d9; background:#f5f3ff; border-radius:6px; padding:2px 6px; margin-top:3px; display:inline-block; font-weight:700; }
 :root[data-theme="dark"] .pay-split-sum { background:var(--clr-card); } :root[data-theme="dark"] .pay-grp { background:#2e1065; color:#ddd6fe; }
 body.m-view .pay-split-row .ps-amt { flex:1 1 120px; width:auto; }
@@ -7515,6 +7519,82 @@ function _asDualSum_() {
   el.className = 'pay-split-sum' + (rest < -0.005 ? ' bad' : '');
   el.innerHTML = total > 0 ? ('الإجمالي ' + _payN_(total) + ' = ' + escapeHtml(parts.join(' + ')) + (rest < -0.005 ? ' — ⚠️ الأجزاء أكبر من الإجمالي بـ ' + _payN_(-rest) : '')) : 'أدخل قيمة الدفعة أولاً';
 }
+// ── V3.91 — تعديل الدفعة متعددة الأطراف كاملة (لا حفظ إلا بتساوي الإجمالي مع مجموع الأجزاء) ──
+var _pg = { g: null, move: false };
+function _payGroupOf_(kind, id) {
+  var g = '';
+  ((_asStatementData && _asStatementData.rows) || []).forEach(function(x) { if (!g && String(x.refId) === String(id) && x.groupId && ((kind === 'receipt') === (x.kind === 'receipt'))) g = x.groupId; });
+  if (!g && kind === 'receipt') ((_hsData && _hsData.receipts) || []).forEach(function(x) { if (!g && String(x.receiptId) === String(id) && x.groupId) g = x.groupId; });
+  return g;
+}
+function openPayGroupEdit(gid) {
+  _pg.g = null;
+  document.getElementById('pg_title').innerText = '🧩 تعديل الدفعة كاملة — ' + gid;
+  document.getElementById('pg_body').innerHTML = '<tr><td colspan="3" style="text-align:center;padding:14px;color:var(--clr-muted);">جاري التحميل...</td></tr>';
+  document.getElementById('pg_label').innerText = ''; document.getElementById('pgError').innerText = ''; document.getElementById('pg_sum').innerHTML = '';
+  document.getElementById('pg_save').disabled = true;
+  document.getElementById('PayGroup_Modal').classList.add('open');
+  google.script.run.withSuccessHandler(_pgRender_).withFailureHandler(function(e) { document.getElementById('pgError').innerText = e.message || String(e); }).getPaymentGroup(gid, sessionUser.username);
+}
+function _pgRender_(G) {
+  _pg.g = G;
+  document.getElementById('pg_label').innerText = G.label || '';
+  document.getElementById('pg_total').value = G.total;
+  _pgSetDate_(G.payDateIso);
+  var canMove = _asCurrent && _asCurrent.partyType === 'hotel' && _permCan('accounts', 'canEdit');
+  var rows = G.parts.map(function(p) {
+    return '<tr><td>' + escapeHtml(p.label) + (p.kind !== 'pair' ? ' <span class="pg-co">حصة الشركة</span>' : '') + '</td>'
+      + '<td><input type="number" class="pg-amt" data-key="' + escapeHtmlAttr(p.key) + '" min="0" step="0.01" value="' + p.amount + '" oninput="pgSum()"></td>'
+      + '<td style="white-space:nowrap;">' + (canMove && p.receiptId ? '<button type="button" class="btn-secondary" style="font-size:7pt;padding:2px 7px;" title="نقل هذا الجزء لقسط آخر (بنفس المبلغ)" onclick="pgMovePart(\'' + escapeHtmlAttr(p.receiptId) + '\')">↪ القسط</button>' : '') + '</td></tr>';
+  });
+  if (G.canAddCompany) rows.push('<tr class="pg-new"><td>➕ حصة ' + (G.mode === 'party' ? 'للشركة (من نفس الطرف)' : 'من الشركة (للفندق)') + ' — اختياري</td><td><input type="number" class="pg-amt" data-key="__company" min="0" step="0.01" value="0" oninput="pgSum()"></td><td></td></tr>');
+  document.getElementById('pg_body').innerHTML = rows.join('');
+  pgSum();
+}
+function _pgSetDate_(iso) { document.getElementById('pg_date').value = iso || ''; var p = String(iso || '').split('-'); document.getElementById('pg_date_disp').value = p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+function _pgVals_() {
+  var parts = [], company = 0, sum = 0, zeros = 0;
+  Array.prototype.forEach.call(document.querySelectorAll('#pg_body .pg-amt'), function(el) {
+    var v = Math.round((parseFloat(el.value) || 0) * 100) / 100; sum += v;
+    if (el.getAttribute('data-key') === '__company') company = v; else { parts.push({ key: el.getAttribute('data-key'), amount: v }); if (!v) zeros++; }
+  });
+  return { parts: parts, company: company, sum: Math.round(sum * 100) / 100, zeros: zeros, total: Math.round((parseFloat(document.getElementById('pg_total').value) || 0) * 100) / 100 };
+}
+function pgSum() {
+  if (!_pg.g) return;
+  var v = _pgVals_(), diff = Math.round((v.total - v.sum) * 100) / 100, ok = Math.abs(diff) < 0.005 && v.total > 0, el = document.getElementById('pg_sum');
+  el.className = 'pay-split-sum' + (ok ? ' ok' : ' bad');
+  el.innerHTML = 'مجموع الأجزاء ' + _payN_(v.sum) + ' — إجمالي الدفعة ' + _payN_(v.total) + (ok ? ' ✓ متساويان' : ' — الفرق ' + _payN_(Math.abs(diff)) + (diff > 0 ? ' (الأجزاء أقل)' : ' (الأجزاء أكثر)') + ' — لا يمكن الحفظ')
+    + (v.zeros ? '<br>⚠️ ' + v.zeros + ' جزء بصفر سيُحذف من الطرفين عند الحفظ' : '');
+  document.getElementById('pg_save').disabled = !ok;
+}
+function pgTotalFromParts() { document.getElementById('pg_total').value = _pgVals_().sum; pgSum(); }
+function pgSave() {
+  var G = _pg.g; if (!G) return;
+  var v = _pgVals_(), err = document.getElementById('pgError'); err.innerText = '';
+  if (Math.abs(v.total - v.sum) > 0.005) { err.innerText = 'مجموع الأجزاء لا يساوي إجمالي الدفعة — لا يمكن الحفظ.'; return; }
+  var d = document.getElementById('pg_date').value; if (!d) { err.innerText = 'حدّد تاريخ الدفعة.'; return; }
+  var go = function() {
+    _lockSubmit('pg_save');
+    google.script.run.withSuccessHandler(function(res) {
+      _unlockSubmit('pg_save');
+      document.getElementById('PayGroup_Modal').classList.remove('open');
+      showToast('تم تعديل الدفعة متعددة الأطراف ' + G.groupId + ' — الإجمالي ' + _payN_(v.total) + '.', 'success');
+      invalidateScreenCache('Accounts_Screen'); loadAccountStatement(); loadAccountsSummary();
+    }).withFailureHandler(function(e) { _unlockSubmit('pg_save'); err.innerText = e.message || String(e); })
+      .savePaymentGroup(G.groupId, { total: v.total, payDate: d, parts: v.parts, company: v.company }, sessionUser.username);
+  };
+  if (v.zeros) showConfirm(v.zeros + ' جزء بمبلغ صفر سيُحذف من الطرفين (الفندق والعميل/الجهة). متابعة الحفظ؟', go, null, '🧩 حفظ الدفعة كاملة'); else go();
+}
+function pgMovePart(receiptId) {
+  var r = null;
+  ((_asStatementData && _asStatementData.rows) || []).forEach(function(x) { if (x.kind === 'receipt' && String(x.refId) === String(receiptId)) r = { contractId: x.contractId, amount: x.amount, iso: x.payDateIso, st: x.statement, nt: x.notes, la: x.linkedAccountPaymentId, pid: x.paymentId }; });
+  if (!r) ((_hsData && _hsData.receipts) || []).forEach(function(x) { if (String(x.receiptId) === String(receiptId)) r = { contractId: x.contractId, amount: x.amount, iso: x.payDateIso, st: x.statement, nt: x.notes, la: x.linkedAccountPaymentId, pid: x.paymentId }; });
+  if (!r) { showToast('افتح كشف الفندق أولاً لنقل الجزء.', 'warning'); return; }
+  document.getElementById('PayGroup_Modal').classList.remove('open');
+  _pg.move = true;
+  editAhpPayment(receiptId, r.contractId, r.amount, r.iso || '', r.st || '', r.nt || '', r.la || '', r.pid || '');
+}
 // ── حذف جزء من دفعة متعددة الأطراف: حذف الدفعة كاملة أو هذا الجزء فقط ──
 function _payGroupDeleteAsk_(groupId, partOnly) {
   showConfirm('هذه الدفعة جزء من دفعة متعددة الأطراف ' + groupId + '.\nحذف الدفعة كاملة يحذف كل أجزائها في كل الأطراف (الفنادق والعملاء وجهات التحصيل).', function() {
@@ -12359,8 +12439,15 @@ function resetAsPaymentForm() {
 }
 
 // يملأ النموذج ببيانات دفعة موجودة لتعديلها (الدفعة المزدوجة غير متاحة عند التعديل — تُسجَّل فقط عند الإضافة)
+// V3.91 — نقل جزء من دفعة متعددة الأطراف: المبلغ والتاريخ مقفلان (يُعدَّلان من نافذة الدفعة كاملة)
+function _ahpLockGroupPart_(on, receiptId) {
+  var a = document.getElementById('ahp_amount'), dd = document.getElementById('ahp_pay_date_disp'), db = dd.parentNode.querySelector('.dp-cal-btn');
+  a.readOnly = !!on; dd.style.pointerEvents = on ? 'none' : ''; if (db) db.disabled = !!on; a.style.background = on ? '#f1f5f9' : '';
+  if (on) document.getElementById('ahpFormTitle').innerText = '↪ نقل جزء من الدفعة متعددة الأطراف (سداد #' + receiptId + ') لقسط/تعاقد آخر — المبلغ والتاريخ من «تعديل الدفعة كاملة»';
+}
 function editAsPayment(paymentId) {
   if (!_asStatementData) return;
+  var _gid2 = _payGroupOf_('account', paymentId); if (_gid2) { openPayGroupEdit(_gid2); return; } // V3.91
   var r = null;
   _asStatementData.rows.forEach(function(x){ if (x.kind==='payment' && String(x.refId)===String(paymentId)) r = x; });
   if (!r) return;
@@ -12436,6 +12523,7 @@ function resetAhpPaymentForm() {
   document.getElementById('ahp_notes').value = '';
   document.getElementById('ahp_collection').value = '';
   _paySplit.payers = []; _ahpPayersRender_(); // V3.90
+  _ahpLockGroupPart_(false); // V3.91
   document.getElementById('ahp_installment').innerHTML = '<option value="">— بدون قسط محدد (يُخصم بالأقدمية) —</option>';
   var now = new Date();
   var iso = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
@@ -12519,6 +12607,8 @@ function loadAhpInstallments() {
 
 // يملأ النموذج ببيانات دفعة سداد موجودة لتعديلها (التعاقد/القسط/الجهة المسدِّدة غير قابلة للتغيير عند التعديل)
 function editAhpPayment(receiptId, contractId, amount, payDateIso, statement, notes, linkedAccountPaymentId, paymentId) {
+  var _pgMove = _pg.move; _pg.move = false; // V3.91 — جزء من دفعة متعددة الأطراف ⇒ نافذة الدفعة كاملة (إلا عند نقل الجزء لقسط آخر)
+  if (!_pgMove) { var _gid = _payGroupOf_('receipt', receiptId); if (_gid) { openPayGroupEdit(_gid); return; } }
   // V3.78 — رقم القسط الحالي (للنقل): من الاستدعاء، أو من بيانات الكشف/جدول الاستحقاقات المعروضة
   if (!paymentId) {
     var _src = [].concat((_asStatementData && _asStatementData.rows) || [], (_hsData && _hsData.receipts) || []);
@@ -12542,6 +12632,7 @@ function editAhpPayment(receiptId, contractId, amount, payDateIso, statement, no
   document.getElementById('ahp_contract_row').style.display = '';
   document.getElementById('ahpFormTitle').innerText = '✏️ تعديل دفعة سداد #' + receiptId + ' — يمكنك أيضاً نقلها لتعاقد/قسط آخر';
   _ahpFillEditSelects_();
+  _ahpLockGroupPart_(_pgMove, receiptId);
   try { document.getElementById('asHotelPaymentFormBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (eS) {}
   document.getElementById('ahp_collection_wrap').style.display = 'none'; // V3.90 — الأطراف المسدِّدة عند الإضافة فقط
   document.getElementById('ahp_collection').disabled = true;
@@ -13313,7 +13404,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V3.90';
+var CLIENT_APP_VERSION = 'V3.91';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {
@@ -13805,6 +13896,24 @@ function submitHotelPurge() {
       <p id="rmo_hint" style="font-size:7.5pt;color:var(--clr-muted);margin:8px 0 0;"></p>
     </div>
     <div class="modal-footer"><button class="btn-secondary" onclick="rmOutImage()">📷 صورة 4K</button><button class="btn-primary-dark" onclick="rmOutPrint()">🖨 طباعة / PDF / مشاركة</button></div>
+  </div>
+</div>
+<div id="PayGroup_Modal" class="modal-overlay">
+  <div class="modal-box" style="max-width:760px;">
+    <div class="modal-header"><span id="pg_title">🧩 تعديل الدفعة كاملة</span><button class="modal-close-btn" onclick="document.getElementById('PayGroup_Modal').classList.remove('open')">×</button></div>
+    <div class="modal-body">
+      <div id="pg_label" class="pay-grp" style="display:block;margin-bottom:10px;"></div>
+      <div class="form-row" style="align-items:flex-end;">
+        <div class="form-group"><label>إجمالي الدفعة (ر.س) *</label><input type="number" id="pg_total" min="0" step="0.01" oninput="pgSum()"></div>
+        <div class="form-group"><label>تاريخ الدفعة (لكل الأجزاء) *</label><div class="custom-date-field"><input type="text" id="pg_date_disp" readonly placeholder="dd/mm/yyyy" onclick="openDatePicker('pg_date')"><input type="hidden" id="pg_date"><button type="button" class="dp-cal-btn" onclick="openDatePicker('pg_date')">📅</button></div></div>
+        <div class="form-group"><button type="button" class="btn-secondary" style="min-height:38px;font-size:7.8pt;" onclick="pgTotalFromParts()">⚖️ الإجمالي = مجموع الأجزاء</button></div>
+      </div>
+      <div style="overflow-x:auto;"><table class="data-table" style="width:100%;"><thead><tr><th>الجزء</th><th>المبلغ (ر.س)</th><th></th></tr></thead><tbody id="pg_body"></tbody></table></div>
+      <div id="pg_sum" class="pay-split-sum"></div>
+      <p style="font-size:7.3pt;color:var(--clr-muted);margin:6px 0 0;">كل جزء يتعدّل في الطرفين معاً (الفندق والعميل/الجهة) بنفس المبلغ والتاريخ. الجزء بصفر يُحذف. لا يُحفظ التعديل إلا إذا تساوى مجموع الأجزاء مع إجمالي الدفعة.</p>
+      <div class="modal-error" id="pgError"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="document.getElementById('PayGroup_Modal').classList.remove('open')">إلغاء</button><button class="btn-primary-dark" id="pg_save" onclick="pgSave()" disabled>💾 حفظ الدفعة كاملة</button></div>
   </div>
 </div>
 <div id="RmSupplier_Modal" class="modal-overlay">
