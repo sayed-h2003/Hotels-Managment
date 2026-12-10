@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T18:11:20.325Z",
+  "generatedAt": "2026-12-10T18:22:19.457Z",
   "version": "V3.91",
   "versions": [
     "v3.48",
@@ -498,7 +498,134 @@
       "fails": 1
     }
   ],
-  "phases": [],
+  "phases": [
+    {
+      "fn": "~getBookings:read",
+      "version": "V3.91",
+      "totalCount": 3,
+      "avgMs": 959,
+      "maxMs": 1462,
+      "totalTimeMs": 2876,
+      "fails": 0
+    },
+    {
+      "fn": "~uploadPaymentAttachment:drive-rest",
+      "version": "V3.91",
+      "totalCount": 1,
+      "avgMs": 1728,
+      "maxMs": 1728,
+      "totalTimeMs": 1728,
+      "fails": 0
+    },
+    {
+      "fn": "~uploadPaymentAttachment:prep",
+      "version": "V3.91",
+      "totalCount": 1,
+      "avgMs": 1544,
+      "maxMs": 1544,
+      "totalTimeMs": 1544,
+      "fails": 0
+    },
+    {
+      "fn": "~getBookings:rows",
+      "version": "V3.91",
+      "totalCount": 3,
+      "avgMs": 372,
+      "maxMs": 475,
+      "totalTimeMs": 1116,
+      "fails": 0
+    },
+    {
+      "fn": "~boot:hotelsRanges",
+      "version": "V3.91",
+      "totalCount": 1,
+      "avgMs": 1009,
+      "maxMs": 1009,
+      "totalTimeMs": 1009,
+      "fails": 0
+    },
+    {
+      "fn": "~uploadPaymentAttachment:sheets",
+      "version": "V3.91",
+      "totalCount": 1,
+      "avgMs": 934,
+      "maxMs": 934,
+      "totalTimeMs": 934,
+      "fails": 0
+    },
+    {
+      "fn": "~boot:prefs",
+      "version": "V3.91",
+      "totalCount": 1,
+      "avgMs": 828,
+      "maxMs": 828,
+      "totalTimeMs": 828,
+      "fails": 0
+    },
+    {
+      "fn": "~loginUser:home",
+      "version": "V3.91",
+      "totalCount": 1,
+      "avgMs": 716,
+      "maxMs": 716,
+      "totalTimeMs": 716,
+      "fails": 0
+    },
+    {
+      "fn": "~boot:collMonths",
+      "version": "V3.91",
+      "totalCount": 1,
+      "avgMs": 509,
+      "maxMs": 509,
+      "totalTimeMs": 509,
+      "fails": 0
+    },
+    {
+      "fn": "~uploadPaymentAttachment:audit",
+      "version": "V3.91",
+      "totalCount": 1,
+      "avgMs": 268,
+      "maxMs": 268,
+      "totalTimeMs": 268,
+      "fails": 0
+    },
+    {
+      "fn": "~loginUser:audit",
+      "version": "V3.91",
+      "totalCount": 1,
+      "avgMs": 219,
+      "maxMs": 219,
+      "totalTimeMs": 219,
+      "fails": 0
+    },
+    {
+      "fn": "~boot:usersBrandingProps",
+      "version": "V3.91",
+      "totalCount": 1,
+      "avgMs": 87,
+      "maxMs": 87,
+      "totalTimeMs": 87,
+      "fails": 0
+    },
+    {
+      "fn": "~loginUser:permsSession",
+      "version": "V3.91",
+      "totalCount": 1,
+      "avgMs": 70,
+      "maxMs": 70,
+      "totalTimeMs": 70,
+      "fails": 0
+    },
+    {
+      "fn": "~loginUser:bootTail",
+      "version": "V3.91",
+      "totalCount": 1,
+      "avgMs": 0,
+      "maxMs": 0,
+      "totalTimeMs": 0,
+      "fails": 0
+    }
+  ],
   "slowCalls": [
     {
       "time": "10/12 17:21:48",
@@ -557,20 +684,28 @@
       "version": "V3.89"
     },
     {
-      "time": "09/12 18:50:26",
-      "fn": "client:boot:ready",
-      "ms": 10571,
+      "time": "10/12 20:18:31",
+      "fn": "client:saveSplitPayment",
+      "ms": 11348,
       "user": "",
       "ok": "نجاح",
-      "version": "V3.89"
+      "version": "V3.91"
     },
     {
-      "time": "09/12 18:50:26",
-      "fn": "client:loginUser",
-      "ms": 10564,
+      "time": "10/12 20:11:38",
+      "fn": "client:boot:ready",
+      "ms": 9648,
       "user": "",
       "ok": "نجاح",
-      "version": "V3.89"
+      "version": "V3.91"
+    },
+    {
+      "time": "10/12 20:11:38",
+      "fn": "client:loginUser",
+      "ms": 9640,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.91"
     },
     {
       "time": "10/12 12:56:02",
@@ -584,14 +719,6 @@
       "time": "10/12 08:40:48",
       "fn": "trigger_checkDuePayments",
       "ms": 9387,
-      "user": "",
-      "ok": "نجاح",
-      "version": "V3.89"
-    },
-    {
-      "time": "09/12 15:56:01",
-      "fn": "_flushPerfBuckets_",
-      "ms": 8922,
       "user": "",
       "ok": "نجاح",
       "version": "V3.89"
@@ -629,12 +756,12 @@
       "version": "V3.89"
     },
     {
-      "time": "09/12 18:49:18",
-      "fn": "loginUser",
-      "ms": 8171,
+      "time": "10/12 20:18:31",
+      "fn": "client:bg:uploadPaymentAttachment",
+      "ms": 8281,
       "user": "",
       "ok": "نجاح",
-      "version": "V3.89"
+      "version": "V3.91"
     },
     {
       "time": "09/12 20:26:03",
@@ -653,6 +780,14 @@
       "version": "V3.89"
     },
     {
+      "time": "10/12 20:16:20",
+      "fn": "saveSplitPayment",
+      "ms": 7785,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.91"
+    },
+    {
       "time": "10/12 08:26:00",
       "fn": "_flushPerfBuckets_",
       "ms": 7523,
@@ -661,12 +796,12 @@
       "version": "V3.89"
     },
     {
-      "time": "09/12 13:26:01",
-      "fn": "_flushPerfBuckets_",
-      "ms": 7464,
+      "time": "10/12 20:11:38",
+      "fn": "client:pollAppState",
+      "ms": 7478,
       "user": "",
       "ok": "نجاح",
-      "version": "V3.89"
+      "version": "V3.91"
     },
     {
       "time": "10/12 14:03:08",
@@ -731,18 +866,989 @@
       "user": "",
       "ok": "نجاح",
       "version": "V3.89"
-    },
-    {
-      "time": "10/12 02:56:06",
-      "fn": "_flushPerfBuckets_",
-      "ms": 6979,
-      "user": "",
-      "ok": "نجاح",
-      "version": "V3.89"
     }
   ],
   "logHours": 24,
   "log": [
+    {
+      "time": "2026-12-10 20:19:42",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 191,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:19:35",
+      "src": "server",
+      "kind": "exec",
+      "name": "getHotelPaymentSchedule",
+      "ms": 1753,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:19:28",
+      "src": "server",
+      "kind": "exec",
+      "name": "getActiveContractsForDropdown",
+      "ms": 678,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:19:27",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAccountStatement",
+      "ms": 2058,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:19:21",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAccountsSummary",
+      "ms": 2031,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:19:19",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAccountsSummary",
+      "ms": 1153,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:19:16",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 1988,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:17:09",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 1149,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:17:06",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 3591,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:36",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 2671,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:34",
+      "src": "server",
+      "kind": "exec",
+      "name": "getActiveContractsForDropdown",
+      "ms": 689,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:34",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getPrefetchBundle",
+      "ms": 4548,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:33",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingModalBootstrap",
+      "ms": 529,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:33",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 1157,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:33",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAccountStatement",
+      "ms": 1264,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:32",
+      "src": "server",
+      "kind": "exec",
+      "name": "getHotelPaymentSchedule",
+      "ms": 1830,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:32",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAccountsSummary",
+      "ms": 2472,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:30",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getBookingModalBootstrap",
+      "ms": 2606,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:30",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getAccountsSummary",
+      "ms": 4678,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:30",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getAccountStatement",
+      "ms": 4192,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:29",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getHotelPaymentSchedule",
+      "ms": 4278,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:29",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getActiveContractsForDropdown",
+      "ms": 5220,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:29",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getPrefetchBundle",
+      "ms": 4750,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:26",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 2264,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:24",
+      "src": "server",
+      "kind": "exec",
+      "name": "uploadPaymentAttachment",
+      "ms": 4544,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:23",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getPrefetchBundle",
+      "ms": 5597,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:20",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:uploadPaymentAttachment",
+      "ms": 8281,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:13",
+      "src": "server",
+      "kind": "exec",
+      "name": "saveSplitPayment",
+      "ms": 7785,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:09",
+      "src": "client",
+      "kind": "network",
+      "name": "saveSplitPayment",
+      "ms": 11348,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:04",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 1567,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:16:01",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 4528,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:15:51",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 37,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:15:47",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 3287,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:15:13",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPaymentPartyLists",
+      "ms": 437,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:15:10",
+      "src": "client",
+      "kind": "network",
+      "name": "getPaymentPartyLists",
+      "ms": 2523,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:15:09",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 42,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:15:06",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2389,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:14:36",
+      "src": "server",
+      "kind": "exec",
+      "name": "getContractPayments",
+      "ms": 1499,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:14:32",
+      "src": "client",
+      "kind": "network",
+      "name": "getContractPayments",
+      "ms": 4346,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:14:30",
+      "src": "server",
+      "kind": "exec",
+      "name": "getActiveContractsForDropdown",
+      "ms": 879,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:14:28",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 1645,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:14:27",
+      "src": "client",
+      "kind": "network",
+      "name": "getActiveContractsForDropdown",
+      "ms": 3654,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:14:25",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 5048,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:34",
+      "src": "server",
+      "kind": "exec",
+      "name": "getActiveContractsForDropdown",
+      "ms": 638,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:34",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAccountsSummary",
+      "ms": 1646,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:34",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAccountStatement",
+      "ms": 1937,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:34",
+      "src": "server",
+      "kind": "exec",
+      "name": "getHotelPaymentSchedule",
+      "ms": 2218,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:31",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingModalBootstrap",
+      "ms": 1329,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:31",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getAccountsSummary",
+      "ms": 3854,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:31",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getAccountStatement",
+      "ms": 4877,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:31",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getHotelPaymentSchedule",
+      "ms": 4887,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:31",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getActiveContractsForDropdown",
+      "ms": 3573,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:30",
+      "src": "server",
+      "kind": "exec",
+      "name": "deleteContractPaymentReceipt",
+      "ms": 1351,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:28",
+      "src": "client",
+      "kind": "network",
+      "name": "getBookingModalBootstrap",
+      "ms": 4646,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:26",
+      "src": "client",
+      "kind": "network",
+      "name": "deleteContractPaymentReceipt",
+      "ms": 4936,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:05",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 54,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:12:02",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2610,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:49",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 48,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:47",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 1855,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:35",
+      "src": "server",
+      "kind": "exec",
+      "name": "getHotelPaymentSchedule",
+      "ms": 1927,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:32",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAccountStatement",
+      "ms": 2244,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:32",
+      "src": "server",
+      "kind": "exec",
+      "name": "getActiveContractsForDropdown",
+      "ms": 419,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:32",
+      "src": "client",
+      "kind": "network",
+      "name": "getHotelPaymentSchedule",
+      "ms": 5492,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:30",
+      "src": "client",
+      "kind": "network",
+      "name": "getAccountStatement",
+      "ms": 4500,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:30",
+      "src": "client",
+      "kind": "network",
+      "name": "getActiveContractsForDropdown",
+      "ms": 2289,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:26",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAccountsSummary",
+      "ms": 2169,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:22",
+      "src": "client",
+      "kind": "network",
+      "name": "getAccountsSummary",
+      "ms": 5613,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:20",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 38,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:18",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAccountsSummary",
+      "ms": 1342,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:17",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2613,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:15",
+      "src": "client",
+      "kind": "network",
+      "name": "getAccountsSummary",
+      "ms": 3719,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:06",
+      "src": "web",
+      "kind": "exec",
+      "name": "doGet:perfReport",
+      "ms": 14044,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:02",
+      "src": "server",
+      "kind": "exec",
+      "name": "markAllNotificationsRead",
+      "ms": 1948,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:01",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 1130,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:11:01",
+      "src": "server",
+      "kind": "exec",
+      "name": "getMyNotifications",
+      "ms": 1431,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:59",
+      "src": "client",
+      "kind": "network",
+      "name": "markAllNotificationsRead",
+      "ms": 4774,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:58",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 3907,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:56",
+      "src": "client",
+      "kind": "network",
+      "name": "getMyNotifications",
+      "ms": 5474,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:55",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 2736,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:53",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 5128,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:51",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 2181,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:51",
+      "src": "server",
+      "kind": "exec",
+      "name": "getRoomingDue",
+      "ms": 1195,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:51",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 4091,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:48",
+      "src": "client",
+      "kind": "network",
+      "name": "getRoomingDue",
+      "ms": 3224,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:48",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 5032,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:47",
+      "src": "client",
+      "kind": "console",
+      "name": "Availability_Screen",
+      "ms": 0,
+      "status": "log",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:47",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 7478,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:41",
+      "src": "server",
+      "kind": "exec",
+      "name": "loginUser",
+      "ms": 5897,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
+    {
+      "time": "2026-12-10 20:10:37",
+      "src": "client",
+      "kind": "network",
+      "name": "loginUser",
+      "ms": 9640,
+      "status": "ok",
+      "user": "",
+      "version": "V3.91",
+      "details": ""
+    },
     {
       "time": "2026-12-10 19:55:53",
       "src": "trigger",
@@ -5761,24 +6867,24 @@
     }
   ],
   "logSummary": {
-    "total": 456,
+    "total": 545,
     "byKind": {
-      "exec": 333,
-      "network": 116,
-      "console": 3,
+      "exec": 381,
+      "network": 156,
+      "console": 4,
       "nav": 1,
       "resource": 3
     },
     "bySource": {
-      "trigger": 52,
-      "web": 9,
-      "server": 272,
-      "client": 123
+      "server": 319,
+      "client": 164,
+      "web": 10,
+      "trigger": 52
     },
     "byStatus": {
-      "ok": 451,
-      "fail": 2,
-      "log": 3
+      "ok": 539,
+      "log": 4,
+      "fail": 2
     },
     "topConsole": [
       {
@@ -5789,7 +6895,7 @@
       {
         "level": "log",
         "msg": "",
-        "count": 2
+        "count": 3
       }
     ],
     "topNetworkByResp": [
@@ -5798,6 +6904,12 @@
         "time": "2026-12-10 15:41:49",
         "ms": 6471,
         "respBytes": 156672
+      },
+      {
+        "name": "bg:getPrefetchBundle",
+        "time": "2026-12-10 20:16:34",
+        "ms": 4548,
+        "respBytes": 155238
       },
       {
         "name": "getPrefetchBundle",
@@ -5812,10 +6924,22 @@
         "respBytes": 152064
       },
       {
+        "name": "bg:getPrefetchBundle",
+        "time": "2026-12-10 20:16:23",
+        "ms": 5597,
+        "respBytes": 106496
+      },
+      {
         "name": "getPrefetchBundle",
         "time": "2026-12-10 15:42:19",
         "ms": 4179,
         "respBytes": 106496
+      },
+      {
+        "name": "getPrefetchBundle",
+        "time": "2026-12-10 20:10:53",
+        "ms": 5128,
+        "respBytes": 106086
       },
       {
         "name": "bg:getPrefetchBundle",
@@ -5834,55 +6958,37 @@
         "time": "2026-12-10 15:33:58",
         "ms": 3814,
         "respBytes": 101171
-      },
-      {
-        "name": "getBookingsAll",
-        "time": "2026-12-10 15:33:50",
-        "ms": 4886,
-        "respBytes": 101171
-      },
-      {
-        "name": "getBookingsAll",
-        "time": "2026-12-10 15:33:27",
-        "ms": 3437,
-        "respBytes": 100557
-      },
-      {
-        "name": "getBookingsAll",
-        "time": "2026-12-10 15:33:12",
-        "ms": 5258,
-        "respBytes": 100557
       }
     ]
   },
   "today": {
-    "totalCalls": 643,
-    "avgMs": 2734,
+    "totalCalls": 761,
+    "avgMs": 2688,
     "failRatePct": 0.3
   },
   "quotas": {
     "urlFetch": {
-      "used": 3,
+      "used": 4,
       "limit": 20000
     },
     "triggerMinutes": {
       "used": 5.2,
       "limit": 90
     },
-    "sheetReadsToday": 381,
-    "cacheOpsToday": 220,
-    "lockAcquisitionsToday": 14
+    "sheetReadsToday": 493,
+    "cacheOpsToday": 260,
+    "lockAcquisitionsToday": 17
   },
   "health": {
     "flushTrigger": "المشغّل مثبّت مسبقاً",
     "flush": {
-      "flushed": 2,
-      "rows": 1,
-      "slowRows": 1,
-      "logRows": 1,
+      "flushed": 1,
+      "rows": 63,
+      "slowRows": 38,
+      "logRows": 89,
       "logDropped": 0,
       "pruned": 0,
-      "lastBucket": "202612102000",
+      "lastBucket": "202612102010",
       "attempts": {
         "Perf": 1,
         "PerfSlow": 1,
@@ -5892,20 +6998,20 @@
     "diag": {
       "sheetRows": {
         "الورقة1": 0,
-        "Payment_Attachment_Thumbs": 5,
-        "Payment_Attachments": 10,
-        "PerfLog": 2615,
-        "Perf": 7666,
-        "PerfSlow": 4618,
+        "Payment_Attachment_Thumbs": 6,
+        "Payment_Attachments": 11,
+        "PerfLog": 2704,
+        "Perf": 7729,
+        "PerfSlow": 4656,
         "ZZ_Backup_Contracts_Master_20261119_232452": 2,
         "ZZ_Backup_Bookings_Master_20261119_232452": 5,
         "Performance_Hourly": 1,
         "Performance_Log": 59,
         "ZZ_Backup_Contracts_Master_20261119_231318": 2,
         "ZZ_Backup_Bookings_Master_20261119_231318": 9,
-        "Contract_Payment_Receipts": 12,
-        "Global_Audit_Log": 3022,
-        "Account_Payments": 18,
+        "Contract_Payment_Receipts": 14,
+        "Global_Audit_Log": 3030,
+        "Account_Payments": 20,
         "Nusuk_Agreements": 1,
         "Notifications_Master": 531,
         "Notification_Reads": 844,
@@ -5917,18 +7023,18 @@
         "Contracts_Master": 3,
         "Bookings_Master": 148,
         "Collection_Accounts": 4,
-        "ID_Sequences": 9,
+        "ID_Sequences": 10,
         "User_Preferences": 25
       },
       "sheetCount": 28,
-      "totalCells": 1044654,
+      "totalCells": 1049802,
       "cellLimit": 10000000,
       "misplacedPaymentDates": 0,
       "bookingsOnHandoverNight": 0,
       "dualPaymentsMissingHotelSide": 0,
       "autoCreatedInstallments": 0,
-      "unassignedHotelReceipts": 9,
-      "paymentAttachments": 8,
+      "unassignedHotelReceipts": 10,
+      "paymentAttachments": 9,
       "duplicatePrefRows": 1,
       "partiesWithoutBookings": {
         "collection": {
@@ -5948,24 +7054,24 @@
       },
       "unusedCollectionAccounts": 0,
       "Perf": {
-        "lastRow": 7666,
-        "maxRows": 7666,
+        "lastRow": 7729,
+        "maxRows": 7729,
         "maxCols": 26
       },
       "PerfSlow": {
-        "lastRow": 4618,
-        "maxRows": 4618,
+        "lastRow": 4656,
+        "maxRows": 4656,
         "maxCols": 26
       },
       "PerfLog": {
-        "lastRow": 2615,
-        "maxRows": 2615,
+        "lastRow": 2704,
+        "maxRows": 2704,
         "maxCols": 26
       },
-      "lastFlushedBucket": "202612102000",
+      "lastFlushedBucket": "202612102010",
       "lastFlushError": ""
     }
   },
-  "exportedAt": "2026-12-10T18:11:20.328Z",
+  "exportedAt": "2026-12-10T18:22:19.459Z",
   "detail": "redacted"
 }
