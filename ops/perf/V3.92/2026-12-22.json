@@ -1,0 +1,3773 @@
+{
+  "generatedAt": "2026-12-22T23:46:21.363Z",
+  "version": "V3.92",
+  "versions": [
+    "v3.48",
+    "v3.49",
+    "v3.50",
+    "v3.51",
+    "v3.52",
+    "v3.53",
+    "V3.54",
+    "V3.55",
+    "V3.56",
+    "V3.57",
+    "V3.58",
+    "V3.59",
+    "V3.60",
+    "V3.61",
+    "V3.62",
+    "V3.64",
+    "V3.65",
+    "V3.66",
+    "V3.67",
+    "V3.68",
+    "V3.69",
+    "V3.70",
+    "V3.71",
+    "V3.72",
+    "V3.73",
+    "V3.74",
+    "V3.75",
+    "V3.76",
+    "V3.77",
+    "V3.78",
+    "V3.79",
+    "V3.80",
+    "V3.81",
+    "V3.82",
+    "V3.83",
+    "V3.84",
+    "V3.85",
+    "V3.86",
+    "V3.87",
+    "V3.88",
+    "V3.89",
+    "V3.90",
+    "V3.91",
+    "V3.92"
+  ],
+  "topByVolume": [
+    {
+      "fn": "_flushPerfBuckets_",
+      "version": "V3.86",
+      "totalCount": 653,
+      "avgMs": 6818,
+      "maxMs": 59557,
+      "totalTimeMs": 4451915,
+      "fails": 0
+    },
+    {
+      "fn": "_flushPerfBuckets_",
+      "version": "V3.92",
+      "totalCount": 586,
+      "avgMs": 7109,
+      "maxMs": 331844,
+      "totalTimeMs": 4165814,
+      "fails": 0
+    },
+    {
+      "fn": "client:getMyNotifications",
+      "version": "v3.52",
+      "totalCount": 6,
+      "avgMs": 563983,
+      "maxMs": 3363593,
+      "totalTimeMs": 3383897,
+      "fails": 0
+    },
+    {
+      "fn": "~flush:perfCore",
+      "version": "V3.92",
+      "totalCount": 584,
+      "avgMs": 5044,
+      "maxMs": 101671,
+      "totalTimeMs": 2945786,
+      "fails": 0
+    },
+    {
+      "fn": "client:bg:pollAppState",
+      "version": "V3.86",
+      "totalCount": 459,
+      "avgMs": 4613,
+      "maxMs": 120593,
+      "totalTimeMs": 2117249,
+      "fails": 3
+    },
+    {
+      "fn": "client:bg:getBookingsAll",
+      "version": "V3.86",
+      "totalCount": 4,
+      "avgMs": 436894,
+      "maxMs": 1616250,
+      "totalTimeMs": 1747574,
+      "fails": 1
+    },
+    {
+      "fn": "client:bg:flushDeferredNotifications",
+      "version": "V3.86",
+      "totalCount": 6,
+      "avgMs": 272956,
+      "maxMs": 1616018,
+      "totalTimeMs": 1637736,
+      "fails": 0
+    },
+    {
+      "fn": "client:bg:getBookingModalBootstrap",
+      "version": "V3.86",
+      "totalCount": 6,
+      "avgMs": 272443,
+      "maxMs": 1614853,
+      "totalTimeMs": 1634660,
+      "fails": 1
+    },
+    {
+      "fn": "client:pollAppState",
+      "version": "V3.86",
+      "totalCount": 344,
+      "avgMs": 3401,
+      "maxMs": 17154,
+      "totalTimeMs": 1169799,
+      "fails": 0
+    },
+    {
+      "fn": "client:bg:getPrefetchBundle",
+      "version": "V3.86",
+      "totalCount": 46,
+      "avgMs": 25413,
+      "maxMs": 438296,
+      "totalTimeMs": 1168991,
+      "fails": 3
+    },
+    {
+      "fn": "client:pollAppState",
+      "version": "V3.92",
+      "totalCount": 293,
+      "avgMs": 3942,
+      "maxMs": 37596,
+      "totalTimeMs": 1155142,
+      "fails": 1
+    },
+    {
+      "fn": "~flush:roomingDue",
+      "version": "V3.92",
+      "totalCount": 562,
+      "avgMs": 1811,
+      "maxMs": 230037,
+      "totalTimeMs": 1018051,
+      "fails": 0
+    },
+    {
+      "fn": "pollAppState",
+      "version": "V3.86",
+      "totalCount": 950,
+      "avgMs": 1005,
+      "maxMs": 8175,
+      "totalTimeMs": 954637,
+      "fails": 0
+    },
+    {
+      "fn": "client:bg:pollAppState",
+      "version": "V3.81",
+      "totalCount": 145,
+      "avgMs": 6052,
+      "maxMs": 120469,
+      "totalTimeMs": 877490,
+      "fails": 2
+    },
+    {
+      "fn": "client:getPrefetchBundle",
+      "version": "V3.92",
+      "totalCount": 156,
+      "avgMs": 4749,
+      "maxMs": 45624,
+      "totalTimeMs": 740776,
+      "fails": 0
+    },
+    {
+      "fn": "_flushPerfBuckets_",
+      "version": "V3.71",
+      "totalCount": 129,
+      "avgMs": 5458,
+      "maxMs": 14599,
+      "totalTimeMs": 704132,
+      "fails": 0
+    },
+    {
+      "fn": "_flushPerfBuckets_",
+      "version": "V3.72",
+      "totalCount": 132,
+      "avgMs": 5273,
+      "maxMs": 16639,
+      "totalTimeMs": 696016,
+      "fails": 0
+    },
+    {
+      "fn": "client:bg:pollAppState",
+      "version": "V3.92",
+      "totalCount": 139,
+      "avgMs": 4606,
+      "maxMs": 28256,
+      "totalTimeMs": 640263,
+      "fails": 1
+    },
+    {
+      "fn": "client:getPrefetchBundle",
+      "version": "V3.86",
+      "totalCount": 153,
+      "avgMs": 4146,
+      "maxMs": 16565,
+      "totalTimeMs": 634349,
+      "fails": 0
+    },
+    {
+      "fn": "_flushPerfBuckets_",
+      "version": "V3.89",
+      "totalCount": 90,
+      "avgMs": 6749,
+      "maxMs": 38846,
+      "totalTimeMs": 607393,
+      "fails": 0
+    },
+    {
+      "fn": "pollAppState",
+      "version": "V3.92",
+      "totalCount": 566,
+      "avgMs": 1059,
+      "maxMs": 35064,
+      "totalTimeMs": 599454,
+      "fails": 0
+    },
+    {
+      "fn": "client:bg:pollAppState",
+      "version": "V3.89",
+      "totalCount": 101,
+      "avgMs": 5670,
+      "maxMs": 47085,
+      "totalTimeMs": 572664,
+      "fails": 1
+    },
+    {
+      "fn": "client:bg:getBookingsAll",
+      "version": "V3.92",
+      "totalCount": 6,
+      "avgMs": 89346,
+      "maxMs": 496184,
+      "totalTimeMs": 536077,
+      "fails": 2
+    },
+    {
+      "fn": "client:bg:getAvailabilityData",
+      "version": "V3.86",
+      "totalCount": 8,
+      "avgMs": 63925,
+      "maxMs": 390705,
+      "totalTimeMs": 511403,
+      "fails": 2
+    },
+    {
+      "fn": "client:pollAppState",
+      "version": "V3.68",
+      "totalCount": 45,
+      "avgMs": 11363,
+      "maxMs": 361729,
+      "totalTimeMs": 511354,
+      "fails": 1
+    },
+    {
+      "fn": "getPrefetchBundle",
+      "version": "V3.92",
+      "totalCount": 262,
+      "avgMs": 1925,
+      "maxMs": 43225,
+      "totalTimeMs": 504369,
+      "fails": 0
+    },
+    {
+      "fn": "client:getMyNotifications",
+      "version": "v3.51",
+      "totalCount": 14,
+      "avgMs": 34980,
+      "maxMs": 435595,
+      "totalTimeMs": 489725,
+      "fails": 0
+    },
+    {
+      "fn": "getPrefetchBundle",
+      "version": "V3.86",
+      "totalCount": 281,
+      "avgMs": 1691,
+      "maxMs": 5297,
+      "totalTimeMs": 475164,
+      "fails": 0
+    },
+    {
+      "fn": "client:getAvailabilityVersion",
+      "version": "v3.51",
+      "totalCount": 11,
+      "avgMs": 41454,
+      "maxMs": 435604,
+      "totalTimeMs": 455992,
+      "fails": 0
+    },
+    {
+      "fn": "client:pingHeartbeatAndGetActiveUsers",
+      "version": "v3.51",
+      "totalCount": 3,
+      "avgMs": 147262,
+      "maxMs": 435622,
+      "totalTimeMs": 441787,
+      "fails": 0
+    },
+    {
+      "fn": "client:bg:getMyNotifications",
+      "version": "V3.86",
+      "totalCount": 4,
+      "avgMs": 104072,
+      "maxMs": 390160,
+      "totalTimeMs": 416288,
+      "fails": 1
+    },
+    {
+      "fn": "client:boot:ready",
+      "version": "V3.92",
+      "totalCount": 43,
+      "avgMs": 9413,
+      "maxMs": 54587,
+      "totalTimeMs": 404756,
+      "fails": 0
+    },
+    {
+      "fn": "client:bg:checkWaitlistAvailabilityAndNotify",
+      "version": "V3.86",
+      "totalCount": 1,
+      "avgMs": 391009,
+      "maxMs": 391009,
+      "totalTimeMs": 391009,
+      "fails": 1
+    },
+    {
+      "fn": "client:pollAppState",
+      "version": "V3.81",
+      "totalCount": 104,
+      "avgMs": 3676,
+      "maxMs": 11053,
+      "totalTimeMs": 382324,
+      "fails": 0
+    },
+    {
+      "fn": "client:getBookingModalBootstrap",
+      "version": "V3.92",
+      "totalCount": 65,
+      "avgMs": 5846,
+      "maxMs": 47359,
+      "totalTimeMs": 379962,
+      "fails": 0
+    },
+    {
+      "fn": "pollAppState",
+      "version": "V3.81",
+      "totalCount": 256,
+      "avgMs": 1417,
+      "maxMs": 10040,
+      "totalTimeMs": 362773,
+      "fails": 0
+    },
+    {
+      "fn": "loginUser",
+      "version": "V3.86",
+      "totalCount": 98,
+      "avgMs": 3547,
+      "maxMs": 11575,
+      "totalTimeMs": 347604,
+      "fails": 0
+    },
+    {
+      "fn": "_flushPerfBuckets_",
+      "version": "V3.76",
+      "totalCount": 50,
+      "avgMs": 6847,
+      "maxMs": 24358,
+      "totalTimeMs": 342339,
+      "fails": 0
+    },
+    {
+      "fn": "client:getBookingFullDetails",
+      "version": "V3.92",
+      "totalCount": 40,
+      "avgMs": 8442,
+      "maxMs": 48973,
+      "totalTimeMs": 337684,
+      "fails": 0
+    },
+    {
+      "fn": "client:boot:ready",
+      "version": "V3.86",
+      "totalCount": 51,
+      "avgMs": 6618,
+      "maxMs": 19225,
+      "totalTimeMs": 337493,
+      "fails": 0
+    },
+    {
+      "fn": "loginUser",
+      "version": "V3.92",
+      "totalCount": 77,
+      "avgMs": 4283,
+      "maxMs": 51214,
+      "totalTimeMs": 329819,
+      "fails": 0
+    },
+    {
+      "fn": "client:loginUser",
+      "version": "V3.92",
+      "totalCount": 36,
+      "avgMs": 8733,
+      "maxMs": 54582,
+      "totalTimeMs": 314398,
+      "fails": 0
+    },
+    {
+      "fn": "client:pollAppState",
+      "version": "V3.72",
+      "totalCount": 112,
+      "avgMs": 2777,
+      "maxMs": 9540,
+      "totalTimeMs": 311007,
+      "fails": 0
+    },
+    {
+      "fn": "client:loginUser",
+      "version": "V3.86",
+      "totalCount": 42,
+      "avgMs": 6568,
+      "maxMs": 19219,
+      "totalTimeMs": 275866,
+      "fails": 0
+    },
+    {
+      "fn": "client:bg:pollAppState",
+      "version": "V3.72",
+      "totalCount": 74,
+      "avgMs": 3580,
+      "maxMs": 5436,
+      "totalTimeMs": 264956,
+      "fails": 0
+    },
+    {
+      "fn": "getBookingModalBootstrap",
+      "version": "V3.92",
+      "totalCount": 89,
+      "avgMs": 2894,
+      "maxMs": 44403,
+      "totalTimeMs": 257574,
+      "fails": 0
+    },
+    {
+      "fn": "getBookingFullDetails",
+      "version": "V3.92",
+      "totalCount": 58,
+      "avgMs": 4240,
+      "maxMs": 42928,
+      "totalTimeMs": 245901,
+      "fails": 0
+    },
+    {
+      "fn": "client:pollAppState",
+      "version": "V3.89",
+      "totalCount": 66,
+      "avgMs": 3556,
+      "maxMs": 8453,
+      "totalTimeMs": 234687,
+      "fails": 1
+    },
+    {
+      "fn": "client:pollAppState",
+      "version": "V3.84",
+      "totalCount": 56,
+      "avgMs": 3869,
+      "maxMs": 10553,
+      "totalTimeMs": 216654,
+      "fails": 0
+    },
+    {
+      "fn": "client:getBookingModalBootstrap",
+      "version": "V3.86",
+      "totalCount": 54,
+      "avgMs": 3716,
+      "maxMs": 9404,
+      "totalTimeMs": 200673,
+      "fails": 0
+    }
+  ],
+  "phases": [
+    {
+      "fn": "~flush:perfCore",
+      "version": "V3.92",
+      "totalCount": 584,
+      "avgMs": 5044,
+      "maxMs": 101671,
+      "totalTimeMs": 2945786,
+      "fails": 0
+    },
+    {
+      "fn": "~flush:roomingDue",
+      "version": "V3.92",
+      "totalCount": 562,
+      "avgMs": 1811,
+      "maxMs": 230037,
+      "totalTimeMs": 1018051,
+      "fails": 0
+    },
+    {
+      "fn": "~getBookings:read",
+      "version": "V3.92",
+      "totalCount": 154,
+      "avgMs": 1262,
+      "maxMs": 34047,
+      "totalTimeMs": 194312,
+      "fails": 0
+    },
+    {
+      "fn": "~flush:sessions",
+      "version": "V3.92",
+      "totalCount": 109,
+      "avgMs": 587,
+      "maxMs": 2453,
+      "totalTimeMs": 63955,
+      "fails": 0
+    },
+    {
+      "fn": "~getBookings:rows",
+      "version": "V3.92",
+      "totalCount": 154,
+      "avgMs": 406,
+      "maxMs": 1438,
+      "totalTimeMs": 62597,
+      "fails": 0
+    },
+    {
+      "fn": "~loginUser:home",
+      "version": "V3.92",
+      "totalCount": 76,
+      "avgMs": 754,
+      "maxMs": 13430,
+      "totalTimeMs": 57295,
+      "fails": 0
+    },
+    {
+      "fn": "~boot:prefs",
+      "version": "V3.92",
+      "totalCount": 76,
+      "avgMs": 551,
+      "maxMs": 13257,
+      "totalTimeMs": 41849,
+      "fails": 0
+    },
+    {
+      "fn": "~loginUser:permsSession",
+      "version": "V3.92",
+      "totalCount": 76,
+      "avgMs": 403,
+      "maxMs": 1163,
+      "totalTimeMs": 30639,
+      "fails": 0
+    },
+    {
+      "fn": "~boot:hotelsRanges",
+      "version": "V3.92",
+      "totalCount": 76,
+      "avgMs": 395,
+      "maxMs": 1650,
+      "totalTimeMs": 30057,
+      "fails": 0
+    },
+    {
+      "fn": "~saveBooking:readAvail",
+      "version": "V3.92",
+      "totalCount": 22,
+      "avgMs": 1205,
+      "maxMs": 2008,
+      "totalTimeMs": 26511,
+      "fails": 0
+    },
+    {
+      "fn": "~boot:collMonths",
+      "version": "V3.92",
+      "totalCount": 76,
+      "avgMs": 289,
+      "maxMs": 907,
+      "totalTimeMs": 21986,
+      "fails": 0
+    },
+    {
+      "fn": "~loginUser:audit",
+      "version": "V3.92",
+      "totalCount": 76,
+      "avgMs": 213,
+      "maxMs": 1349,
+      "totalTimeMs": 16188,
+      "fails": 0
+    },
+    {
+      "fn": "~boot:usersBrandingProps",
+      "version": "V3.92",
+      "totalCount": 76,
+      "avgMs": 182,
+      "maxMs": 585,
+      "totalTimeMs": 13861,
+      "fails": 0
+    },
+    {
+      "fn": "~flush:telegram",
+      "version": "V3.92",
+      "totalCount": 11,
+      "avgMs": 480,
+      "maxMs": 1103,
+      "totalTimeMs": 5277,
+      "fails": 0
+    },
+    {
+      "fn": "~uploadPaymentAttachment:drive-rest",
+      "version": "V3.92",
+      "totalCount": 3,
+      "avgMs": 1400,
+      "maxMs": 1445,
+      "totalTimeMs": 4199,
+      "fails": 0
+    },
+    {
+      "fn": "~saveBooking:auditDiff",
+      "version": "V3.92",
+      "totalCount": 14,
+      "avgMs": 256,
+      "maxMs": 456,
+      "totalTimeMs": 3589,
+      "fails": 0
+    },
+    {
+      "fn": "~flush:zeroCancelled",
+      "version": "V3.92",
+      "totalCount": 9,
+      "avgMs": 384,
+      "maxMs": 544,
+      "totalTimeMs": 3457,
+      "fails": 0
+    },
+    {
+      "fn": "~flush:notifQueue",
+      "version": "V3.92",
+      "totalCount": 6,
+      "avgMs": 547,
+      "maxMs": 654,
+      "totalTimeMs": 3281,
+      "fails": 0
+    },
+    {
+      "fn": "~saveBooking:auditNotify",
+      "version": "V3.92",
+      "totalCount": 8,
+      "avgMs": 399,
+      "maxMs": 701,
+      "totalTimeMs": 3192,
+      "fails": 0
+    },
+    {
+      "fn": "~saveBooking:write",
+      "version": "V3.92",
+      "totalCount": 22,
+      "avgMs": 141,
+      "maxMs": 366,
+      "totalTimeMs": 3109,
+      "fails": 0
+    },
+    {
+      "fn": "~uploadPaymentAttachment:sheets",
+      "version": "V3.92",
+      "totalCount": 3,
+      "avgMs": 1032,
+      "maxMs": 1215,
+      "totalTimeMs": 3095,
+      "fails": 0
+    },
+    {
+      "fn": "~saveBooking:newId",
+      "version": "V3.92",
+      "totalCount": 8,
+      "avgMs": 359,
+      "maxMs": 526,
+      "totalTimeMs": 2868,
+      "fails": 0
+    },
+    {
+      "fn": "~uploadPaymentAttachment:prep",
+      "version": "V3.92",
+      "totalCount": 3,
+      "avgMs": 847,
+      "maxMs": 941,
+      "totalTimeMs": 2540,
+      "fails": 0
+    },
+    {
+      "fn": "~saveBooking:notify",
+      "version": "V3.92",
+      "totalCount": 14,
+      "avgMs": 137,
+      "maxMs": 409,
+      "totalTimeMs": 1915,
+      "fails": 0
+    },
+    {
+      "fn": "~saveBooking:bump",
+      "version": "V3.92",
+      "totalCount": 8,
+      "avgMs": 153,
+      "maxMs": 257,
+      "totalTimeMs": 1223,
+      "fails": 0
+    },
+    {
+      "fn": "~uploadPaymentAttachment:audit",
+      "version": "V3.92",
+      "totalCount": 3,
+      "avgMs": 218,
+      "maxMs": 244,
+      "totalTimeMs": 655,
+      "fails": 0
+    },
+    {
+      "fn": "~loginUser:bootTail",
+      "version": "V3.92",
+      "totalCount": 76,
+      "avgMs": 0,
+      "maxMs": 1,
+      "totalTimeMs": 2,
+      "fails": 0
+    }
+  ],
+  "slowCalls": [
+    {
+      "time": "21/12 16:28:21",
+      "fn": "_flushPerfBuckets_",
+      "ms": 19907,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 17:26:11",
+      "fn": "_flushPerfBuckets_",
+      "ms": 18491,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 17:26:11",
+      "fn": "~flush:perfCore",
+      "ms": 17907,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 11:22:10",
+      "fn": "client:getPrefetchBundle",
+      "ms": 17782,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 16:50:29",
+      "fn": "client:pollAppState",
+      "ms": 16152,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 18:26:11",
+      "fn": "_flushPerfBuckets_",
+      "ms": 15397,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 16:28:21",
+      "fn": "~flush:perfCore",
+      "ms": 12280,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 10:26:06",
+      "fn": "_flushPerfBuckets_",
+      "ms": 12020,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 17:56:06",
+      "fn": "_flushPerfBuckets_",
+      "ms": 11144,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 18:26:11",
+      "fn": "~flush:perfCore",
+      "ms": 10991,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 14:26:05",
+      "fn": "_flushPerfBuckets_",
+      "ms": 10658,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 14:43:28",
+      "fn": "_flushPerfBuckets_",
+      "ms": 10581,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 04:56:07",
+      "fn": "_flushPerfBuckets_",
+      "ms": 10300,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 23:56:07",
+      "fn": "_flushPerfBuckets_",
+      "ms": 9592,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "23/12 01:26:03",
+      "fn": "_flushPerfBuckets_",
+      "ms": 9529,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 10:26:06",
+      "fn": "~flush:perfCore",
+      "ms": 9331,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 19:56:03",
+      "fn": "_flushPerfBuckets_",
+      "ms": 9131,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 09:56:03",
+      "fn": "_flushPerfBuckets_",
+      "ms": 9099,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 00:56:02",
+      "fn": "_flushPerfBuckets_",
+      "ms": 8962,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 14:43:28",
+      "fn": "~flush:perfCore",
+      "ms": 8661,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 15:15:52",
+      "fn": "client:boot:ready",
+      "ms": 8533,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 15:15:52",
+      "fn": "client:loginUser",
+      "ms": 8527,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 22:26:03",
+      "fn": "_flushPerfBuckets_",
+      "ms": 8501,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 22:56:06",
+      "fn": "_flushPerfBuckets_",
+      "ms": 8271,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 04:26:03",
+      "fn": "_flushPerfBuckets_",
+      "ms": 8149,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 23:26:00",
+      "fn": "_flushPerfBuckets_",
+      "ms": 8033,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 19:58:27",
+      "fn": "client:boot:ready",
+      "ms": 8007,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 19:58:27",
+      "fn": "client:loginUser",
+      "ms": 8001,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "22/12 04:56:06",
+      "fn": "~flush:perfCore",
+      "ms": 7733,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    },
+    {
+      "time": "21/12 22:26:00",
+      "fn": "_flushPerfBuckets_",
+      "ms": 7641,
+      "user": "",
+      "ok": "نجاح",
+      "version": "V3.92"
+    }
+  ],
+  "logHours": 24,
+  "log": [
+    {
+      "time": "2026-12-23 01:25:54",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 9529,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-23 00:55:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4449,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-23 00:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 7207,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 23:55:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 5144,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 23:25:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 8033,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 22:55:58",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 8271,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 22:25:55",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 8501,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 21:55:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4676,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 21:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 6545,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 20:55:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4755,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 20:25:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4472,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 19:55:54",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 9131,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 19:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 6689,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:55:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 5461,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:54:17",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingFullDetails",
+      "ms": 1611,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:53:53",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAvailabilityData",
+      "ms": 471,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:53:53",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 345,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:53:51",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 56,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:53:27",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 81,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:52:58",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 1253,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:52:58",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAvailabilityData",
+      "ms": 336,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:52:57",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 37,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:52:52",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 82,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:52:46",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 752,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:52:45",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAvailabilityData",
+      "ms": 401,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:52:28",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 74,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:52:28",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 51,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:52:26",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2040,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:52:26",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2336,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:52:12",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingFullDetails",
+      "ms": 1790,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:52:10",
+      "src": "client",
+      "kind": "network",
+      "name": "getBookingFullDetails",
+      "ms": 4288,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:59",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 1265,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:58",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 1602,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:56",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 3936,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:56",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 4055,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:55",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 348,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:53",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 2799,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:49",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 938,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:47",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 3387,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:39",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 828,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:37",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 580,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:36",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 3746,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:36",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 2392,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:35",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 826,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:33",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 1874,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:32",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 3566,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:32",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 3601,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:30",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingsAll",
+      "ms": 664,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:30",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAvailabilityData",
+      "ms": 1244,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:28",
+      "src": "client",
+      "kind": "network",
+      "name": "getBookingsAll",
+      "ms": 2893,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:28",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 55,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:28",
+      "src": "client",
+      "kind": "network",
+      "name": "getAvailabilityData",
+      "ms": 3674,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:28",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 37,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:26",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2225,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:26",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2468,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:22",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingFullDetails",
+      "ms": 1669,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:20",
+      "src": "client",
+      "kind": "network",
+      "name": "getBookingFullDetails",
+      "ms": 4849,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:11",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 2648,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:09",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 5186,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:09",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingsAll",
+      "ms": 1905,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:07",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingModalBootstrap",
+      "ms": 954,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:07",
+      "src": "client",
+      "kind": "network",
+      "name": "getBookingsAll",
+      "ms": 4363,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:06",
+      "src": "server",
+      "kind": "exec",
+      "name": "deleteBooking",
+      "ms": 734,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:05",
+      "src": "client",
+      "kind": "network",
+      "name": "getBookingModalBootstrap",
+      "ms": 3520,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:51:03",
+      "src": "client",
+      "kind": "network",
+      "name": "deleteBooking",
+      "ms": 3429,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:59",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingFullDetails",
+      "ms": 1048,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:59",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 127,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:58",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 123,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:58",
+      "src": "client",
+      "kind": "network",
+      "name": "getBookingFullDetails",
+      "ms": 3212,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:56",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2672,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:56",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2688,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:43",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingFullDetails",
+      "ms": 923,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:42",
+      "src": "client",
+      "kind": "network",
+      "name": "getBookingFullDetails",
+      "ms": 2880,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:41",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingFullDetails",
+      "ms": 929,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:39",
+      "src": "client",
+      "kind": "network",
+      "name": "getBookingFullDetails",
+      "ms": 3782,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:28",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 51,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:28",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 14,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:26",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 1949,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:26",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2258,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:18",
+      "src": "server",
+      "kind": "exec",
+      "name": "checkConfirmationOptionDatesAndNotify",
+      "ms": 49,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:18",
+      "src": "server",
+      "kind": "exec",
+      "name": "checkConfirmationOptionDatesAndNotify",
+      "ms": 31,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:18",
+      "src": "server",
+      "kind": "exec",
+      "name": "sendTelegramCheckinReminders",
+      "ms": 480,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:18",
+      "src": "server",
+      "kind": "exec",
+      "name": "checkWaitlistAvailabilityAndNotify",
+      "ms": 7,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:18",
+      "src": "server",
+      "kind": "exec",
+      "name": "checkDuePaymentsAndNotify",
+      "ms": 13,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:18",
+      "src": "server",
+      "kind": "exec",
+      "name": "sendTelegramCheckinReminders",
+      "ms": 594,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:17",
+      "src": "server",
+      "kind": "exec",
+      "name": "checkWaitlistAvailabilityAndNotify",
+      "ms": 46,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:17",
+      "src": "server",
+      "kind": "exec",
+      "name": "checkDuePaymentsAndNotify",
+      "ms": 30,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:05",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingFullDetails",
+      "ms": 2518,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:03",
+      "src": "client",
+      "kind": "network",
+      "name": "getBookingFullDetails",
+      "ms": 4671,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:01",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 1390,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:00",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 1849,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:50:00",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAvailabilityData",
+      "ms": 1889,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:59",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 4495,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:58",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 4663,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:58",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 2471,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:58",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 2892,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:57",
+      "src": "client",
+      "kind": "network",
+      "name": "getAvailabilityData",
+      "ms": 4858,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:56",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 4644,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:56",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 5638,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:50",
+      "src": "client",
+      "kind": "resource",
+      "name": "https://sayed-h2003.github.io/Hotels-Managment/icon-512.png",
+      "ms": 80,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": "img size=0B"
+    },
+    {
+      "time": "2026-12-22 18:49:50",
+      "src": "client",
+      "kind": "resource",
+      "name": "https://fonts.googleapis.com/css2",
+      "ms": 133,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": "link size=0B"
+    },
+    {
+      "time": "2026-12-22 18:49:50",
+      "src": "client",
+      "kind": "resource",
+      "name": "https://www.google.com/jsapi",
+      "ms": 728,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": "script size=0B"
+    },
+    {
+      "time": "2026-12-22 18:49:50",
+      "src": "client",
+      "kind": "nav",
+      "name": "page-load",
+      "ms": 12,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": "dcl=11ms ttfb=0ms"
+    },
+    {
+      "time": "2026-12-22 18:49:49",
+      "src": "client",
+      "kind": "network",
+      "name": "loginUser",
+      "ms": 7261,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:49",
+      "src": "client",
+      "kind": "network",
+      "name": "loginUser",
+      "ms": 7054,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:48",
+      "src": "client",
+      "kind": "nav",
+      "name": "page-load",
+      "ms": 3,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": "dcl=3ms ttfb=0ms"
+    },
+    {
+      "time": "2026-12-22 18:49:48",
+      "src": "client",
+      "kind": "resource",
+      "name": "https://fonts.googleapis.com/css2",
+      "ms": 51,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": "link size=0B"
+    },
+    {
+      "time": "2026-12-22 18:49:48",
+      "src": "client",
+      "kind": "resource",
+      "name": "https://www.google.com/jsapi",
+      "ms": 373,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": "script size=0B"
+    },
+    {
+      "time": "2026-12-22 18:49:48",
+      "src": "client",
+      "kind": "resource",
+      "name": "https://sayed-h2003.github.io/Hotels-Managment/icon-512.png",
+      "ms": 534,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": "img size=0B"
+    },
+    {
+      "time": "2026-12-22 18:49:45",
+      "src": "client",
+      "kind": "console",
+      "name": "Availability_Screen",
+      "ms": 0,
+      "status": "log",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:43",
+      "src": "client",
+      "kind": "console",
+      "name": "Availability_Screen",
+      "ms": 0,
+      "status": "log",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:51",
+      "src": "server",
+      "kind": "exec",
+      "name": "loginUser",
+      "ms": 4537,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:50",
+      "src": "server",
+      "kind": "exec",
+      "name": "loginUser",
+      "ms": 5279,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:42",
+      "src": "web",
+      "kind": "exec",
+      "name": "doGet:index",
+      "ms": 20,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:49:41",
+      "src": "web",
+      "kind": "exec",
+      "name": "doGet:index",
+      "ms": 23,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 18:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 5085,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:55:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4610,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:32:56",
+      "src": "server",
+      "kind": "exec",
+      "name": "logoutUser",
+      "ms": 2133,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:31:48",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 820,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:31:43",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 7012,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:26:45",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 989,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:26:43",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 3657,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:25:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 18491,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:21:44",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 2373,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:21:43",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 4518,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:16:45",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 1034,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:16:43",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 3768,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:11:46",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 943,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:11:43",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 5185,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:06:45",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 947,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:06:43",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 3201,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:03:09",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 67,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:03:07",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2203,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:01:45",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 584,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 17:01:43",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 3063,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:58:32",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 1616,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:58:29",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 5325,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:56:45",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 880,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:56:43",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 3202,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:55:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 2710,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:53:20",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 25,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:53:18",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 2229,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:53:09",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 77,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:53:06",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 3036,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:52:38",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingModalBootstrap",
+      "ms": 1478,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:52:36",
+      "src": "client",
+      "kind": "network",
+      "name": "getBookingModalBootstrap",
+      "ms": 4213,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:52:35",
+      "src": "server",
+      "kind": "exec",
+      "name": "getBookingFullDetails",
+      "ms": 1119,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:52:34",
+      "src": "client",
+      "kind": "network",
+      "name": "getBookingFullDetails",
+      "ms": 2906,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:52:31",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 639,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:52:29",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 3289,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:51:45",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 1056,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:51:43",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 3387,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:51:10",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 86,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:51:07",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2710,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:49:27",
+      "src": "client",
+      "kind": "network",
+      "name": "markAllNotificationsRead",
+      "ms": 3511,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:49:20",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2766,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:49:12",
+      "src": "client",
+      "kind": "network",
+      "name": "getMyNotifications",
+      "ms": 4243,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:49:09",
+      "src": "client",
+      "kind": "network",
+      "name": "getAvailabilityDataMulti",
+      "ms": 2568,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:48:45",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 2391,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:47:50",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 3954,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:47:44",
+      "src": "client",
+      "kind": "network",
+      "name": "getAvailabilityDataMulti",
+      "ms": 2982,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:47:26",
+      "src": "client",
+      "kind": "network",
+      "name": "getPrefetchBundle",
+      "ms": 2097,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:47:25",
+      "src": "client",
+      "kind": "network",
+      "name": "getAvailabilityData",
+      "ms": 2609,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:47:15",
+      "src": "client",
+      "kind": "network",
+      "name": "pollAppState",
+      "ms": 16152,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:49:29",
+      "src": "server",
+      "kind": "exec",
+      "name": "markAllNotificationsRead",
+      "ms": 1059,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:49:22",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 559,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:49:15",
+      "src": "server",
+      "kind": "exec",
+      "name": "getMyNotifications",
+      "ms": 745,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:49:11",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAvailabilityDataMulti",
+      "ms": 61,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:48:47",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 75,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:47:54",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 149,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:47:46",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAvailabilityDataMulti",
+      "ms": 115,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:47:27",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 3365,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:47:27",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 122,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:47:27",
+      "src": "server",
+      "kind": "exec",
+      "name": "getAvailabilityData",
+      "ms": 66,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:43:13",
+      "src": "server",
+      "kind": "exec",
+      "name": "sendTelegramCheckinReminders",
+      "ms": 799,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:43:13",
+      "src": "server",
+      "kind": "exec",
+      "name": "checkConfirmationOptionDatesAndNotify",
+      "ms": 53,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:43:12",
+      "src": "server",
+      "kind": "exec",
+      "name": "checkDuePaymentsAndNotify",
+      "ms": 29,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:43:12",
+      "src": "server",
+      "kind": "exec",
+      "name": "checkWaitlistAvailabilityAndNotify",
+      "ms": 11,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:43:04",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 1146,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:43:02",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getPrefetchBundle",
+      "ms": 4004,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:42:58",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 2745,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:42:56",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getPrefetchBundle",
+      "ms": 5821,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:42:54",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 1194,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:42:53",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 1188,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:42:52",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:getPrefetchBundle",
+      "ms": 3827,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:42:50",
+      "src": "client",
+      "kind": "console",
+      "name": "Availability_Screen",
+      "ms": 0,
+      "status": "log",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:42:50",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:pollAppState",
+      "ms": 4553,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:42:46",
+      "src": "server",
+      "kind": "exec",
+      "name": "loginUser",
+      "ms": 3670,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:42:44",
+      "src": "client",
+      "kind": "network",
+      "name": "bg:loginUser",
+      "ms": 6666,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:25:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4313,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:17:09",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 76,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:16:41",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 1026,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:16:18",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 135,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:16:08",
+      "src": "server",
+      "kind": "exec",
+      "name": "checkWaitlistAvailabilityAndNotify",
+      "ms": 445,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:16:08",
+      "src": "server",
+      "kind": "exec",
+      "name": "checkDuePaymentsAndNotify",
+      "ms": 1466,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:16:08",
+      "src": "server",
+      "kind": "exec",
+      "name": "checkConfirmationOptionDatesAndNotify",
+      "ms": 1036,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:16:07",
+      "src": "server",
+      "kind": "exec",
+      "name": "sendTelegramCheckinReminders",
+      "ms": 459,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:15:53",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 1795,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:15:49",
+      "src": "server",
+      "kind": "exec",
+      "name": "getPrefetchBundle",
+      "ms": 991,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:15:48",
+      "src": "server",
+      "kind": "exec",
+      "name": "pollAppState",
+      "ms": 2648,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:15:42",
+      "src": "server",
+      "kind": "exec",
+      "name": "loginUser",
+      "ms": 3480,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 16:15:26",
+      "src": "web",
+      "kind": "exec",
+      "name": "doGet:index",
+      "ms": 22,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 15:55:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 6366,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 15:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 5730,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 15:05:24",
+      "src": "web",
+      "kind": "exec",
+      "name": "doGet:index",
+      "ms": 21,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 14:55:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 5050,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 14:25:54",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 10658,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 13:55:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4902,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 13:25:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 5167,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 12:55:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 6084,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 12:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4657,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 11:55:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 6703,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 11:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 6457,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 10:55:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4916,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 10:25:54",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 12020,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 09:55:54",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 9099,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 09:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 7465,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 08:55:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4769,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 08:40:38",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "trigger_checkDuePayments",
+      "ms": 3617,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 08:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 5676,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 08:03:21",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "trigger_checkOptionDates",
+      "ms": 2401,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 07:55:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 5870,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 07:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4807,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 06:55:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4671,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 06:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 6865,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 05:55:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4880,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 05:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 3869,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 04:55:56",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 10300,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 04:25:55",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 8149,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 03:55:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 6567,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 03:25:54",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4606,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 02:55:52",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 6128,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 02:25:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4476,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    },
+    {
+      "time": "2026-12-22 01:55:53",
+      "src": "trigger",
+      "kind": "exec",
+      "name": "_flushPerfBuckets_",
+      "ms": 4798,
+      "status": "ok",
+      "user": "",
+      "version": "V3.92",
+      "details": ""
+    }
+  ],
+  "logSummary": {
+    "total": 234,
+    "byKind": {
+      "exec": 156,
+      "network": 67,
+      "resource": 6,
+      "nav": 2,
+      "console": 3
+    },
+    "bySource": {
+      "trigger": 50,
+      "server": 102,
+      "client": 78,
+      "web": 4
+    },
+    "byStatus": {
+      "ok": 231,
+      "log": 3
+    },
+    "topConsole": [
+      {
+        "level": "log",
+        "msg": "",
+        "count": 6
+      },
+      {
+        "level": "log",
+        "msg": "",
+        "count": 1
+      }
+    ],
+    "topNetworkByResp": [
+      {
+        "name": "getPrefetchBundle",
+        "time": "2026-12-22 18:51:09",
+        "ms": 5186,
+        "respBytes": 160358
+      },
+      {
+        "name": "bg:getPrefetchBundle",
+        "time": "2026-12-22 16:42:56",
+        "ms": 5821,
+        "respBytes": 110387
+      },
+      {
+        "name": "getPrefetchBundle",
+        "time": "2026-12-22 18:51:32",
+        "ms": 3601,
+        "respBytes": 107008
+      },
+      {
+        "name": "getBookingsAll",
+        "time": "2026-12-22 18:51:28",
+        "ms": 2893,
+        "respBytes": 105165
+      },
+      {
+        "name": "getBookingsAll",
+        "time": "2026-12-22 18:51:07",
+        "ms": 4363,
+        "respBytes": 105165
+      },
+      {
+        "name": "getPrefetchBundle",
+        "time": "2026-12-22 18:49:59",
+        "ms": 4495,
+        "respBytes": 55603
+      },
+      {
+        "name": "getPrefetchBundle",
+        "time": "2026-12-22 18:49:58",
+        "ms": 4663,
+        "respBytes": 55603
+      },
+      {
+        "name": "getPrefetchBundle",
+        "time": "2026-12-22 16:47:26",
+        "ms": 2097,
+        "respBytes": 54170
+      },
+      {
+        "name": "getPrefetchBundle",
+        "time": "2026-12-22 18:51:36",
+        "ms": 3746,
+        "respBytes": 53760
+      },
+      {
+        "name": "pollAppState",
+        "time": "2026-12-22 18:49:56",
+        "ms": 5638,
+        "respBytes": 52019
+      }
+    ]
+  },
+  "today": {
+    "totalCalls": 11,
+    "avgMs": 3796,
+    "failRatePct": 0
+  },
+  "quotas": {
+    "urlFetch": {
+      "used": 0,
+      "limit": 20000
+    },
+    "triggerMinutes": {
+      "used": 0.4,
+      "limit": 90
+    },
+    "sheetReadsToday": 0,
+    "cacheOpsToday": 0,
+    "lockAcquisitionsToday": 0
+  },
+  "health": {
+    "flushTrigger": "المشغّل مثبّت مسبقاً",
+    "flush": {
+      "flushed": 2,
+      "rows": 4,
+      "slowRows": 2,
+      "logRows": 1,
+      "logDropped": 0,
+      "pruned": 0,
+      "lastBucket": "202612230130",
+      "attempts": {
+        "Perf": 1,
+        "PerfSlow": 1,
+        "PerfLog": 1
+      }
+    },
+    "diag": {
+      "sheetRows": {
+        "الورقة1": 0,
+        "Payment_Attachment_Thumbs": 9,
+        "Payment_Attachments": 14,
+        "PerfLog": 2433,
+        "Perf": 11690,
+        "PerfSlow": 6789,
+        "ZZ_Backup_Contracts_Master_20261119_232452": 2,
+        "ZZ_Backup_Bookings_Master_20261119_232452": 5,
+        "Performance_Hourly": 1,
+        "Performance_Log": 59,
+        "ZZ_Backup_Contracts_Master_20261119_231318": 2,
+        "ZZ_Backup_Bookings_Master_20261119_231318": 9,
+        "Contract_Payment_Receipts": 15,
+        "Global_Audit_Log": 3251,
+        "Account_Payments": 21,
+        "Nusuk_Agreements": 1,
+        "Notifications_Master": 549,
+        "Notification_Reads": 862,
+        "Contract_Payments": 17,
+        "Waitlist_Master": 1,
+        "Users_Master": 8,
+        "Active_Sessions": 8,
+        "Permissions_Master": 150,
+        "Contracts_Master": 3,
+        "Bookings_Master": 156,
+        "Collection_Accounts": 4,
+        "ID_Sequences": 10,
+        "User_Preferences": 25
+      },
+      "sheetCount": 28,
+      "totalCells": 1206946,
+      "cellLimit": 10000000,
+      "misplacedPaymentDates": 0,
+      "bookingsOnHandoverNight": 0,
+      "dualPaymentsMissingHotelSide": 0,
+      "autoCreatedInstallments": 0,
+      "unassignedHotelReceipts": 11,
+      "paymentAttachments": 11,
+      "duplicatePrefRows": 1,
+      "partiesWithoutBookings": {
+        "collection": {
+          "n": 0,
+          "payments": 0,
+          "hadCancelled": 0,
+          "hadDeleted": 0,
+          "neverBooked": 0
+        },
+        "client": {
+          "n": 0,
+          "payments": 0,
+          "hadCancelled": 0,
+          "hadDeleted": 0,
+          "neverBooked": 0
+        }
+      },
+      "unusedCollectionAccounts": 0,
+      "Perf": {
+        "lastRow": 11690,
+        "maxRows": 11690,
+        "maxCols": 26
+      },
+      "PerfSlow": {
+        "lastRow": 6789,
+        "maxRows": 6789,
+        "maxCols": 26
+      },
+      "PerfLog": {
+        "lastRow": 2433,
+        "maxRows": 2433,
+        "maxCols": 26
+      },
+      "lastFlushedBucket": "202612230130",
+      "lastFlushError": ""
+    }
+  },
+  "exportedAt": "2026-12-22T23:46:21.366Z",
+  "detail": "redacted"
+}
