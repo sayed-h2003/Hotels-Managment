@@ -153,6 +153,8 @@ button { cursor:pointer; }
 .login-logo img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
 
 .login-field { text-align:right; margin-bottom:14px; }
+.login-remember { display:flex; align-items:center; gap:8px; font-size:9pt; color:var(--clr-text-sub); margin:-4px 0 12px; cursor:pointer; min-height:36px; } /* V3.93 */
+.login-remember input { width:20px; height:20px; accent-color:var(--clr-primary-dark); }
 .login-field label { display:block; font-size:8.5pt; color:var(--clr-text-sub); margin-bottom:5px; font-weight:600; }
 .login-field input { width:100%; padding:11px 14px; border:1.5px solid var(--clr-border); border-radius:var(--radius-md); font-size:10pt; outline:none; transition:var(--transition); }
 .login-field input:focus { border-color: var(--clr-primary-light); }
@@ -1270,7 +1272,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
 <!-- ══════════════ شاشة تسجيل الدخول ══════════════ -->
 <div id="Login_Screen">
   <div class="login-card">
-    <div class="login-logo"><img src="https://sayed-h2003.github.io/Hotels-Managment/icon-512.png" alt="شعار النظام" onerror="this.parentElement.innerHTML='🏨'"></div>
+    <div class="login-logo"><img src="https://sayed-h2003.github.io/Hotels-Managment/icon-192.png" alt="شعار النظام" onerror="this.parentElement.innerHTML='🏨'"></div>
     <h1>ادارة الفنادق</h1>
     <p class="sub">تسجيل الدخول للمتابعة</p>
     <div class="login-version-badge" id="login_app_version"></div>
@@ -1282,6 +1284,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
       <label>كلمة المرور</label>
       <input type="password" id="login_password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
     </div>
+    <label class="login-remember"><input type="checkbox" id="login_remember" checked> تذكرني على هذا الجهاز</label>
 <button class="login-btn" onclick="doLogin()">دخول</button>
     <div class="login-error" id="login_error"></div>
   </div>
@@ -1323,7 +1326,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
 <!-- ══════════════ القائمة الجانبية ══════════════ -->
 <nav id="app-sidebar" style="display:none;">
   <div class="sb-logo-area">
-    <div class="sb-icon"><img src="https://sayed-h2003.github.io/Hotels-Managment/icon-512.png" alt="شعار النظام" onerror="this.parentElement.innerHTML='🏨'"></div>
+    <div class="sb-icon"><img src="https://sayed-h2003.github.io/Hotels-Managment/icon-192.png" alt="شعار النظام" onerror="this.parentElement.innerHTML='🏨'"></div>
     <span class="sb-name">ادارة حجوزات الفنادق</span>
     <span class="sb-ver">شارت التعاقدات والحجوزات</span>
     <span class="sb-app-version" id="sb_app_version"></span>
@@ -1402,6 +1405,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
         <div class="user-dropdown-item" id="m_view_switch" onclick="_mCycleViewMode();closeUserDropdown()">📱 عرض الموبايل</div>
         <div class="user-dropdown-item" onclick="openChangePasswordModal();closeUserDropdown()">🔑 تغيير كلمة المرور</div>
         <div class="user-dropdown-item" onclick="testBrowserNotification();closeUserDropdown()">🔔 اختبار إشعارات المتصفح</div>
+        <div class="user-dropdown-item" onclick="closeUserDropdown();logoutAllMyDevices()">📵 خروج من كل أجهزتي</div>
         <div class="user-dropdown-item danger" onclick="doLogout()">🚪 تسجيل خروج</div>
       </div>
     </div>
@@ -2287,7 +2291,8 @@ function _flushPerfBuffer_() {
     google.script.run.flushClientPerfMetrics(batch, (typeof sessionUser !== 'undefined' && sessionUser) ? sessionUser.username : '', extra);
   } catch(e) {}
 }
-setInterval(_flushPerfBuffer_, 180000); // كل 3 دقائق - إضافة لعتبة الـ25 نداءً وحدث beforeunload أدناه
+setInterval(function() { if (!document.hidden) _flushPerfBuffer_(); }, 180000); // كل 3 دقائق والتبويب ظاهر (V3.93: لا نداءات في الخلفية)
+document.addEventListener('visibilitychange', function() { if (document.hidden) { try { _flushPerfBuffer_(); } catch (e) {} try { _sesTouch_(true); _ccPersistNow_(); } catch (e2) {} } }); // دفعة أخيرة عند الخروج للخلفية
 window.addEventListener('beforeunload', _flushPerfBuffer_);
 
 // زمن الإقلاع: من لحظة الضغط على "دخول" حتى اكتمال تجهيز الواجهة الرئيسية بعد النداء المجمّع
@@ -2474,12 +2479,13 @@ function _ccStore_(fn, args, value) {
   if (!key) return;
   var json = null; try { json = JSON.stringify(value); } catch(e) {}
   _cc.data[key] = { at: Date.now(), value: json != null ? JSON.parse(json) : value, json: json };
+  if (_CC_SWR_FNS[fn]) _ccPersistSoon_(); // V3.93
 }
 // V3.57 — نسخة قديمة (تجاوزت مدتها الطازجة) لدالة شاشة: تُعرض فوراً ريثما يصل الجديد
 function _ccLookupStale_(fn, args) {
   if (!_CC_SWR_FNS[fn]) return null;
   var key = _ccKey_(fn, args), e = key && _cc.data[key];
-  return (e && Date.now() - e.at < _CC_STALE_MAX_MS) ? { value: _ccClone_(e.value), json: e.json } : null;
+  return (e && Date.now() - e.at < (e.dev ? _SES_MAX_MS : _CC_STALE_MAX_MS)) ? { value: _ccClone_(e.value), json: e.json } : null; // V3.93 — من الجهاز: حتى 24 ساعة (يُحدَّث فوراً)
 }
 // تغيير من مستخدم آخر: بيانات الشاشات تصبح "قديمة قابلة للعرض" (تُعرض ثم تُحدَّث)، والبقية تُحذف
 function _ccOnRemoteChange_() {
@@ -2546,8 +2552,9 @@ function _authFailCheck_(err) {
     if (typeof sessionUser === 'undefined' || !sessionUser || _authKicked) return true;
     _authKicked = true;
     sessionUser.token = null; // لا نداء خروج للخادم: الجلسة منتهية أصلاً
+    _sesClear_(); // V3.93
     try { showToast('انتهت الجلسة — سجّل الدخول من جديد.', 'warning'); } catch (e1) {}
-    doLogout();
+    doLogout({ keepDevice: true, noServer: true });
   } catch (e2) {}
   return true;
 }
@@ -2620,7 +2627,7 @@ function _ccRecordHit_(fn) {
                 try { target = Reflect.apply(Reflect.get(obj, 'withFailureHandler', obj), obj, [function(err) { if (ctx.writeKey) delete _inflightWrites[ctx.writeKey]; _authFailCheck_(err); }]); } catch(e) { target = obj; }
               }
               var tok = (typeof sessionUser !== 'undefined' && sessionUser && sessionUser.token) || null;
-              if (tok && ctx.fnName !== 'loginUser') return Reflect.apply(Reflect.get(target, 'api', target), target, [tok, ctx.fnName].concat(args));
+              if (tok && ctx.fnName !== 'loginUser' && ctx.fnName !== 'resumeSession') return Reflect.apply(Reflect.get(target, 'api', target), target, [tok, ctx.fnName].concat(args));
               return Reflect.apply(Reflect.get(target, ctx.fnName, target), target, args);
             };
             // V3.61 — حارس الإرسال المزدوج: نفس نداء الكتابة بنفس الوسائط وهو ما زال في الطريق يُتجاهل (ضغطتان على "حفظ"
@@ -2718,6 +2725,7 @@ function doLogin() {
       // نُبقي الزر بحالة التحميل حتى تنتهي enterApp()
       _authKicked = false;
       sessionUser = res;
+      _sesSave_(res); _snapSave_(res); // V3.93 — قبل enterApp (يحذف الإقلاع من الكائن)
       enterApp();
       // إعادة الزر لحالته الطبيعية دائماً بعد نجاح الدخول (احتياطاً لأي عودة مستقبلية لشاشة الدخول)
       _resetLoginButton();
@@ -2729,6 +2737,164 @@ function doLogin() {
     })
     .loginUser(username, password, _loginBootOpts_(username));
 }
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V3.93 — الدخول محفوظ على الجهاز + فتح فوري من آخر بيانات
+// • «تذكرني على هذا الجهاز»: رمز الجلسة يُحفظ محلياً، فإعادة فتح البرنامج (بعد قفل الموبايل للتبويب) لا تطلب كلمة المرور.
+//   سياسة «مدة الجلسة» في الإعدادات تبقى: إن مرّ عليها بلا استخدام يُطلب الدخول من جديد (وحد أقصى 24 ساعة).
+// • آخر إقلاع وصلاحيات وبيانات الشاشات تُحفظ على الجهاز: الواجهة تظهر فوراً منها، والتحقق والتحديث بالخلفية.
+// • «تسجيل خروج» يمسح كل ذلك من الجهاز. انتهاء المدة بلا استخدام يمسح الرمز فقط (فيبقى الدخول التالي سريعاً).
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+var _SES_LS = 'ha_ses_v1', _SES_MAX_MS = 24 * 3600 * 1000, _sesTouchAt = 0;
+function _sesRead_() { try { var o = JSON.parse(localStorage.getItem(_SES_LS) || 'null'); return (o && /^[0-9a-f]{64}$/.test(String(o.t || '')) && o.u) ? o : null; } catch (e) { return null; } }
+function _sesRemember_() { var cb = document.getElementById('login_remember'); return !cb || cb.checked; }
+function _sesSave_(res) {
+  try {
+    if (!_sesRemember_()) { localStorage.removeItem(_SES_LS); return; }
+    localStorage.setItem(_SES_LS, JSON.stringify({ t: res.token, u: res.username, la: Date.now(), tmo: _SESSION_TIMEOUT_MS }));
+    _sesTouchAt = Date.now();
+  } catch (e) {}
+}
+function _sesTouch_(force) {
+  if (!force && Date.now() - _sesTouchAt < 20000) return;
+  try { var o = _sesRead_(); if (!o || typeof sessionUser === 'undefined' || !sessionUser || o.t !== sessionUser.token) return; o.la = Date.now(); o.tmo = _SESSION_TIMEOUT_MS; localStorage.setItem(_SES_LS, JSON.stringify(o)); _sesTouchAt = Date.now(); } catch (e) {}
+}
+function _sesClear_() { try { localStorage.removeItem(_SES_LS); } catch (e) {} }
+function _sesValid_(o) { var idle = Date.now() - (Number(o.la) || 0); return idle >= 0 && idle < Math.min(Number(o.tmo) || 15 * 60000, _SES_MAX_MS); }
+// لقطة الدخول (بلا رمز): الاسم والدور والصلاحيات وآخر إقلاع
+function _snapKey_(u) { return 'ha_snap_v1_' + String(u || '').toLowerCase(); }
+function _snapSave_(res) {
+  try {
+    var boot = res.boot ? JSON.parse(JSON.stringify(res.boot)) : null;
+    if (boot) { delete boot.notifications; delete boot.activeUsers; if (boot.branding) { var hasB = false; try { hasB = !!localStorage.getItem('hotelapp_branding'); } catch (e0) {} if (hasB) boot.branding = { unchanged: true }; else delete boot.branding; } }
+    var s = { v: CLIENT_APP_VERSION, at: Date.now(), username: res.username, fullName: res.fullName, role: res.role, permissions: res.permissions, screens: res.screens, systemVersion: res.systemVersion, boot: boot };
+    localStorage.setItem(_snapKey_(res.username), JSON.stringify(s));
+  } catch (e) {}
+}
+function _snapRead_(u) { try { return JSON.parse(localStorage.getItem(_snapKey_(u)) || 'null'); } catch (e) { return null; } }
+function _snapUpdatePerms_(res) { try { var s = _snapRead_(res.username); if (!s) return; s.fullName = res.fullName; s.role = res.role; s.permissions = res.permissions; s.screens = res.screens; localStorage.setItem(_snapKey_(res.username), JSON.stringify(s)); } catch (e) {} }
+// بيانات الشاشات (الحجوزات، التوافر، العقود، الحسابات…) على الجهاز — تُعرض فوراً ثم تُحدَّث بالخلفية
+function _ccLsKey_(u) { return 'ha_cc_v1_' + String(u || '').toLowerCase(); }
+var _ccPersistTimer = null;
+function _ccPersistSoon_() {
+  if (_ccPersistTimer) clearTimeout(_ccPersistTimer);
+  _ccPersistTimer = setTimeout(_ccPersistNow_, 2500);
+}
+function _ccPersistNow_() {
+  _ccPersistTimer = null;
+  try {
+    if (typeof sessionUser === 'undefined' || !sessionUser || !_sesRemember_()) return;
+    var out = {}, total = 0, keys = Object.keys(_cc.data).filter(function(k) { return _CC_SWR_FNS[k.slice(0, k.indexOf(':'))] && _cc.data[k].json != null; });
+    keys.sort(function(a, b) { return _cc.data[b].at - _cc.data[a].at; }); // الأحدث أولاً حتى الحد
+    keys.forEach(function(k) { var e = _cc.data[k], n = e.json.length; if (total + n > 2500000) return; total += n; out[k] = { at: e.at, j: e.json }; });
+    localStorage.setItem(_ccLsKey_(sessionUser.username), JSON.stringify({ v: CLIENT_APP_VERSION, e: out }));
+  } catch (e) { try { localStorage.removeItem(_ccLsKey_(sessionUser.username)); } catch (e2) {} }
+}
+function _ccRestoreFromDevice_(u) {
+  try {
+    var raw = localStorage.getItem(_ccLsKey_(u)); if (!raw) return 0;
+    var o = JSON.parse(raw); if (!o || o.v !== CLIENT_APP_VERSION || !o.e) return 0;
+    var n = 0;
+    Object.keys(o.e).forEach(function(k) {
+      if (_cc.data[k]) return;
+      var e = o.e[k]; try { _cc.data[k] = { at: Number(e.at) || 0, value: JSON.parse(e.j), json: e.j, dev: 1 }; n++; } catch (e1) {}
+    });
+    return n;
+  } catch (e) { return 0; }
+}
+function _deviceDataClear_(u) {
+  try { localStorage.removeItem(_ccLsKey_(u)); localStorage.removeItem(_snapKey_(u)); localStorage.removeItem('hotelapp_prefs_' + u); } catch (e) {}
+}
+// تحديث الصلاحيات بعد التحقق من الخادم (الواجهة ظهرت من لقطة الجهاز)
+function _resumeApplyFresh_(res) {
+  if (res.boot) { try { _bootRefresh_(res.boot); _snapSave_(res); } catch (eB) {} }
+  var before = JSON.stringify([sessionUser.role, sessionUser.permissions]);
+  sessionUser.fullName = res.fullName; sessionUser.role = res.role; sessionUser.permissions = res.permissions; sessionUser.screens = res.screens;
+  _snapUpdatePerms_(res);
+  if (before === JSON.stringify([res.role, res.permissions])) return;
+  try { applyPermissionsToSidebar(); _mBuildTabbar_(); } catch (e) {}
+  try { var cur = document.querySelector('.screen.active-screen'); if (!cur || !_screenAllowed_(cur.id)) _pickInitialScreen(''); } catch (e2) {}
+  showToast('تم تحديث صلاحياتك.', 'info');
+}
+// إقلاع طازج وصل بعد الفتح من الجهاز: يُحدِّث البيانات المرجعية والإعدادات دون إعادة رسم الواجهة
+function _bootRefresh_(boot) {
+  var u = sessionUser.username, cachedBranding = null;
+  try { cachedBranding = JSON.parse(localStorage.getItem('hotelapp_branding') || 'null'); } catch (e) {}
+  if (boot.prefs) { _cc.prefs = boot.prefs; _cc.prefsAuth = true; _ccPersistPrefs_(); try { _applyUiPrefs_(boot.prefs); } catch (eUP) {} }
+  if (boot.hotelNames) _ccStore_('getDistinctHotelNames', [u], boot.hotelNames);
+  if (boot.collectionAccounts) _ccStore_('getCollectionAccounts', [], boot.collectionAccounts);
+  if (boot.contractMonths) _ccStore_('getContractMonthsByHotel', [u], boot.contractMonths);
+  if (boot.contractRanges) Object.keys(boot.contractRanges).forEach(function(h) { _ccStore_('getContractDateRange', [h, u], boot.contractRanges[h]); });
+  if (boot.userMap) _usernameFullNameMap = boot.userMap;
+  var br = boot.branding || null;
+  if (br && !br.unchanged && boot.brandingVer) { try { localStorage.setItem('hotelapp_branding', JSON.stringify({ ver: boot.brandingVer, data: br })); } catch (e1) {} _companyBranding = br; }
+  if (boot.sessionTimeoutMinutes) { _SESSION_TIMEOUT_MS = (parseInt(boot.sessionTimeoutMinutes, 10) || 15) * 60 * 1000; _resetSessionTimer(); _sesTouch_(true); }
+  if (boot.systemVersion) _applyServerVersion(boot.systemVersion);
+}
+function _screenAllowed_(sid) {
+  if (sid === 'Permissions_Screen' || sid === 'Settings_Screen') return (sessionUser.role || '').toLowerCase() === 'admin';
+  var permId = SCREEN_PERM_MAP[SCREEN_TO_NAVBTN[sid]], p = sessionUser.permissions || {};
+  return !permId || !!(p[permId] && p[permId].canView);
+}
+function _loginShowMsg_(msg) { var el = document.getElementById('login_error'); if (el) el.innerText = msg || ''; }
+// يُستدعى مرة عند فتح الصفحة
+function _tryResumeOnLoad_() {
+  var o = _sesRead_(); if (!o) return;
+  if (!_sesValid_(o)) { _sesClear_(); _loginShowMsg_('انتهت مدة الجلسة بلا استخدام — سجّل الدخول من جديد.'); try { document.getElementById('login_username').value = o.u; } catch (e) {} return; }
+  try { document.getElementById('login_username').value = o.u; } catch (e) {}
+  var snap = _snapRead_(o.u);
+  _markBootStart_();
+  if (snap && snap.v === CLIENT_APP_VERSION && snap.permissions) {
+    _authKicked = false;
+    sessionUser = { username: snap.username, fullName: snap.fullName, role: snap.role, permissions: snap.permissions, screens: snap.screens, systemVersion: snap.systemVersion, token: o.t, boot: snap.boot || null, fromDevice: true };
+    enterApp();
+    _sesTouch_(true);
+    google.script.run.withSuccessHandler(function(res) {
+      if (!res || !res.success) { _sesClear_(); showToast('انتهت الجلسة — سجّل الدخول من جديد.', 'warning'); doLogout({ keepDevice: true, noServer: true }); return; }
+      if (sessionUser && sessionUser.token === o.t) _resumeApplyFresh_(res);
+    }).withFailureHandler(function() {
+      showToast('مفيش اتصال بالخادم دلوقتي — المعروض آخر بيانات محفوظة على الجهاز.', 'warning');
+    }).resumeSession(o.t, Object.assign(_loginBootOpts_(o.u), { noHome: true }));
+    return;
+  }
+  // بلا لقطة (أول مرة بعد التحديث): نستأنف من الخادم مع حزمة الإقلاع
+  var btn = document.querySelector('.login-btn');
+  if (btn) { btn.disabled = true; btn.classList.add('loading'); btn.innerHTML = '<span class="login-btn-inner"><span class="login-spinner"></span>جاري فتح جلستك...</span>'; }
+  google.script.run.withSuccessHandler(function(res) {
+    if (!res || !res.success) { _sesClear_(); _resetLoginButton(); _loginShowMsg_('انتهت الجلسة — سجّل الدخول من جديد.'); return; }
+    _authKicked = false; sessionUser = res; _snapSave_(res); _sesTouch_(true); enterApp(); _resetLoginButton();
+  }).withFailureHandler(function(e) {
+    _resetLoginButton(); _loginShowMsg_('تعذّر الاتصال بالخادم: ' + ((e && e.message) || e));
+  }).resumeSession(o.t, _loginBootOpts_(o.u));
+}
+// خروج من كل أجهزتي
+function logoutAllMyDevices() {
+  showConfirm('هيتقفل البرنامج على كل الأجهزة اللي داخل منها بحسابك (ومنها الجهاز ده).', function() {
+    google.script.run.withSuccessHandler(function() { showToast('تم الخروج من كل الأجهزة.', 'success'); doLogout({ noServer: true }); })
+      .withFailureHandler(function(e) { showToast((e && e.message) || String(e), 'error'); }).logoutAllMyDevices(sessionUser.username);
+  }, null, '🚪 خروج من كل الأجهزة');
+}
+// المدير: إخراج مستخدم من كل أجهزته
+function adminLogoutUserDevices(username) {
+  showConfirm('إخراج «' + username + '» من كل الأجهزة؟ هيحتاج يسجّل الدخول من جديد (كلمة المرور ما بتتغيرش).', function() {
+    google.script.run.withSuccessHandler(function() { showToast('تم إخراج ' + username + ' من كل الأجهزة.', 'success'); })
+      .withFailureHandler(function(e) { showToast((e && e.message) || String(e), 'error'); }).adminLogoutUserDevices(username, sessionUser.username);
+  }, null, '🚪 خروج من كل الأجهزة');
+}
+// V3.93 — كل الأرقام لاتيني: أي رقم عربي (٠-٩ أو ۰-۹) يُكتب في أي خانة يتحوّل فوراً
+function _latinDigits_(s) { return String(s).replace(/[٠-٩]/g, function(d) { return String(d.charCodeAt(0) - 0x660); }).replace(/[۰-۹]/g, function(d) { return String(d.charCodeAt(0) - 0x6F0); }).replace(/٫/g, '.').replace(/٬/g, ','); }
+document.addEventListener('input', function(ev) {
+  var el = ev.target; if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') || el.type === 'password' || el.type === 'file') return;
+  var v = el.value; if (!/[٠-٩۰-۹٫٬]/.test(v)) return;
+  var pos = null; try { pos = el.selectionStart; } catch (e) {}
+  el.value = _latinDigits_(v);
+  try { if (pos != null) el.setSelectionRange(pos, pos); } catch (e2) {}
+}, true);
+function _fmtNowLatin_(d) {
+  d = d || new Date(); var h = d.getHours(), p2 = function(n) { return String(n).padStart(2, '0'); };
+  return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p2(h % 12 || 12) + ':' + p2(d.getMinutes()) + ' ' + (h < 12 ? 'ص' : 'م');
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(_tryResumeOnLoad_, 0); }); else setTimeout(_tryResumeOnLoad_, 0);
+
 // V3.59 — الإقلاع وبيانات الشاشة الرئيسية تعود مع رد الدخول نفسه (رحلة واحدة بدل ثلاث متتالية)
 function _loginBootOpts_(username) {
   var o = { boot: true, brandingVer: '' };
@@ -3606,7 +3772,7 @@ function loadDashboard() {
     renderDashLowOcc(data);
     renderDashKpis(data);
     var lu = document.getElementById('dashLastUpdate');
-    if (lu) lu.innerText = '🕓 آخر تحديث: ' + new Date().toLocaleString('ar-SA');
+    if (lu) lu.innerText = '🕓 آخر تحديث: ' + _fmtNowLatin_();
   }).withFailureHandler(function(e) {
     document.getElementById('dashHotelSummary').innerHTML = '<div class="dash-panel" style="color:var(--clr-danger);">'+(e.message||e)+'</div>';
   }).getDashboardData(sessionUser.username);
@@ -3954,8 +4120,8 @@ function stopAppPolling() {
 function _pollAppState(force) {
   if (!sessionUser || _appPollInFlight) return;
   var now = Date.now(), hidden = !!document.hidden;
+  if (hidden && !force) return; // V3.93 — التبويب في الخلفية: لا أي نداء (كانت نبضة كل 5 دقائق وصلت 107 ث على الموبايل). العودة للتبويب تفحص فوراً
   var wantHb = force || (now - _lastHeartbeatAt) >= (hidden ? APP_POLL_BG_HEARTBEAT_MS : APP_POLL_HEARTBEAT_MS) - 1000;
-  if (hidden && !wantHb) return; // في الخلفية: لا شيء غير النبضة
   var wantNotifs = hidden ? false : ((force || now - _lastNotifFullAt >= APP_POLL_NOTIF_FORCE_MS) ? true : null);
   var wantRm = !hidden && typeof _rmDueWanted_ === 'function' && _rmDueWanted_(now); // V3.92 — تأكيد التسكين اليومي داخل نفس النداء الدوري (كل 10 دقائق)
   _appPollInFlight = true; if (!hidden) _lastVisiblePollAt = now; // نبضة الخلفية لا تُحسب فحصاً للإشعارات
@@ -4248,6 +4414,7 @@ function loadUsernameFullNameMap(callback) {
 function _applyAppBootstrap() {
   // v3.53 — التفضيلات المحفوظة محلياً تُجيب فوراً (مثل الشاشة الرئيسية)؛ وباقي القراءات تنتظر الحزمة بدل نداءات مكررة
   _ccLoadPersistedPrefs_(); _cc.data = {}; _cc.bootPending = true;
+  try { _ccRestoreFromDevice_(sessionUser.username); } catch (eR) {} // V3.93 — بيانات الشاشات من الجهاز (تُعرض فوراً ثم تُحدَّث)
   var _ccBootGuard = setTimeout(function() { if (_cc.bootPending) { _cc.bootPending = false; _ccReleaseWaiters_(); } }, 15000);
   var _ccBootDone = function() { clearTimeout(_ccBootGuard); _cc.bootPending = false; _ccReleaseWaiters_(); };
   // هوية الشركة (الشعار أغلب حجم الحزمة): نرسل نسخة المحفوظ محلياً، والخادم يحذف الشعار إن لم يتغيّر
@@ -4276,7 +4443,7 @@ function _applyAppBootstrap() {
     if (!br) loadCompanyBranding();
     _companyBranding = br || { nameAr:'', nameEn:'', logoUri:'' };
     _SESSION_TIMEOUT_MS = (parseInt(boot.sessionTimeoutMinutes,10)||15) * 60 * 1000;
-    _resetSessionTimer();
+    _resetSessionTimer(); _sesTouch_(true); // V3.93 — مدة الجلسة الفعلية تُحفظ مع الرمز على الجهاز
     if (boot.notifications) { // الحزمة الكاملة (غير lite) فقط
       _myNotifications = boot.notifications; renderNotifBell(); _pushFreshNotifsToBrowser(_myNotifications);
     }
@@ -4450,6 +4617,7 @@ function _startSessionTimer() {
 // ولا يُعيد الضبط إن كانت نافذة التحذير ظاهرة بالفعل (يجب أن يضغط المستخدم "أنا لا زلت هنا" صراحةً حينها)
 function _onUserActivity() {
   try { _pollNoteActivity_(); } catch (eA) {}
+  try { _sesTouch_(); } catch (eS) {}
   if (document.getElementById('SessionWarning_Modal') && document.getElementById('SessionWarning_Modal').classList.contains('open')) return;
   _resetSessionTimer();
 }
@@ -4474,7 +4642,7 @@ function _showSessionWarning() {
       clearInterval(_sessionCountdownInterval);
       document.getElementById('SessionWarning_Modal').classList.remove('open');
       showToast('انتهت مدة الجلسة. جاري تسجيل الخروج...', 'warning');
-      setTimeout(doLogout, 800);
+      setTimeout(function() { doLogout({ keepDevice: true }); }, 800); // V3.93 — انتهاء المدة: يُمسح الرمز وتبقى بيانات الجهاز
     }
   }, 1000);
 }
@@ -4495,6 +4663,7 @@ function _stopSessionTimer() {
 
 // عند تحديث الصفحة: تسجيل الخروج تلقائياً
 window.addEventListener('beforeunload', function() {
+  if (sessionUser && _sesRead_()) { _ccPersistNow_(); return; } // V3.93 — «تذكرني»: الجلسة تبقى لإعادة الفتح (آخر استخدام كما هو، لا يُمدَّد عند الإغلاق)
   if (sessionUser) {
     try { google.script.run.logoutUser(sessionUser.username); } catch(e) {}
   }
@@ -4568,7 +4737,12 @@ function _pickInitialScreen(savedScreenId) {
 }
 
 // تسجيل الخروج: يوقف نبضة الاتصال، يبلغ الخادم، ويعيد الواجهة لشاشة الدخول
-function doLogout() {
+function doLogout(opt) {
+  opt = (opt && typeof opt === 'object' && !opt.type) ? opt : {}; // من زر: حدث click يُهمل
+  var _u = sessionUser && sessionUser.username;
+  _sesClear_(); // V3.93 — الرمز المحفوظ على الجهاز
+  if (!opt.keepDevice && _u) _deviceDataClear_(_u); // خروج صريح: لا بيانات تبقى على الجهاز
+  if (opt.noServer && sessionUser) sessionUser.token = null;
   _stopSessionTimer(); _sessionStarted = false;
   hideNotifBanner(); // v3.4 — إخفاء بانر الإشعارات عند الخروج حتى لا يبقى فوق شاشة الدخول
   if (_heartbeatInterval) clearInterval(_heartbeatInterval);
@@ -6748,7 +6922,7 @@ function printFilteredBookings() {
   var totalValue = list.reduce(function(s,b){return s+Number(b.bookingValue||0);},0);
 
   var filterLine = window._lastFilterSummaryText ? ('<div class="meta">🔍 الفلاتر المطبقة: '+escapeHtml(window._lastFilterSummaryText)+'</div>') : '';
-  var printDateStr = new Date().toLocaleString('ar-SA');
+  var printDateStr = _fmtNowLatin_();
 
   var html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير الحجوزات</title>'
     +'<style>'
@@ -8837,7 +9011,8 @@ function _renderUsersMatrixBody(list, allPerms) {
     var actionsHtml = '';
     if (isAdmin) {
       actionsHtml = '<button class="action-icon-btn perms" title="بيانات المستخدم" onclick="openEditUserDetailsModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">👤</button>'
-        + '<button class="action-icon-btn key" title="تغيير كلمة المرور" onclick="openAdminResetPwModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">🔑</button>';
+        + '<button class="action-icon-btn key" title="تغيير كلمة المرور" onclick="openAdminResetPwModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">🔑</button>'
+        + '<button class="action-icon-btn" title="خروج من كل الأجهزة" onclick="adminLogoutUserDevices(\''+escapeHtmlAttr(u.username)+'\')">📵</button>';
     } else {
       var toggleActiveBtn = u.isActive
         ? '<button class="action-icon-btn pause" title="تعطيل المستخدم" onclick="setUserActiveSubmit(\''+u.username+'\',false)">⏸️</button>'
@@ -8846,7 +9021,8 @@ function _renderUsersMatrixBody(list, allPerms) {
         + toggleActiveBtn
         + '<button class="action-icon-btn perms" title="تعديل الصلاحيات" onclick="openUserPermsModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">✏️</button>'
         + '<button class="action-icon-btn perms" title="بيانات المستخدم" onclick="openEditUserDetailsModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">👤</button>'
-        + '<button class="action-icon-btn key" title="تغيير كلمة المرور" onclick="openAdminResetPwModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">🔑</button>';
+        + '<button class="action-icon-btn key" title="تغيير كلمة المرور" onclick="openAdminResetPwModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">🔑</button>'
+        + '<button class="action-icon-btn" title="خروج من كل الأجهزة" onclick="adminLogoutUserDevices(\''+escapeHtmlAttr(u.username)+'\')">📵</button>';
     }
     var roleName = _userRoleNamesCache[u.username] || '';
     var roleCell = isAdmin
@@ -13418,7 +13594,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V3.92';
+var CLIENT_APP_VERSION = 'V3.93';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {

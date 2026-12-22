@@ -1,0 +1,67 @@
+// تشغيل Index.html في Chromium (Playwright) مع google.script.run يُنفَّذ على Code.gs في بيئة المحاكاة — بيانات تجريبية فقط
+'use strict';
+const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const { makeEnv, seed, ROOT } = require('./gas-env.js');
+
+async function start(o) {
+  o = o || {};
+  const E = makeEnv(); seed(E, o.seed); if (o.seedMore) { o.seedMore(E); E.fresh(); }
+  const html = fs.readFileSync(o.index || process.env.INDEX_HTML || path.join(ROOT, 'apps-script', 'Index.html'), 'utf8');
+  const browser = o.browser || await chromium.launch();
+  const context = await browser.newContext(Object.assign({ viewport: o.viewport || { width: 1366, height: 860 }, locale: 'ar' },
+    o.mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : {}, o.storageState ? { storageState: o.storageState } : {}));
+  const page = await context.newPage();
+  const T = { E, browser, context, page, calls: [], errors: [], delay: o.delay || 0, failNext: null };
+  page.on('pageerror', e => T.errors.push(String(e && e.message || e)));
+  await page.route('**/*', r => {
+    const u = r.request().url();
+    if (u.startsWith('https://app.test/')) return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
+    return r.abort(); // لا إنترنت في الاختبار (خطوط/CDN)
+  });
+  await page.exposeFunction('__gasCall', async (fn, argsJson) => {
+    const args = JSON.parse(argsJson), t0 = Date.now();
+    if (T.delay) await new Promise(r => setTimeout(r, T.delay));
+    const rec = { fn: fn === 'api' ? args[1] : fn, via: fn, args: fn === 'api' ? args.slice(2) : args, at: t0 };
+    T.calls.push(rec);
+    try {
+      if (T.failNext && T.failNext(rec)) { T.failNext = null; throw new Error('خطأ اتصال تجريبي'); }
+      const c = E.fresh();
+      if (typeof c[fn] !== 'function') throw new Error('Script function not found: ' + fn);
+      const res = c[fn].apply(null, args);
+      return JSON.stringify({ ok: true, v: res === undefined ? null : res });
+    } catch (e) { rec.err = String(e && e.message || e); return JSON.stringify({ ok: false, e: rec.err }); }
+  });
+  await page.addInitScript(() => {
+    function runner(ok, fail, uo) {
+      return new Proxy({}, { get: (_, k) => {
+        if (k === 'withSuccessHandler') return f => runner(f, fail, uo);
+        if (k === 'withFailureHandler') return f => runner(ok, f, uo);
+        if (k === 'withUserObject') return u => runner(ok, fail, u);
+        if (typeof k !== 'string') return undefined;
+        return (...args) => { window.__gasCall(k, JSON.stringify(args)).then(s => { const r = JSON.parse(s); setTimeout(() => { if (r.ok) ok && ok(r.v, uo); else fail && fail(new Error(r.e), uo); }, 0); }); };
+      } });
+    }
+    window.google = window.google || {}; window.google.script = {};
+    Object.defineProperty(window.google.script, 'run', { configurable: true, get: () => runner(null, null) });
+    window.google.script.host = { close() {}, setHeight() {} };
+  });
+  T.wait = ms => new Promise(r => setTimeout(r, ms));
+  T.goto = async () => { await page.goto('https://app.test/'); await T.wait(300); };
+  T.login = async (user, pass) => {
+    await page.fill('#login_username', user); await page.fill('#login_password', pass || 'x');
+    await page.evaluate(() => doLogin());
+    await page.waitForFunction(() => document.getElementById('Main_Application') && getComputedStyle(document.getElementById('Main_Application')).display !== 'none', null, { timeout: 15000 });
+  };
+  T.close = async () => { await context.close(); if (!o.browser) await browser.close(); };
+  if (o.goto !== false) await T.goto();
+  return T;
+}
+// مساعد تقارير الاختبار
+function reporter(name) {
+  let f = 0, n = 0;
+  const ck = (c, m) => { n++; console.log((c ? '✅' : '❌') + ' ' + m); if (!c) f++; };
+  const done = () => { console.log(f ? ('\n❌ ' + name + ': فشل ' + f + ' من ' + n) : ('\n✅ ' + name + ': نجحت كلها (' + n + ')')); process.exit(f ? 1 : 0); };
+  return { ck, done, get fails() { return f; } };
+}
+module.exports = { start, reporter };

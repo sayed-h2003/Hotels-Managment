@@ -518,6 +518,8 @@ function _apiTable_() {
     getSetupGuideUrl: { f: getSetupGuideUrl, u: -1, a: 1 },
     flushDeferredNotifications: { f: flushDeferredNotifications, u: 0 },
     logoutUser: { f: logoutUser, u: 0, n: 1 },
+    logoutAllMyDevices: { f: logoutAllMyDevices, u: 0 },
+    adminLogoutUserDevices: { f: adminLogoutUserDevices, u: 1, a: true },
     pingHeartbeatAndGetActiveUsers: { f: pingHeartbeatAndGetActiveUsers, u: 0, n: 1 },
     saveUserPermissions: { f: saveUserPermissions, u: 2 },
     getRecordAuditHistory: { f: getRecordAuditHistory, u: 1 },
@@ -695,25 +697,76 @@ function loginUser(username, password, opts) {
     _lapStart_();
     logAudit("شاشة الدخول", "تسجيل دخول", "N/A", "", "", "", "تسجيل دخول ناجح", fullName);
     _lap_("loginUser:audit");
-    var permissions = getUserPermissions(storedUsername, role);
     if (_prevFails > 0) _loginFailClear_(username); // V3.76 — لا عملية كاش بلا داعٍ حين لا محاولات فاشلة سابقة
-    var out = { success: true, username: storedUsername, fullName: fullName, role: role,
-             permissions: permissions, screens: ALL_SCREENS, systemVersion: APP_VERSION,
-             token: _sessionCreate_(storedUsername, fullName) }; // V3.63 — رمز الجلسة (يبقى في ذاكرة الصفحة فقط)
-    _lap_("loginUser:permsSession");
-    if (opts && opts.boot) {
-      try { out.boot = getAppBootstrap(storedUsername, fullName, { brandingVer: opts.brandingVer, lite: true }); } catch (eB) { _logError_(_fn, eB); }
-      _lap_("loginUser:bootTail"); // معظم زمن الإقلاع مسجَّل في عيّنات ~boot:* (ساعة المراحل مشتركة)
-      if (out.boot) { try { out.home = _loginHomeData_(storedUsername, role, permissions, out.boot, opts); } catch (eH) { _logError_(_fn, eH); } }
-      if (out.boot && out.boot.collectionAccounts) out.boot.collectionAccounts = _collMarkUsed_(out.boot.collectionAccounts, true); // V3.73 — بلا قراءة إضافية: فقط إن قُرئت الحجوزات للشاشة الرئيسية
-      _lap_("loginUser:home");
-    }
-    return out;
+    return _loginPayload_(storedUsername, fullName, role, _sessionCreate_(storedUsername, fullName), opts, "loginUser"); // V3.63 — رمز الجلسة
   }
   _loginFailNote_(username);
   return { success: false, message: "اسم المستخدم أو كلمة المرور غير صحيحة!" };
   } catch(e) { _logError_(_fn, e); throw e; }
   finally { __TRUSTED_DEPTH--; }
+}
+
+// V3.93 — رد الدخول المشترك بين الدخول بكلمة المرور واستئناف جلسة محفوظة على الجهاز
+function _loginPayload_(storedUsername, fullName, role, token, opts, tag) {
+  var permissions = getUserPermissions(storedUsername, role);
+  var out = { success: true, username: storedUsername, fullName: fullName, role: role,
+           permissions: permissions, screens: ALL_SCREENS, systemVersion: APP_VERSION, token: token };
+  _lap_(tag + ":permsSession");
+  if (opts && opts.boot) {
+    try { out.boot = getAppBootstrap(storedUsername, fullName, { brandingVer: opts.brandingVer, lite: true }); } catch (eB) { _logError_("[" + tag + "]", eB); }
+    _lap_(tag + ":bootTail"); // معظم زمن الإقلاع مسجَّل في عيّنات ~boot:* (ساعة المراحل مشتركة)
+    if (out.boot && !opts.noHome) { try { out.home = _loginHomeData_(storedUsername, role, permissions, out.boot, opts); } catch (eH) { _logError_("[" + tag + "]", eH); } }
+    if (out.boot && out.boot.collectionAccounts) out.boot.collectionAccounts = _collMarkUsed_(out.boot.collectionAccounts, true); // V3.73 — بلا قراءة إضافية: فقط إن قُرئت الحجوزات للشاشة الرئيسية
+    _lap_(tag + ":home");
+  }
+  return out;
+}
+// V3.93 — استئناف جلسة محفوظة على الجهاز (بعد قفل الموبايل للتبويب أو إعادة الفتح) بلا كلمة مرور.
+// نقطة دخول موثوقة مثل loginUser: الرمز نفسه هو الإثبات، ويُرفض إن انتهى (خمول 24 ساعة) أو عُطِّل المستخدم أو حُذف
+// أو تغيّرت كلمة مروره (تُسحب كل جلساته). لا يُسجَّل في سجل التعديلات كدخول جديد.
+function resumeSession(token, opts) {
+  var _fn = "[resumeSession]";
+  __TRUSTED_DEPTH++;
+  try {
+    var ses = _sessionResolve_(token);
+    if (!ses) return { success: false, expired: true };
+    var ul = String(ses.u).toLowerCase(), snap = _authSnapshot_();
+    if (!snap.roles[ul] || (snap.inactive && snap.inactive[ul])) { _sessionKill_(ses.token); return { success: false, expired: true }; }
+    var users = _getSheetValues_("Users_Master");
+    for (var i = 1; i < users.length; i++) {
+      if (String(users[i][0]).toLowerCase() !== ul) continue;
+      _lapStart_();
+      var out = _loginPayload_(String(users[i][0]), users[i][2], users[i][3], ses.token, opts, "resumeSession");
+      out.resumed = true;
+      return out;
+    }
+    _sessionKill_(ses.token);
+    return { success: false, expired: true };
+  } catch (e) { _logError_(_fn, e); throw e; }
+  finally { __TRUSTED_DEPTH--; }
+}
+// V3.93 — خروج المستخدم من كل أجهزته (كل رموز جلساته، ومنها الحالي)
+function logoutAllMyDevices(currentUser) { _apiGuard_();
+  var _fn = "[logoutAllMyDevices]";
+  try {
+    _killUserSessions_(currentUser);
+    logAudit("شاشة الدخول", "خروج من كل الأجهزة", "N/A", "", "", "", "خروج من كل الأجهزة", currentUser);
+    return { success: true };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+// V3.93 — المدير يُخرج مستخدماً من كل أجهزته (موبايل ضائع مثلاً) دون تغيير كلمة مروره
+function adminLogoutUserDevices(targetUsername, currentUser) { _apiGuard_();
+  var _fn = "[adminLogoutUserDevices]";
+  try {
+    if (!_isAdmin_(currentUser)) throw new Error("غير مصرح.");
+    targetUsername = String(targetUsername || "").trim();
+    if (!targetUsername) throw new Error("لم يُحدَّد المستخدم.");
+    if (!_authSnapshot_().roles[targetUsername.toLowerCase()]) throw new Error("المستخدم غير موجود.");
+    var self = String(targetUsername).toLowerCase() === String(currentUser).toLowerCase();
+    _killUserSessions_(targetUsername, self && __API_CTX ? __API_CTX.token : null);
+    logAudit("إدارة الصلاحيات", "خروج من كل الأجهزة", targetUsername, "", "", "", "أخرج المدير المستخدم " + targetUsername + " من كل أجهزته", currentUser);
+    return { success: true };
+  } catch (e) { _logError_(_fn, e); throw e; }
 }
 
 // تسجيل الخروج: يحذف الجلسة النشطة للمستخدم من شيت Active_Sessions ويسجّل الحدث في سجل التعديلات
@@ -5814,7 +5867,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V3.92";
+var APP_VERSION = "V3.93";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
@@ -7147,12 +7200,27 @@ function _perfLogPush_(items) {
   try {
     if (!items) return 0;
     if (!Array.isArray(items)) items = [items];
+    items = items.filter(_perfLogKeep_); // V3.93 — سجل التنفيذ بالعينة (الإجماليات في Perf تبقى كاملة)
     if (!items.length) return 0;
     var pend = _perfPending_();
     items.forEach(function(it) { pend.logs.push(it); });
     if (__PERF_HOLD === 0 && __PERF_DEPTH === 0) return _perfFlushPending_().logged;
     return items.length;
   } catch (e) { return 0; }
+}
+// V3.93 — عيّنة سجل التنفيذ: كل فشل، وكل نداء بطيء (≥ 1.5 ث)، وكل كتابة، وغير ذلك (قراءات ونبضات سريعة ناجحة) 1 من 5.
+// إجماليات الأداء (عدد/متوسط/أقصى لكل دالة) في شيت Perf لا تتأثر: تُحسب من كل نداء.
+var _PERF_LOG_SAMPLE = 5;
+var _PERF_LOG_READ_RE = /^(bg:|cache:|screen:)?(get|poll|ping|list|search|count|check|load|is|has|preview|validate|flush|mark|suggest|globalSearch|doGet)/;
+function _perfLogKeep_(it) {
+  try {
+    if (!it || it.ok === false || it.err) return true;
+    var kind = String(it.kind || "");
+    if (kind !== "exec" && kind !== "network") return true;
+    if ((Number(it.ms) || 0) >= 1500) return true;
+    if (!_PERF_LOG_READ_RE.test(String(it.name || ""))) return true;
+    return Math.random() * _PERF_LOG_SAMPLE < 1;
+  } catch (e) { return true; }
 }
 function _perfIso_(t) {
   var d = (typeof t === "number") ? new Date(t) : new Date(String(t || ""));
@@ -7235,18 +7303,29 @@ function _perfPruneLog_(props) {
     var lastP = Number(props.getProperty("PERF_LOG_PRUNED_AT")) || 0;
     if (Date.now() - lastP < 3600 * 1000) return 0;
     props.setProperty("PERF_LOG_PRUNED_AT", String(Date.now()));
-    var sh = _getSS_().getSheetByName("PerfLog"); if (!sh) return 0;
+    return _perfPruneOld_("PerfLog") + _perfPruneOld_("PerfSlow") + _perfPruneOld_("Perf"); // V3.93 — كل شيتات القياس
+  } catch (e) { return -1; }
+}
+// V3.93 — مدة الاحتفاظ بصفوف القياس (كانت Perf وPerfSlow تتراكم بلا حد: ~12 ألف صف ثقيلة على الملف)
+var _PERF_KEEP_DAYS = { PerfLog: 5, PerfSlow: 21, Perf: 45 };
+function _perfPruneOld_(name) {
+  try {
+    var sh = _getSS_().getSheetByName(name); if (!sh) return 0;
     var last = sh.getLastRow(); if (last < 2) return 0;
-    var col = sh.getRange(2, 1, last - 1, 1).getValues(), cutoff = Date.now() - 7 * 24 * 3600 * 1000, n = 0;
+    var col = sh.getRange(2, 1, last - 1, 1).getValues(), cutoff = Date.now() - _PERF_KEEP_DAYS[name] * 24 * 3600 * 1000, n = 0;
+    var cutYmd = _fmtDate_(new Date(cutoff), _tz_(), "yyyyMMdd");
     for (var i = 0; i < col.length; i++) {
-      var d = col[i][0] instanceof Date ? col[i][0] : new Date(col[i][0]);
-      if (!isNaN(d.getTime()) && d.getTime() < cutoff) n++; else break;
+      var v = col[i][0], old;
+      if (v instanceof Date) old = v.getTime() < cutoff;
+      else if (/^\d{8}$/.test(String(v))) old = String(v) < cutYmd; // Perf: اليوم yyyyMMdd
+      else { var d = new Date(v); old = !isNaN(d.getTime()) && d.getTime() < cutoff; }
+      if (old) n++; else break; // الصفوف مُلحَقة زمنياً
     }
     if (n <= 0) return 0;
-    if (n >= last - 1 && sh.getMaxRows() <= last) sh.insertRowsAfter(last, 1); // لا يُسمح بحذف كل الصفوف غير المجمَّدة
+    if (n >= last - 1 && sh.getMaxRows() <= last) sh.insertRowsAfter(last, 1);
     sh.deleteRows(2, n);
     return n;
-  } catch (e) { return -1; }
+  } catch (e) { return 0; }
 }
 
 // يقرأ آخر صفوف PerfLog (من الأسفل، بحد أقصى 6000 صف) ويُطبّق الفلاتر — للتقرير ولشاشة السجل
