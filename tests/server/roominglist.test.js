@@ -1,0 +1,35 @@
+// V3.97 — قائمة التسكين للتصميم الجديد: حالة كل حجز، نفس شيتات التسكين، الفنادق المسموحة، الصلاحيات
+const { makeEnv, seed, D } = require('../lib/gas-env.js');
+const { reporter } = require('../lib/ui.js');
+const R = reporter('roominglist.test'), ck = R.ck;
+const J = x => JSON.parse(JSON.stringify(x));
+const thr = fn => { try { fn(); return null; } catch (e) { return String(e.message || e); } };
+const E = makeEnv(); seed(E);
+E.sheets.Permissions_Master.push(['rm', 'rooming', true, true, false, false], ['rmv', 'rooming', true, false, false, false]);
+['rm', 'rmv'].forEach(u => { const r = E.sheets.Users_Master.find(x => x[0] === 'res').slice(); r[0] = u; E.sheets.Users_Master.push(r); });
+const tok = u => J(E.fresh().loginUser(u, 'x', {})).token;
+const iso = d => E.fmtDate(d, 'Asia/Riyadh', 'yyyy-MM-dd');
+const A = tok('admin');
+E.fresh().api(A, 'saveHotelRooms', 'فندق النور', { add: { list: '101-110', beds: 2 } }, 'admin');
+let r = J(E.fresh().api(A, 'getRoomingList', iso(D(0)), 14, 'admin'));
+ck(r.rows.length > 0 && r.rows.every(x => x.rooms > 0 && x.assigned === 0), 'القائمة: حجوزات الفترة (من غير الشراء) ومفيش تسكين');
+ck(r.hotels.find(h => h.hotel === 'فندق النور').rooms === 10 && r.hotels.find(h => h.hotel === 'فندق الصفا').rooms === 0, 'عدد غرف كل فندق (النور 10، الصفا مفيش)');
+ck(r.rows.every(x => x.coIso > r.fromIso), 'كل الحجوزات لسه نازلة أو جاية في الفترة');
+const b = r.rows.find(x => x.hotel === 'فندق النور' && x.rooms <= 3);
+const s = J(E.fresh().api(A, 'suggestRooming', { bookingId: b.bookingId }, 2, 'admin'));
+J(E.fresh().api(A, 'saveRoomAssignment', b.bookingId, { rooms: s.proposal.map(p => ({ roomId: p.roomId, pax: p.pax })), hotelRef: 'X1' }, 'admin'));
+r = J(E.fresh().api(A, 'getRoomingList', iso(D(0)), 14, 'admin'));
+const b2 = r.rows.find(x => x.bookingId === b.bookingId);
+ck(b2.assigned === s.proposal.length && b2.roomNos.length === b2.assigned && b2.pax > 0, 'بعد الحفظ: الحجز مسكّن (' + b2.assigned + ' غرفة: ' + b2.roomNos.join('،') + ')');
+// صلاحيات
+ck(/صلاحية|غير مصرح/.test(thr(() => E.fresh().api(tok('view'), 'getRoomingList', iso(D(0)), 14, 'view')) || ''), 'مستخدم بلا صلاحية التسكين ⇒ مرفوض');
+E.sheets.User_Preferences.push(['rmv', 'allowed_hotels', JSON.stringify(['فندق الصفا'])]);
+r = J(E.fresh().api(tok('rmv'), 'getRoomingList', iso(D(0)), 14, 'rmv'));
+ck(r.rows.every(x => x.hotel === 'فندق الصفا') && r.hotels.length === 1, 'مسموح له فندق واحد ⇒ حجوزاته بس');
+ck(/صلاحية|غير مصرح/.test(thr(() => E.fresh().api(tok('rmv'), 'saveRoomAssignment', b.bookingId, { rooms: [{ roomId: s.proposal[0].roomId, pax: 1 }] }, 'rmv')) || ''), 'مشاهدة بس ⇒ الحفظ مرفوض');
+const c = J(E.fresh().api(A, 'getRoomingList', iso(D(0)), 14, 'admin')).rows.find(x => x.hotel === 'فندق النور' && x.assigned === 0);
+const s2 = J(E.fresh().api(A, 'suggestRooming', { bookingId: c.bookingId }, 0, 'admin'));
+const ok = J(E.fresh().api(tok('rm'), 'saveRoomAssignment', c.bookingId, { rooms: [{ roomId: s2.free[0].roomId, pax: 1 }] }, 'rm'));
+ck(ok.current.length === 1, 'صلاحية إضافة ⇒ تسكين جديد اتحفظ');
+ck(/صلاحية|غير مصرح/.test(thr(() => E.fresh().api(tok('rm'), 'saveRoomAssignment', c.bookingId, { rooms: [{ roomId: s2.free[1].roomId, pax: 1 }] }, 'rm')) || ''), 'صلاحية إضافة من غير تعديل ⇒ تعديل تسكين موجود مرفوض');
+R.done();

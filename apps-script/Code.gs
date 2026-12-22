@@ -665,6 +665,7 @@ function _apiTable_() {
     saveSupplierLend: { f: saveSupplierLend, u: 2 },
     deleteSupplierLend: { f: deleteSupplierLend, u: 2 },
     getRoomingDue: { f: getRoomingDue, u: 0 },
+    getRoomingList: { f: getRoomingList, u: 2 },
     getPeriodAvailability: { f: getPeriodAvailability, u: 4 },
     getNightlyAvailability: { f: getNightlyAvailability, u: 2 }
   };
@@ -5936,7 +5937,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V3.96";
+var APP_VERSION = "V3.97";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
@@ -9652,6 +9653,32 @@ function _rmDueFor_(hotel, bmap, today) {
 function _rmHotelsWithRooming_() {
   var h = {}; [_RM_ROOMS, _RM_ASG].forEach(function(n) { var d = _rmSheetRows_(n); for (var i = 1; i < d.length; i++) if (d[i][0] && d[i][n === _RM_ROOMS ? 12 : 14] !== true && d[i][n === _RM_ROOMS ? 1 : 2]) h[String(d[i][n === _RM_ROOMS ? 1 : 2])] = 1; });
   return Object.keys(h);
+}
+// V3.97 — قائمة التسكين للتصميم الجديد: حجوزات الفنادق المسموحة في الفترة وحالة تسكين كل حجز (نفس شيتات التسكين)
+function getRoomingList(fromIso, days, currentUser) { _apiGuard_();
+  var _fn = "[getRoomingList]";
+  try {
+    _requirePermission_(currentUser, "rooming", "canView");
+    days = Math.max(1, Math.min(62, parseInt(days, 10) || 14));
+    var from = _rmDate_(fromIso); if (!from) throw new Error("تاريخ البداية غير صحيح.");
+    var to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
+    var allowed = _getUserAllowedHotels_(currentUser), bmap = _rmBookingsMap_(), asg = _rmActiveAsg_(null, bmap), by = {};
+    asg.forEach(function(a) { if (a.kind === "lend") return; var x = by[a.bookingId] = by[a.bookingId] || { n: 0, nos: [], pax: 0, inn: 0, ext: 0 }; x.n++; x.nos.push(a.roomNo); x.pax += a.pax; if (a.status === "in") x.inn++; if (a.kind === "ext") x.ext++; });
+    var roomsBy = {}, d = _rmSheetRows_(_RM_ROOMS);
+    for (var i = 1; i < d.length; i++) if (d[i][0] && d[i][12] !== true) roomsBy[String(d[i][1])] = (roomsBy[String(d[i][1])] || 0) + 1;
+    var hotels = {}, rows = [];
+    Object.keys(bmap).forEach(function(k) {
+      var b = bmap[k]; if (!b.live || !(b.rooms > 0) || !b.hotel || (allowed && !allowed[b.hotel])) return;
+      if (!(b.co > from && b.ci < to)) return;
+      if (!hotels[b.hotel]) { var st = _rmSettings_(b.hotel); hotels[b.hotel] = { hotel: b.hotel, rooms: roomsBy[b.hotel] || 0, policy: st.policy, statuses: st.statuses, avg: st.avg }; }
+      var x = by[b.bookingId] || { n: 0, nos: [], pax: 0, inn: 0, ext: 0 };
+      x.nos.sort(_rmNatCmp_);
+      rows.push({ bookingId: b.bookingId, hotel: b.hotel, client: b.client, status: b.status, rooms: b.rooms, assigned: x.n, roomNos: x.nos, pax: x.pax, checkedIn: x.inn,
+        ciIso: _rmIso_(b.ci), coIso: _rmIso_(b.co), nights: b.nights, due: hotels[b.hotel].policy !== "off" && hotels[b.hotel].statuses.indexOf(b.status) > -1 });
+    });
+    rows.sort(function(a, b) { return a.ciIso < b.ciIso ? -1 : a.ciIso > b.ciIso ? 1 : _rmNatCmp_(a.bookingId, b.bookingId); });
+    return { fromIso: _rmIso_(from), days: days, todayIso: _rmIso_(_dateOnly_(new Date())), hotels: Object.keys(hotels).sort().map(function(h) { return hotels[h]; }), rows: rows };
+  } catch (e) { _logError_(_fn, e); throw e; }
 }
 function getRoomingDue(currentUser) { _apiGuard_();
   var _fn = "[getRoomingDue]";
