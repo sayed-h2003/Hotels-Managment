@@ -664,7 +664,8 @@ function _apiTable_() {
     getSupplierExchange: { f: getSupplierExchange, u: 1 },
     saveSupplierLend: { f: saveSupplierLend, u: 2 },
     deleteSupplierLend: { f: deleteSupplierLend, u: 2 },
-    getRoomingDue: { f: getRoomingDue, u: 0 }
+    getRoomingDue: { f: getRoomingDue, u: 0 },
+    getPeriodAvailability: { f: getPeriodAvailability, u: 4 }
   };
 }
 // نقطتا تشغيل يدوي من محرر السكربت فقط (الدوال المنتهية بـ "_" لا تُنادى من المتصفح)
@@ -3146,6 +3147,15 @@ function getBookingForEdit(bookingId) { _apiGuard_();
   } catch(e) { _logError_(_fn, e); throw e; }
 }
 
+// V3.95 — بيانات الحجز للتعديل بصلاحيات صارمة: صلاحية تعديل الحجوزات + الفندق ضمن المسموح، وبلا سعر البيع لمن لا يملك
+// صلاحية الجانب المالي (كانت تُرجع أي حجز لأي مستخدم مسجَّل، ومعها السعر)
+function _bookingForEditChecked_(bookingId, currentUser) {
+  _requirePermission_(currentUser, "bookings", "canEdit");
+  var b = getBookingForEdit(bookingId);
+  _requireHotelAccess_(currentUser, _buildContractHotelMap_()[b.contractId]);
+  if (!_canViewFinance_(currentUser)) { delete b.salePrice; b.priceHidden = true; }
+  return b;
+}
 // يجلب كل تفاصيل حجز واحد بصيغة مناسبة لعرضها في نافذة "عرض الحجز"
 // ⚠️ محمية بالكامل: تتطلب صلاحية عرض الحجوزات + تصفية حسب الفنادق المسموح بها + تصفية الجزء المالي حسب صلاحية availability_finance
 function getBookingFullDetails(bookingId, currentUser) { _apiGuard_();
@@ -3210,6 +3220,11 @@ function saveBooking(b, currentUser) { _apiGuard_();
   var checkIn=new Date(b.checkIn), checkOut=new Date(b.checkOut);
   // v3.5 — _toNumber_ يعالج الأرقام العربية/الفارسية من لوحات مفاتيح الموبايل قبل التحقق
   var roomCount=_toNumber_(b.roomCount), salePrice=_toNumber_(b.salePrice);
+  // V3.95 — من لا يرى الجانب المالي لا يُغيّر سعر حجز قائم (السعر لا يصله أصلاً): يبقى السعر المسجَّل
+  if (b.editId && !_canViewFinance_(currentUser)) {
+    var _bd = _getSheetValues_("Bookings_Master");
+    for (var _bi = 1; _bi < _bd.length; _bi++) if (String(_bd[_bi][0]) === String(b.editId)) { salePrice = parseFloat(_bd[_bi][9]) || 0; break; }
+  }
   var notes=String(b.notes||"").trim();
   var paymentDate = b.paymentDate ? new Date(b.paymentDate) : null;
   var forceOverCapacity=!!b.forceOverCapacity;
@@ -3530,6 +3545,24 @@ function _checkBookingAvailability_(contractId, checkInDate, checkOutDate, roomC
   return { ok: shortfallDays.length===0, shortfallDays: shortfallDays };
 }
 
+// V3.95 — المتاح في الفندق لكل ليلة من فترة (لنموذج الحجز الجديد على الموبايل): نفس قاعدة فحص الحفظ
+function getPeriodAvailability(contractId, checkInIso, checkOutIso, excludeBookingId, currentUser) { _apiGuard_();
+  var _fn = "[getPeriodAvailability]";
+  try {
+    _requirePermission_(currentUser, "bookings", "canView");
+    var hotel = _buildContractHotelMap_()[String(contractId || "")];
+    if (!hotel) throw new Error("التعاقد غير موجود.");
+    _requireHotelAccess_(currentUser, hotel);
+    var ci = new Date(checkInIso + "T00:00:00"), co = new Date(checkOutIso + "T00:00:00");
+    if (isNaN(ci.getTime()) || isNaN(co.getTime()) || co <= ci) return { nights: [], min: null };
+    if ((co - ci) / 86400000 > 120) throw new Error("الفترة طويلة جداً.");
+    var big = 1000000, r = _checkBookingAvailability_(String(contractId), ci, co, big, excludeBookingId || null, false,
+      { bookingsData: _getSheetValues_("Bookings_Master"), contractsData: _getSheetValues_("Contracts_Master") });
+    var nights = (r.shortfallDays || []).map(function(d) { return { date: d.date, available: d.available }; });
+    var min = null; nights.forEach(function(n) { if (min === null || n.available < min) min = n.available; });
+    return { hotel: hotel, nights: nights, min: min };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
 // ─── تنبيهات: حجوزات "أوفر" أصبح لها الآن إمكانية كافية ───
 function getOverCapacityNotifications(currentUser) { _apiGuard_();
   var _fn="[getOverCapacityNotifications]"; _logInfo_(_fn, "START | "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80));
@@ -5870,7 +5903,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V3.94";
+var APP_VERSION = "V3.95";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
@@ -6335,7 +6368,7 @@ function getBookingModalBootstrap(currentUser, editId) { _apiGuard_();
     contracts: getActiveContractsForDropdown(currentUser),
     accounts: _getCollectionAccountsCached_(),
     clientNames: _getDistinctClientNamesCached_(),
-    booking: editId ? getBookingForEdit(editId) : null
+    booking: editId ? _bookingForEditChecked_(editId, currentUser) : null
   };
   if (editId) out.nusuk = _nusukForBookingIfAllowed_(editId, currentUser); // V3.76 — كانت نداءً ثانياً من النموذج (~2.6 ث)
   return out;

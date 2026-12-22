@@ -43,7 +43,11 @@ const cards = p => p.evaluate(() => Array.from(document.querySelectorAll('#nm_ro
   let acts = await p.evaluate(() => Array.from(document.querySelectorAll('#nm_sheet [data-nmsa]')).map(b => b.getAttribute('data-nmsa')).join(''));
   ck(/e/.test(acts) && /d/.test(acts) && /s/.test(acts) && /h/.test(acts), 'قائمة ⋯ للمدير: تعديل، حذف، واتساب، السجل (' + acts + ')');
   await p.click('#nm_sheet [data-nmsa="e"]'); await T.wait(1500);
-  ck(await p.evaluate(() => Array.from(document.querySelectorAll('.modal-overlay.open')).some(m => { const r = m.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return getComputedStyle(m).display !== 'none' && r.width > 0 && m.contains(el); })), '«تعديل» يفتح نافذة الحجز فوق التصميم الجديد');
+  ck(await p.evaluate(i => NMF && NMF.edit === i && document.getElementById('nm_sheet').classList.contains('full'), id), '«تعديل» يفتح الحجز بالخطوات (التصميم الجديد)');
+  await p.evaluate(() => nmCloseForm());
+  // تأكيد الحجز لسه نافذة البرنامج الحالي: لازم تظهر فوق التصميم الجديد
+  await p.evaluate(i => nmDoAct('c', i), id); await T.wait(1500);
+  ck(await p.evaluate(() => Array.from(document.querySelectorAll('.modal-overlay.open')).some(m => { const r = m.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return getComputedStyle(m).display !== 'none' && r.width > 0 && m.contains(el); })), '«تأكيد الحجز» (نافذة البرنامج الحالي) يظهر فوق التصميم الجديد');
   await p.evaluate(() => document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')));
   // التفاصيل
   await p.evaluate(i => document.querySelector('#nm_root .nm-bk[data-nmopen="' + i + '"]').click(), id); await T.wait(400);

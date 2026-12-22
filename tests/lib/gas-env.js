@@ -118,7 +118,7 @@ function makeEnv(opts) {
 }
 
 // ── بذور بيانات تجريبية (أسماء وأرقام وهمية) ──
-const H = n => Array.from({ length: n }, () => '');
+const H = n => Array.from({ length: n }, (_, i) => 'col' + (i + 1)); // رأس غير فاضي (صف رأس فاضي كان بيتشال مع أول إضافة)
 const day0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const D = k => new Date(day0().getTime() + k * 864e5);
 function seed(E, o) {
@@ -140,7 +140,7 @@ function seed(E, o) {
   S.Bookings_Master = [H(22)];
   const n = o.bookings == null ? 24 : o.bookings;
   for (let i = 0; i < n; i++) {
-    const r = H(22), a = (i % 12) - 4, len = 2 + (i % 5);
+    const r = Array.from({ length: 22 }, () => ''), a = (i % 12) - 4, len = 2 + (i % 5);
     r[0] = 'B' + String(1000 + i); r[1] = i % 3 ? 'K1' : 'K2'; r[2] = clients[i % 4]; r[3] = i % 2 ? 'COL-1' : 'COL-2';
     r[4] = ['مؤكد', 'مبدئي', 'مؤكد', 'انتظار', 'مؤكد نسك'][i % 5]; r[5] = 1 + (i % 3); r[6] = D(a); r[7] = D(a + len); r[8] = len;
     r[9] = 100 + i; r[10] = r[5] * len * r[9]; r[11] = 'admin'; r[12] = now; r[14] = false;
