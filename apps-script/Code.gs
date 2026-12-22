@@ -667,7 +667,8 @@ function _apiTable_() {
     getRoomingDue: { f: getRoomingDue, u: 0 },
     getRoomingList: { f: getRoomingList, u: 2 },
     getPeriodAvailability: { f: getPeriodAvailability, u: 4 },
-    getNightlyAvailability: { f: getNightlyAvailability, u: 2 }
+    getNightlyAvailability: { f: getNightlyAvailability, u: 2 },
+    getAvailabilityBasis: { f: getAvailabilityBasis, u: 0 }
   };
 }
 // نقطتا تشغيل يدوي من محرر السكربت فقط (الدوال المنتهية بـ "_" لا تُنادى من المتصفح)
@@ -3565,6 +3566,34 @@ function getPeriodAvailability(contractId, checkInIso, checkOutIso, excludeBooki
     return { hotel: hotel, nights: nights, min: min };
   } catch (e) { _logError_(_fn, e); throw e; }
 }
+// V3.98 — أساس التوافر لحسابه على الجهاز (الدفعة 2: كل نداء للخادم بياخد 2.5–3 ث ذهاب وإياب مهما كان الخادم سريع).
+// بيرجع سعة التعاقدات وغرف كل حجز غير ملغي (بالفنادق المسموحة بس، ومن غير أسماء ولا أسعار)، والجهاز بيحسب أي فترة فوراً
+// بنفس قاعدة _checkBookingAvailability_ (المتاح = غرف التعاقدات اللي بتغطي الليلة − مجموع غرف الحجوزات غير الملغاة، والشراء بالسالب).
+// الحفظ نفسه لسه بيتحقق في الخادم، فأي اختلاف بسيط مستحيل يعدّي.
+function getAvailabilityBasis(currentUser) { _apiGuard_();
+  var _fn = "[getAvailabilityBasis]";
+  try {
+    _requirePermission_(currentUser, "availability", "canView");
+    var allowed = _getUserAllowedHotels_(currentUser), tz = _tz_(), cData = _getSheetValues_("Contracts_Master"), cHotel = {}, contracts = [];
+    var iso = function(v) { var d = _dateOnly_(v instanceof Date ? v : new Date(v)); return isNaN(d.getTime()) ? "" : _fmtDate_(d, tz, "yyyy-MM-dd"); };
+    for (var i = 1; i < cData.length; i++) {
+      var c = cData[i]; if (!c[0] || c[12] === true) continue;
+      var hn = String(c[1] || ""); if (!hn || (allowed && !allowed[hn])) continue;
+      cHotel[String(c[0])] = hn;
+      var s0 = iso(c[3]), e0 = iso(c[4]); if (s0 && e0) contracts.push([hn, s0, e0, parseFloat(c[6]) || 0, String(c[0])]);
+    }
+    var bData = _getSheetValues_("Bookings_Master"), cut = _dateOnly_(new Date()); cut = new Date(cut.getFullYear(), cut.getMonth(), cut.getDate() - 62);
+    var books = [];
+    for (var j = 1; j < bData.length; j++) {
+      var b = bData[j]; if (!b[0] || b[14] === true || b[4] === "ملغي") continue;
+      var h = cHotel[String(b[1])]; if (!h) continue;
+      var co = b[7] instanceof Date ? b[7] : new Date(b[7]); if (isNaN(co.getTime()) || co < cut) continue;
+      var ci0 = iso(b[6]), co0 = iso(b[7]); if (!ci0 || !co0) continue;
+      books.push([h, ci0, co0, parseFloat(b[5]) || 0, String(b[0])]);
+    }
+    return { at: new Date().getTime(), fromIso: _fmtDate_(cut, tz, "yyyy-MM-dd"), contracts: contracts, books: books };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
 // V3.96 — توافر كل الفنادق المسموحة ليلة بليلة لفترة (للتوافر على الموبايل بأربع طرق): نفس قاعدة فحص الحفظ —
 // السعة = غرف كل تعاقد يغطي الليلة، والمحجوز = كل حجز غير ملغي (الشراء بالسالب يزيد المتاح). المتاح = السعة − المحجوز.
 function getNightlyAvailability(fromIso, nights, currentUser) { _apiGuard_();
@@ -5937,7 +5966,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V3.97";
+var APP_VERSION = "V3.98";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");

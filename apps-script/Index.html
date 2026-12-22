@@ -3003,7 +3003,7 @@ function nmAfterLogin() {
   NM.pref = _nmPrefRead_();
   if (!_mIsOn()) { nmHide(); return; }
   if (!NM.pref) { nmShowChooser(); return; }
-  if (NM.pref === 'new') nmShow(); else nmHide();
+  if (NM.pref === 'new') { nmShow(); _nmWarm_(); } else nmHide();
 }
 function nmShowChooser() {
   var c = document.getElementById('nm_chooser'); if (!c) return;
@@ -3040,7 +3040,7 @@ function nmLoadBookings() {
   if (!_nmCan_('B')) return;
   var gen = NM.patchGen || 0; // قراءة بدأت قبل حفظ ظهر على الشاشة ما تمسحش اللي اتحفظ
   google.script.run.withSuccessHandler(function(d) {
-    if ((NM.patchGen || 0) !== gen) { setTimeout(nmLoadBookings, 300); return; }
+    if ((NM.patchGen || 0) !== gen || NM.pending > 0) { setTimeout(nmLoadBookings, 400); return; } // V3.98 — حفظ في الخلفية لسه ما خلصش
     NM.rows = (d && d.rows) || [];
     if (nmActive() && NM.scr === 'B') nmRenderMain();
   }).withFailureHandler(function() { if (NM.rows == null) { NM.rows = []; if (nmActive()) nmRenderMain(); } }).getBookingsAll(sessionUser.username);
@@ -3122,6 +3122,7 @@ function _nmActs_(b) {
 function _nmSwActs_(b) { return _nmActs_(b).filter(function(x) { return x[0] === 'c' || x[0] === 'r' || x[0] === 's'; }).slice(0, 3); }
 function nmDoAct(a, id) {
   var b = (NM.rows || []).filter(function(x) { return String(x.bookingId) === String(id); })[0]; if (!b) return;
+  if (b._pending) { showToast('الحجز لسه بيتحفظ، ثواني.', 'info'); return; } // V3.98
   var ok = _nmActs_(b).some(function(x) { return x[0] === a; }); if (!ok) return;
   nmCloseSheet();
   if (a === 'e') { nmOpenForm(String(b.bookingId)); return; } // V3.95 — نموذج الخطوات
@@ -3181,7 +3182,7 @@ function _nmListBody_() {
 function _nmCard_(b) {
   var sw = _nmSwActs_(b), money = '', fin = _nmCan_('sale');
   if (fin && _nmLive_(b) && b.status !== 'انتظار' && b.bookingValue != null) money = '<div class="nm-money"><span>' + (_nmIsBuy_(b) ? 'قيمة الشراء' : 'قيمة الحجز') + ' <b>' + _nmN_(Math.abs(b.bookingValue)) + '</b> ر.س</span><span class="nm-sub">' + _nmN_(b.salePrice) + ' لليلة</span></div>';
-  var fl = [b.status === 'مبدئي' && b.optionIso ? '<span class="nm-fl y">أوبشن ' + _nmDm_(b.optionIso) + '</span>' : '', b.overCapacity && _nmLive_(b) ? '<span class="nm-fl r">أوفر</span>' : '', b.confType ? '<span class="nm-fl">' + (/^Tent/i.test(b.confType) ? 'تأكيد مبدئي' : 'تأكيد نهائي') + '</span>' : '', b.collectionAccount ? '<span class="nm-fl">' + _nmE_(b.collectionAccount) + '</span>' : ''].join('');
+  var fl = [b._pending ? '<span class="nm-fl y">⏳ جاري الحفظ</span>' : '', b.status === 'مبدئي' && b.optionIso ? '<span class="nm-fl y">أوبشن ' + _nmDm_(b.optionIso) + '</span>' : '', b.overCapacity && _nmLive_(b) ? '<span class="nm-fl r">أوفر</span>' : '', b.confType ? '<span class="nm-fl">' + (/^Tent/i.test(b.confType) ? 'تأكيد مبدئي' : 'تأكيد نهائي') + '</span>' : '', b.collectionAccount ? '<span class="nm-fl">' + _nmE_(b.collectionAccount) + '</span>' : ''].join('');
   var hasMenu = _nmActs_(b).length > 0;
   return '<div class="nm-sw">' + (sw.length ? '<div class="nm-swa">' + sw.map(function(x) { return '<button type="button" style="background:' + x[3] + '" data-nmsa="' + x[0] + '" data-nmk="' + _nmA_(b.bookingId) + '"><span class="ic">' + x[1] + '</span>' + x[2] + '</button>'; }).join('') + '</div>' : '')
     + '<div class="nm-bk" data-nmopen="' + _nmA_(b.bookingId) + '"' + (sw.length ? ' data-nmswipe' : '') + '>' + (hasMenu ? '<button type="button" class="nm-more" data-nmmenu="' + _nmA_(b.bookingId) + '" aria-label="إجراءات الحجز ' + _nmA_(b.bookingId) + '">⋯</button>' : '')
@@ -3218,6 +3219,7 @@ function nmFilterSheet() {
 }
 function nmDetail(id) {
   var b = (NM.rows || []).filter(function(x) { return String(x.bookingId) === String(id); })[0]; if (!b) return;
+  if (b._pending) { showToast('الحجز لسه بيتحفظ، ثواني.', 'info'); return; } // V3.98
   var fin = _nmCan_('sale');
   var kv = '<dt>الفندق</dt><dd>' + _nmE_(b.hotelContractLabel || b.hotelName) + '</dd>'
     + '<dt>الدخول</dt><dd>' + _nmDfull_(b.checkInIso) + ' · ' + _nmDmy_(b.checkInIso) + '</dd><dt>الخروج</dt><dd>' + _nmDfull_(b.checkOutIso) + ' · ' + _nmDmy_(b.checkOutIso) + '</dd>'
@@ -3333,24 +3335,39 @@ function nmOpenForm(editId, pre) {
   NMF = { edit: editId || '', step: 0, err: {}, boot: null, avail: null, availKey: '', saving: false, mode: 'n', buy: false,
     F: { contractId: '', clientName: '', acc: '', status: 'مبدئي', ci: _nmAdd_(T, 3), co: _nmAdd_(T, 3 + _nmfTopNights_()[0][0]), rooms: 1, price: '', notes: '', pay: '', priceHidden: !_nmCan_('sale') } };
   if (pre) Object.keys(pre).forEach(function(k) { NMF.F[k] = pre[k]; });
+  var me = NMF;
+  // V3.98 — من غير انتظار: القوائم من الجهاز، والتعديل من بيانات الحجز اللي في القائمة
+  var row = editId ? (NM.rows || []).filter(function(x) { return String(x.bookingId) === String(editId); })[0] : null;
+  var local = row && row.contractId && !row._pending ? { contractId: row.contractId, clientName: row.clientName, collectionAccountId: row.collectionAccountId, status: row.status, checkIn: row.checkInIso, checkOut: row.checkOutIso,
+    roomCount: row.roomCount, salePrice: row.salePrice, priceHidden: !_nmCan_('sale'), notes: row.notes, paymentDateIso: row.paymentDateIso } : null;
+  if (NM.boot === undefined || NM.boot === null) NM.boot = _nmLsGet_('ha_nmboot_v1_', 7 * 24 * 3600 * 1000);
+  if (NM.boot && (!editId || local)) {
+    _nmfOpenSheet_(); _nmfApplyBoot_(NM.boot.d, local);
+    nmBootLoad(false, function(d) { if (NMF === me) { NMF.boot = Object.assign({}, d, { booking: null }); _nmfRender_(); } }); // تحديث القوائم بالخلفية
+    return;
+  }
   _nmfOpenSheet_();
   google.script.run.withSuccessHandler(function(boot) {
-    if (!NMF) return;
-    NMF.boot = boot || {};
-    var F = NMF.F, b = boot && boot.booking;
-    if (b) {
-      F.contractId = String(b.contractId); F.clientName = b.clientName; F.acc = String(b.collectionAccountId || ''); F.status = b.status;
-      F.ci = b.checkIn; F.co = b.checkOut; F.rooms = Math.abs(Number(b.roomCount) || 1); NMF.buy = Number(b.roomCount) < 0;
-      F.price = b.priceHidden ? '' : (parseFloat(b.salePrice) > 0 ? String(b.salePrice) : ''); F.priceHidden = !!b.priceHidden || !_nmCan_('sale');
-      F.notes = b.notes || ''; F.pay = b.paymentDateIso || '';
-    } else {
-      var cs = boot.contracts || []; if (!F.contractId && cs.length === 1) F.contractId = String(cs[0].contractId);
-      if (!F.contractId && F.hotelName) { var ch = cs.filter(function(c) { return c.hotelName === F.hotelName; })[0]; if (ch) F.contractId = String(ch.contractId); } // V3.96 — من التوافر
-      var acc = boot.accounts || []; if (!F.acc && acc.length === 1) F.acc = String(acc[0].id);
-    }
-    _nmfRender_(); _nmfAvail_();
+    if (NMF !== me) return;
+    if (boot && !editId) { NM.boot = { got: Date.now(), d: Object.assign({}, boot, { booking: null }) }; _nmLsSet_('ha_nmboot_v1_', NM.boot); }
+    _nmfApplyBoot_(boot || {}, boot && boot.booking);
   }).withFailureHandler(function(e) { showToast((e && e.message) || String(e), 'error'); nmCloseForm(); })
     .getBookingModalBootstrap(sessionUser.username, editId || null);
+}
+function _nmfApplyBoot_(boot, b) {
+  NMF.boot = Object.assign({}, boot, { booking: null });
+  var F = NMF.F;
+  if (b) {
+    F.contractId = String(b.contractId); F.clientName = b.clientName; F.acc = String(b.collectionAccountId || ''); F.status = b.status;
+    F.ci = b.checkIn; F.co = b.checkOut; F.rooms = Math.abs(Number(b.roomCount) || 1); NMF.buy = Number(b.roomCount) < 0;
+    F.price = b.priceHidden ? '' : (parseFloat(b.salePrice) > 0 ? String(b.salePrice) : ''); F.priceHidden = !!b.priceHidden || !_nmCan_('sale');
+    F.notes = b.notes || ''; F.pay = b.paymentDateIso || '';
+  } else {
+    var cs = boot.contracts || []; if (!F.contractId && cs.length === 1) F.contractId = String(cs[0].contractId);
+    if (!F.contractId && F.hotelName) { var ch = cs.filter(function(c) { return c.hotelName === F.hotelName; })[0]; if (ch) F.contractId = String(ch.contractId); } // V3.96 — من التوافر
+    var acc = boot.accounts || []; if (!F.acc && acc.length === 1) F.acc = String(acc[0].id);
+  }
+  _nmfRender_(); _nmfAvail_();
 }
 function _nmfOpenSheet_() { var s = document.getElementById('nm_sheet'); if (!s) return; s.classList.add('full'); nmOpenSheet('<div class="nm-shh"><h4>' + (NMF.edit ? 'تعديل الحجز #' + _nmE_(NMF.edit) : 'حجز جديد') + '</h4></div><div class="nm-shb"><div class="nm-empty">جاري التحميل...</div></div>'); }
 function nmCloseForm() { NMF = null; var s = document.getElementById('nm_sheet'); if (s) s.classList.remove('full'); var r = document.getElementById('nm_reason'); if (r) r.remove(); nmCloseSheet(); }
@@ -3435,6 +3452,7 @@ function _nmfG3_() {
 }
 function _nmfRender_() {
   if (!NMF) return;
+  if (NMF.F.contractId && !(NMF.avail && NMF.avail.key === [NMF.F.contractId, NMF.F.ci, NMF.F.co].join('|')) && _nmBasisOk_(NMF.F.ci)) _nmfAvail_(); // V3.98
   var s = document.getElementById('nm_sheet'); if (!s) return;
   var bd = document.getElementById('nmf_body'), st = bd ? bd.scrollTop : 0, t = _nmfTot_(), last = NMF.step === 3, valid = _nmfValidate_();
   var stepOk = function(i) { return !valid['s' + i]; };
@@ -3461,6 +3479,9 @@ function _nmfAvail_() {
   if (!F.contractId || !(_nmfNights_() > 0)) return;
   if (NMF.avail && NMF.avail.key === key) return;
   NMF.availKey = key;
+  var c = _nmfContract_();
+  var loc = c ? _nmPeriodLocal_(c.hotelName, F.ci, F.co, NMF.edit) : null; // V3.98 — على الجهاز فوراً
+  if (loc) { NMF.avail = { key: key, min: loc.min, hotel: loc.hotel, nights: loc.nights }; return; }
   if (_nmfAvailTimer) clearTimeout(_nmfAvailTimer);
   _nmfAvailTimer = setTimeout(function() {
     google.script.run.withSuccessHandler(function(r) {
@@ -3480,19 +3501,53 @@ function nmfSave(force) {
   if (!NMF || NMF.saving) return;
   NMF.err = _nmfValidate_();
   if (Object.keys(NMF.err).length) { NMF.step = [0, 1, 2].filter(function(i) { return NMF.err['s' + i]; })[0]; _nmfRender_(); showToast('فيه بيانات ناقصة، اتعلّمت بالأحمر.', 'warning'); return; }
-  var obj = _nmfPayload_(force);
-  NMF.saving = true; _nmfRender_();
+  var obj = _nmfPayload_(force), c = _nmfContract_(), rooms = Number(obj.roomCount);
+  // V3.98 — فحص السعة على الجهاز قبل الإرسال (الخادم بيعيد الفحص وقت الحفظ)
+  if (!force && rooms > 0 && obj.status !== 'ملغي' && c) {
+    var loc = _nmPeriodLocal_(c.hotelName, obj.checkIn, obj.checkOut, NMF.edit);
+    if (loc && rooms > loc.min) { _nmfOverAsk_(loc.nights.filter(function(x) { return x.available - rooms < 0; }).map(function(x) { return { date: x.date, available: x.available, needed: rooms }; }), obj); return; }
+  }
+  // الحفظ في الخلفية: الحجز يظهر فوراً «جاري الحفظ»
+  var snap = { edit: NMF.edit, F: JSON.parse(JSON.stringify(NMF.F)), mode: NMF.mode, buy: NMF.buy, boot: NMF.boot };
+  var old = null, idx = -1, id = NMF.edit || ('TMP-' + (++NM.tmpN));
+  NM.rows = NM.rows || [];
+  NM.rows.forEach(function(x, i) { if (String(x.bookingId) === String(NMF.edit)) { idx = i; old = x; } });
+  var n = _nmDiff_(obj.checkIn, obj.checkOut), price = obj.salePrice === '' ? null : Number(obj.salePrice), cancelled = obj.status === 'ملغي';
+  var row = Object.assign({}, old || { createdTs: Date.now(), createdBy: sessionUser.username }, {
+    bookingId: id, contractId: obj.contractId, hotelName: c ? c.hotelName : (old ? old.hotelName : ''), hotelContractLabel: c ? c.label : (old ? old.hotelContractLabel : ''), clientName: obj.clientName,
+    collectionAccountId: obj.collectionAccountId, collectionAccount: _nmfAccName_(obj.collectionAccountId), status: obj.status, roomCount: rooms,
+    checkInIso: obj.checkIn, checkOutIso: obj.checkOut, nights: n, notes: obj.notes, paymentDateIso: obj.paymentDate, _pending: true, overCapacity: force ? true : !!(old && old.overCapacity) });
+  if (price != null && _nmCan_('sale')) { row.salePrice = cancelled ? 0 : price; row.bookingValue = cancelled ? 0 : Math.round(rooms * n * price * 100) / 100; }
+  if (idx > -1) NM.rows[idx] = row; else NM.rows.unshift(row);
+  NM.pending++; _nmOvlSet_(id, row.hotelName, obj.checkIn, obj.checkOut, rooms, obj.status);
+  var wasEdit = !!NMF.edit;
+  nmCloseForm(); nmRenderMain();
+  var undo = function() {
+    var j = -1; NM.rows.forEach(function(x, i) { if (String(x.bookingId) === String(id)) j = i; });
+    if (j > -1) { if (old) NM.rows[j] = old; else NM.rows.splice(j, 1); }
+    delete NM.ovl[id]; NM.av.cache = {}; if (nmActive()) nmRenderMain();
+  };
+  var reopen = function() { // يرجع النموذج زي ما كان على المراجعة
+    if (NMF) return false;
+    NMF = { edit: snap.edit, step: 3, err: {}, boot: snap.boot, avail: null, availKey: '', saving: false, mode: snap.mode, buy: snap.buy, F: snap.F };
+    _nmfOpenSheet_(); _nmfRender_(); return true;
+  };
   google.script.run.withSuccessHandler(function(res) {
-    if (!NMF) return;
-    NMF.saving = false;
-    if (res && res.needsOverCapacityConfirm) { _nmfRender_(); _nmfOverAsk_(res.shortfallDays || [], obj); return; }
-    var id = (res && res.bookingId) || NMF.edit;
-    if (res && res.row) { NM.patchGen = (NM.patchGen || 0) + 1; var i = (NM.rows || []).map(function(x) { return String(x.bookingId); }).indexOf(String(res.row.bookingId)); if (i > -1) NM.rows[i] = res.row; else (NM.rows = NM.rows || []).unshift(res.row); }
-    var wasEdit = !!NMF.edit; nmCloseForm(); nmRenderMain(); nmRefreshSoon(); nmAvInvalidate();
+    NM.pending--;
+    if (res && res.needsOverCapacityConfirm) { undo(); if (reopen()) _nmfOverAsk_(res.shortfallDays || [], obj); else showToast('حجز ' + obj.clientName + ' ما اتحفظش: السعة مش كفاية.', 'warning'); return; }
+    var rid = (res && res.bookingId) || id, j = -1;
+    NM.rows.forEach(function(x, i) { if (String(x.bookingId) === String(id)) j = i; });
+    NM.patchGen = (NM.patchGen || 0) + 1;
+    if (res && res.row) { if (j > -1) NM.rows[j] = res.row; else NM.rows.unshift(res.row); } else if (j > -1) { NM.rows[j]._pending = false; NM.rows[j].bookingId = rid; }
+    var o = NM.ovl[id]; if (o) { delete NM.ovl[id]; if (o.v) o.v[4] = String(rid); o.settled = Date.now(); NM.ovl[rid] = o; }
+    if (nmActive()) nmRenderMain();
+    nmRefreshSoon(); nmBasisLoad(true);
     try { invalidateScreenCache('Availability_Screen'); invalidateScreenCache('FinancialReport_Screen'); } catch (e) {}
-    showToast((wasEdit ? 'اتحفظ التعديل على #' : 'اتسجل الحجز #') + id + (res && res.overCapacity ? ' (أوفر)' : '') + '.', 'success');
+    showToast((wasEdit ? 'اتحفظ التعديل على #' : 'اتسجل الحجز #') + rid + (res && res.overCapacity ? ' (أوفر)' : '') + '.', 'success');
   }).withFailureHandler(function(e) {
-    if (!NMF) return; NMF.saving = false; _nmfRender_(); showToast((e && e.message) || String(e), 'error');
+    NM.pending--; undo();
+    var msg = (e && e.message) || String(e);
+    if (reopen()) showToast(msg, 'error'); else showToast('الحجز ما اتحفظش: ' + msg, 'error');
   }).saveBooking(obj, sessionUser.username);
 }
 function _nmfOverAsk_(days, obj) {
@@ -3562,11 +3617,13 @@ function nmAvLoad(force) {
   var A = NM.av; if (!A.from) A.from = _nmToday_();
   var key = A.from + '|' + A.n, c = A.cache[key];
   A.key = key; A.err = '';
+  if (_nmBasisOk_(A.from)) { A.data = _nmAvLocal_(A.from, A.n); _nmAvPaint_(); nmBasisLoad(!!force); return; } // V3.98 — على الجهاز فوراً
+  nmBasisLoad();
   if (c) { A.data = c.d; if (!force && Date.now() - c.t < 60000) { _nmAvPaint_(); return; } } else A.data = null;
   _nmAvPaint_();
   google.script.run.withSuccessHandler(function(d) {
     A.cache[key] = { d: d, t: Date.now() };
-    if (A.key !== key) return;
+    if (A.key !== key || (A.data && A.data.local)) return;
     A.data = d; if (NM.scr === 'V') _nmAvPaint_();
   }).withFailureHandler(function(e) { if (A.key !== key) return; A.err = (e && e.message) || String(e); if (NM.scr === 'V') _nmAvPaint_(); })
     .getNightlyAvailability(A.from, A.n, sessionUser.username);
@@ -3734,7 +3791,7 @@ function _nmRmBody_() {
     + order.map(function(k) { return '<div class="nm-gh"><span>' + k + '</span><span>' + g[k].length + '</span></div>' + g[k].map(_nmRmCard_).join(''); }).join('');
 }
 function _nmRmCard_(r) {
-  var st = _nmRmState_(r), lbl = { no: 'مش مسكّن', pt: 'ناقص ' + (r.rooms - r.assigned), ok: 'مسكّن', in: 'وصل' }[st], pct = Math.min(100, Math.round(r.assigned / r.rooms * 100));
+  var st = r._pending ? 'pt' : _nmRmState_(r), lbl = r._pending ? '⏳ جاري الحفظ' : { no: 'مش مسكّن', pt: 'ناقص ' + (r.rooms - r.assigned), ok: 'مسكّن', in: 'وصل' }[st], pct = Math.min(100, Math.round(r.assigned / r.rooms * 100));
   return '<button type="button" class="nm-rmc" data-nmrmo="' + _nmA_(r.bookingId) + '"><div class="nm-row" style="align-items:flex-start;"><div class="nm-grow"><div class="k">#' + _nmE_(r.bookingId) + ' · ' + _nmE_(r.status) + '</div><div class="c">' + _nmE_(r.client) + '</div></div><span class="nm-rmst ' + st + '">' + lbl + '</span></div>'
     + '<div class="nm-sub">' + _nmE_(r.hotel) + ' · ' + _nmDfull_(r.ciIso) + ' ← ' + _nmDfull_(r.coIso) + ' · ' + r.nights + ' ليلة</div>'
     + '<div class="nm-prog' + (st === 'pt' ? ' part' : '') + '"><i style="width:' + pct + '%"></i></div><div class="nm-sub" style="font-weight:800;">' + r.assigned + ' من ' + r.rooms + ' غرفة' + (r.pax ? ' · ' + r.pax + ' فرد' : '') + '</div>'
@@ -3743,6 +3800,8 @@ function _nmRmCard_(r) {
 // ── خطوات 2 و3 ──
 function nmRmOpen(id) {
   if (!_nmCan_('R')) return;
+  var pr = NM.rm.data && NM.rm.data.rows.filter(function(r) { return r.bookingId === String(id); })[0];
+  if (pr && pr._pending) { showToast('التسكين لسه بيتحفظ، ثواني.', 'info'); return; } // V3.98
   NMR = { id: String(id), step: 1, d: null, sel: {}, order: [], avg: 0, ref: '', notes: '', saving: false, busy: true };
   var s = document.getElementById('nm_sheet'); if (s) s.classList.add('full');
   _nmRmRender_();
@@ -3816,15 +3875,28 @@ function _nmRmRender_() {
 }
 function nmRmSave() {
   if (!NMR || NMR.saving) return;
-  var d = NMR.d, rooms = NMR.order.map(function(id) { return { roomId: id, pax: NMR.sel[id] }; });
+  var d = NMR.d, byId = {}, rooms = NMR.order.map(function(id) { return { roomId: id, pax: NMR.sel[id] }; });
+  _nmRmRooms_().forEach(function(r) { byId[r.roomId] = r; });
   _nmRmExt_().forEach(function(c) { rooms.push({ ext: true, roomNo: c.roomNo, beds: c.beds, purchaseId: c.purchaseId, pax: c.pax }); });
   var payload = { rooms: rooms, hotelRef: NMR.ref, notes: NMR.notes, avg: NMR.avg, guests: (d.guests || []).map(function(g) { return { roomNo: g.roomNo, name: g.name, passport: g.passport }; }) };
-  NMR.saving = true; _nmRmRender_();
-  var id = NMR.id;
+  // V3.98 — في الخلفية: القائمة تتحدث فوراً «جاري الحفظ»
+  var id = NMR.id, snap = { id: id, step: 2, d: d, sel: JSON.parse(JSON.stringify(NMR.sel)), order: NMR.order.slice(), avg: NMR.avg, ref: NMR.ref, notes: NMR.notes, saving: false, busy: false };
+  var R = NM.rm, row = R.data && R.data.rows.filter(function(r) { return r.bookingId === id; })[0], old = row ? JSON.parse(JSON.stringify(row)) : null;
+  if (row) {
+    row.roomNos = NMR.order.map(function(i) { return (byId[i] || {}).roomNo || i; }).concat(_nmRmExt_().map(function(c) { return c.roomNo; }));
+    row.assigned = row.roomNos.length; row.pax = _nmRmPax_(); row._pending = true;
+  }
+  nmRmClose(); if (nmActive() && NM.scr === 'R') nmRenderMain();
   google.script.run.withSuccessHandler(function() {
-    nmRmClose(); showToast('اتحفظ تسكين الحجز #' + id + '.', 'success'); nmRmLoad(true);
-  }).withFailureHandler(function(e) { if (!NMR) return; NMR.saving = false; _nmRmRender_(); showToast((e && e.message) || String(e), 'error'); })
-    .saveRoomAssignment(id, payload, sessionUser.username);
+    if (row) row._pending = false;
+    showToast('اتحفظ تسكين الحجز #' + id + '.', 'success'); nmRmLoad(true);
+  }).withFailureHandler(function(e) {
+    if (row && old) Object.keys(old).forEach(function(k) { row[k] = old[k]; }), delete row._pending;
+    if (nmActive() && NM.scr === 'R') nmRenderMain();
+    var msg = (e && e.message) || String(e);
+    if (!NMR && !NMF) { NMR = snap; var s = document.getElementById('nm_sheet'); if (s) s.classList.add('full'); _nmRmRender_(); showToast(msg, 'error'); }
+    else showToast('تسكين #' + id + ' ما اتحفظش: ' + msg, 'error');
+  }).saveRoomAssignment(id, payload, sessionUser.username);
 }
 document.addEventListener('click', function(e) {
   var t = e.target.closest && e.target.closest('#nm_root button'); if (!t) return;
@@ -3860,6 +3932,85 @@ document.addEventListener('input', function(e) {
   if (!NMR || !e.target) return;
   if (e.target.id === 'nmr_ref') NMR.ref = e.target.value; else if (e.target.id === 'nmr_n') NMR.notes = e.target.value;
 });
+
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V3.98 — الدفعة 2 (السرعة من الجذر): كل نداء للخادم بياخد 2.5–3 ث ذهاب وإياب حتى لو الخادم خلّص في 150 مللي
+// (تقرير الأداء 22/12). فالشاشة ما بقتش تستنى الخادم:
+//  • التوافر بيتحسب على الجهاز من «أساس التوافر» (getAvailabilityBasis) بنفس قاعدة فحص الحفظ.
+//  • نموذج الحجز بيفتح من قوائم محفوظة على الجهاز، والتعديل من بيانات الحجز اللي في القائمة.
+//  • الحفظ في الخلفية: الحجز/التسكين بيظهر فوراً «جاري الحفظ»، ولو الخادم رفض بيرجع زي ما كان والنموذج يفتح بالسبب.
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+NM.basis = null; NM.ovl = {}; NM.pending = 0; NM.tmpN = 0;
+function _nmLsU_(k) { return k + (sessionUser && sessionUser.username ? sessionUser.username : ''); }
+function _nmLsGet_(k, maxMs) { try { var o = JSON.parse(localStorage.getItem(_nmLsU_(k)) || 'null'); return o && o.got && Date.now() - o.got < maxMs ? o : null; } catch (e) { return null; } }
+function _nmLsSet_(k, o) { try { localStorage.setItem(_nmLsU_(k), JSON.stringify(o)); } catch (e) {} }
+// ── أساس التوافر ──
+function nmBasisLoad(force) {
+  if (!_nmCan_('V')) return;
+  if (!NM.basis) NM.basis = _nmLsGet_('ha_avb_v1_', 24 * 3600 * 1000);
+  if (!force && NM.basis && Date.now() - NM.basis.got < 60000) return;
+  if (NM.basisBusy) { NM.basisAgain = true; return; }
+  NM.basisBusy = true; var t0 = Date.now();
+  google.script.run.withSuccessHandler(function(d) {
+    NM.basisBusy = false;
+    if (d && d.contracts) {
+      d.got = Date.now(); NM.basis = d; _nmLsSet_('ha_avb_v1_', d);
+      Object.keys(NM.ovl).forEach(function(k) { var o = NM.ovl[k]; if (o.settled && o.settled <= t0) delete NM.ovl[k]; }); // الخادم بقى شايف الحفظ
+      NM.av.cache = {}; _nmBasisChanged_();
+    }
+    if (NM.basisAgain) { NM.basisAgain = false; nmBasisLoad(true); }
+  }).withFailureHandler(function() { NM.basisBusy = false; }).getAvailabilityBasis(sessionUser.username);
+}
+function _nmBasisOk_(fromIso) { return !!(NM.basis && NM.basis.contracts && (!fromIso || fromIso >= NM.basis.fromIso)); }
+function _nmBooks_() {
+  var out = [], seen = {};
+  (NM.basis.books || []).forEach(function(b) { var o = NM.ovl[b[4]]; if (o) { seen[b[4]] = 1; if (o.v) out.push(o.v); } else out.push(b); });
+  Object.keys(NM.ovl).forEach(function(k) { if (!seen[k] && NM.ovl[k].v) out.push(NM.ovl[k].v); });
+  return out;
+}
+// نفس قاعدة الخادم: السعة = غرف التعاقدات اللي بتغطي الليلة (البداية ≤ الليلة < النهاية)، والمحجوز = غرف كل حجز غير ملغي نازل الليلة
+function _nmAvLocal_(fromIso, n, onlyHotel, excludeId) {
+  var days = []; for (var i = 0; i < n; i++) days.push(_nmAdd_(fromIso, i));
+  var H = {};
+  NM.basis.contracts.forEach(function(c) {
+    if (onlyHotel && c[0] !== onlyHotel) return;
+    var h = H[c[0]] = H[c[0]] || { hotel: c[0], cap: days.map(function() { return 0; }), booked: days.map(function() { return 0; }), bought: days.map(function() { return 0; }) };
+    days.forEach(function(d, k) { if (c[1] <= d && d < c[2]) h.cap[k] += c[3]; });
+  });
+  _nmBooks_().forEach(function(b) {
+    var h = H[b[0]]; if (!h || (excludeId && String(b[4]) === String(excludeId))) return;
+    if (b[2] <= days[0] || b[1] > days[days.length - 1]) return;
+    days.forEach(function(d, k) { if (b[1] <= d && d < b[2]) { if (b[3] >= 0) h.booked[k] += b[3]; else h.bought[k] += -b[3]; } });
+  });
+  return { fromIso: fromIso, nights: n, local: true, hotels: Object.keys(H).sort().map(function(k) { var h = H[k]; h.avail = h.cap.map(function(c, j) { return c + h.bought[j] - h.booked[j]; }); return h; }) };
+}
+function _nmPeriodLocal_(hotel, ci, co, excludeId) {
+  var n = _nmDiff_(ci, co); if (!(n > 0) || n > 120 || !_nmBasisOk_(ci)) return null;
+  var r = _nmAvLocal_(ci, n, hotel, excludeId), h = r.hotels[0]; if (!h) return null;
+  var min = null; h.avail.forEach(function(v) { if (min === null || v < min) min = v; });
+  return { hotel: hotel, min: min, nights: h.avail.map(function(v, k) { return { date: _nmDmy_(_nmAdd_(ci, k)), available: v }; }) };
+}
+function _nmBasisChanged_() {
+  if (!nmActive()) return;
+  if (NM.scr === 'V' && NM.av.from) { NM.av.data = null; nmAvLoad(); }
+  if (NMF && NMF.F.contractId) {
+    NMF.avail = null; _nmfAvail_();
+    var ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && document.getElementById('nm_sheet').contains(ae);
+    if (!typing && NMF.step > 0) _nmfRender_(); // ما نعيدش الرسم والمستخدم بيكتب
+  }
+}
+// تعديل مؤقت للأساس لحد ما الخادم يأكد (حجز جديد/معدّل/ملغي)
+function _nmOvlSet_(id, hotel, ci, co, rooms, status) { NM.ovl[id] = { v: status === 'ملغي' || !hotel ? null : [hotel, ci, co, rooms, id] }; NM.av.cache = {}; }
+// ── قوائم نموذج الحجز محفوظة على الجهاز ──
+function nmBootLoad(force, cb) {
+  if (!_nmCan_('add') && !_nmCan_('edit')) return;
+  if (!NM.boot) NM.boot = _nmLsGet_('ha_nmboot_v1_', 7 * 24 * 3600 * 1000);
+  if (!force && NM.boot && Date.now() - NM.boot.got < 5 * 60000) { if (cb) cb(NM.boot.d); return; }
+  google.script.run.withSuccessHandler(function(d) {
+    if (!d) return; d.booking = null; NM.boot = { got: Date.now(), d: d }; _nmLsSet_('ha_nmboot_v1_', NM.boot); if (cb) cb(d);
+  }).withFailureHandler(function() {}).getBookingModalBootstrap(sessionUser.username, null);
+}
+function _nmWarm_() { try { nmBasisLoad(); nmBootLoad(); } catch (e) {} }
 
 // بعد أي حفظ/حذف حجز من النوافذ الحالية: القائمة تتحدث (البيانات من كاش الجهاز ثم الخادم)
 function nmRefreshSoon() { if (nmActive()) { setTimeout(nmLoadBookings, 600); NM.av.cache = {}; if (NM.rm) { if (NM.scr === 'R') setTimeout(function() { nmRmLoad(true); }, 600); else NM.rm.data = null; } } }
@@ -3929,6 +4080,7 @@ function _ccRestoreFromDevice_(u) {
   } catch (e) { return 0; }
 }
 function _deviceDataClear_(u) {
+  try { localStorage.removeItem('ha_avb_v1_' + u); localStorage.removeItem('ha_nmboot_v1_' + u); NM.basis = null; NM.boot = null; NM.ovl = {}; } catch (e0) {} // V3.98
   try { localStorage.removeItem(_ccLsKey_(u)); localStorage.removeItem(_snapKey_(u)); localStorage.removeItem('hotelapp_prefs_' + u); } catch (e) {}
 }
 // تحديث الصلاحيات بعد التحقق من الخادم (الواجهة ظهرت من لقطة الجهاز)
@@ -14724,7 +14876,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V3.97';
+var CLIENT_APP_VERSION = 'V3.98';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {

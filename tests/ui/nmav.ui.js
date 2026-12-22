@@ -11,8 +11,7 @@ const txt = (p, s) => p.evaluate(sel => (document.querySelector(sel) || {}).inne
   await T.login('admin'); await T.wait(2500);
   await p.click('[data-nmbn="V"]'); await T.wait(1500);
   ck(await p.evaluate(() => NM.scr === 'V' && !document.body.classList.contains('nm-old-tmp')), 'زرار «التوافر» بيفتح الشاشة الجديدة مش القديمة');
-  const call = T.calls.filter(c => c.fn === 'getNightlyAvailability').pop();
-  ck(call && call.args[1] === 11, 'الفترة الافتراضية 11 ليلة');
+  ck(await p.evaluate(() => NM.av.n === 11 && NM.av.data && NM.av.data.nights === 11 && NM.av.data.hotels.every(h => h.avail.length === 11)), 'الفترة الافتراضية 11 ليلة');
   ck(await p.evaluate(() => document.querySelectorAll('.nm-hb').length === 2 && document.querySelectorAll('.nm-bar').length === 22), 'الرسم: فندقين × 11 عمود');
   const nums = await p.evaluate(() => NM.av.data.hotels.map(h => h.avail.join(',')).join('|'));
   ck(await p.evaluate(n => Array.from(document.querySelectorAll('.nm-hb')).map(h => Array.from(h.querySelectorAll('.nm-bar b')).map(b => b.innerText).join(',')).join('|') === n, nums), 'أرقام الرسم = بيانات الخادم');

@@ -29,4 +29,12 @@ ck(r.hotels.length === 1 && r.hotels[0].hotel === 'فندق الصفا', 'موظ
 r = J(E.fresh().api(A, 'getNightlyAvailability', iso(D(0)), 500, 'admin'));
 ck(r.nights === 70, 'الحد الأقصى 70 ليلة');
 ck(/غير صحيح/.test(thr(() => E.fresh().api(A, 'getNightlyAvailability', 'xx', 7, 'admin')) || ''), 'تاريخ غلط ⇒ رسالة واضحة');
+// V3.98 — أساس التوافر للحساب على الجهاز
+let bs = J(E.fresh().api(A, 'getAvailabilityBasis', 'admin'));
+ck(bs.contracts.length === 2 && bs.books.length > 0 && bs.books.every(x => x.length === 5 && typeof x[3] === 'number'), 'الأساس: التعاقدات والحجوزات (فندق/دخول/خروج/غرف/رقم بس)');
+ck(!JSON.stringify(bs).includes('عميل') && !JSON.stringify(bs).includes('COL-'), 'الأساس من غير أسماء عملاء ولا حسابات ولا أسعار');
+ck(bs.books.every(x => E.sheets.Bookings_Master.find(r => r[0] === x[4])[4] !== 'ملغي'), 'الملغي مش داخل الأساس');
+ck(/صلاحية|غير مصرح/.test(thr(() => E.fresh().api(tok('view'), 'getAvailabilityBasis', 'view')) || ''), 'بلا صلاحية التوافر ⇒ الأساس مرفوض');
+bs = J(E.fresh().api(tok('res'), 'getAvailabilityBasis', 'res'));
+ck(bs.contracts.every(c => c[0] === 'فندق الصفا') && bs.books.every(b => b[0] === 'فندق الصفا'), 'مسموح له فندق واحد ⇒ أساسه بس');
 R.done();
