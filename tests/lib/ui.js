@@ -51,7 +51,7 @@ async function start(o) {
   T.login = async (user, pass) => {
     await page.fill('#login_username', user); await page.fill('#login_password', pass || 'x');
     await page.evaluate(() => doLogin());
-    await page.waitForFunction(() => document.getElementById('Main_Application') && getComputedStyle(document.getElementById('Main_Application')).display !== 'none', null, { timeout: 15000 });
+    await page.waitForFunction(() => typeof sessionUser !== 'undefined' && sessionUser && document.getElementById('Login_Screen').style.display === 'none', null, { timeout: 15000 });
   };
   T.close = async () => { await context.close(); if (!o.browser) await browser.close(); };
   if (o.goto !== false) await T.goto();

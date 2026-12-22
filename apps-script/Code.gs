@@ -3024,7 +3024,10 @@ function _bookingObj_(row, ctx) {
     createdBy:row[11], createdAt:_fmtDateMemo_(ca,tz,"dd/MM/yyyy HH:mm"),
     createdTs:(isNaN(ca.getTime()) ? 0 : ca.getTime()), // V3.59 — مفتاح ترتيب "الأحدث تسجيلاً أولاً" (بلا نداء تنسيق)
     lastEditSummary:row[13]||"",
-    notes:row[15]||"", overCapacity:_isOverCap_(row[16]), overCapacityType:row[17]||""
+    notes:row[15]||"", overCapacity:_isOverCap_(row[16]), overCapacityType:row[17]||"",
+    // V3.94 — للتصميم الجديد على الموبايل: نوع التأكيد ومسؤول الحجز وآخر ميعاد للأوبشن
+    confType:String(row[18]||""), manager:String(row[19]||""),
+    optionIso:(function(v){ if(v===""||v==null) return ""; var d=v instanceof Date?v:new Date(v); return isNaN(d.getTime())?"":_fmtDateMemo_(d,tz,"yyyy-MM-dd"); })(row[20])
   };
   if (ctx.canViewFinance) { obj.salePrice=_isCancelledStatus_(row[4])?0:row[9]; obj.bookingValue=_isCancelledStatus_(row[4])?0:row[10]; }
   return obj;
@@ -5867,7 +5870,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V3.93";
+var APP_VERSION = "V3.94";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
