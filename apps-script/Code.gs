@@ -665,7 +665,8 @@ function _apiTable_() {
     saveSupplierLend: { f: saveSupplierLend, u: 2 },
     deleteSupplierLend: { f: deleteSupplierLend, u: 2 },
     getRoomingDue: { f: getRoomingDue, u: 0 },
-    getPeriodAvailability: { f: getPeriodAvailability, u: 4 }
+    getPeriodAvailability: { f: getPeriodAvailability, u: 4 },
+    getNightlyAvailability: { f: getNightlyAvailability, u: 2 }
   };
 }
 // نقطتا تشغيل يدوي من محرر السكربت فقط (الدوال المنتهية بـ "_" لا تُنادى من المتصفح)
@@ -3563,6 +3564,38 @@ function getPeriodAvailability(contractId, checkInIso, checkOutIso, excludeBooki
     return { hotel: hotel, nights: nights, min: min };
   } catch (e) { _logError_(_fn, e); throw e; }
 }
+// V3.96 — توافر كل الفنادق المسموحة ليلة بليلة لفترة (للتوافر على الموبايل بأربع طرق): نفس قاعدة فحص الحفظ —
+// السعة = غرف كل تعاقد يغطي الليلة، والمحجوز = كل حجز غير ملغي (الشراء بالسالب يزيد المتاح). المتاح = السعة − المحجوز.
+function getNightlyAvailability(fromIso, nights, currentUser) { _apiGuard_();
+  var _fn = "[getNightlyAvailability]";
+  try {
+    _requirePermission_(currentUser, "availability", "canView");
+    nights = Math.max(1, Math.min(70, parseInt(nights, 10) || 11));
+    var start = new Date(String(fromIso || "") + "T00:00:00"); if (isNaN(start.getTime())) throw new Error("تاريخ البداية غير صحيح.");
+    start = _dateOnly_(start);
+    var allowed = _getUserAllowedHotels_(currentUser), hotels = {}, cData = _getSheetValues_("Contracts_Master"), cHotel = {};
+    for (var i = 1; i < cData.length; i++) {
+      var c = cData[i]; if (!c[0] || c[12] === true) continue;
+      var hn = String(c[1] || ""); if (!hn || (allowed && !allowed[hn])) continue;
+      cHotel[String(c[0])] = hn;
+      (hotels[hn] = hotels[hn] || { contracts: [], cap: [], booked: [], bought: [] }).contracts.push({ startDate: _dateOnly_(c[3] instanceof Date ? c[3] : new Date(c[3])), endDate: _dateOnly_(c[4] instanceof Date ? c[4] : new Date(c[4])), roomCount: parseFloat(c[6]) || 0 });
+    }
+    var days = []; for (var d = 0; d < nights; d++) days.push(new Date(start.getFullYear(), start.getMonth(), start.getDate() + d));
+    Object.keys(hotels).forEach(function(h) { var H = hotels[h]; days.forEach(function(day, k) { var cap = 0; H.contracts.forEach(function(ct) { if (_contractCoversNight_(ct, day)) cap += ct.roomCount; }); H.cap[k] = cap; H.booked[k] = 0; H.bought[k] = 0; }); });
+    var bData = _getSheetValues_("Bookings_Master"), endT = days[days.length - 1].getTime();
+    for (var j = 1; j < bData.length; j++) {
+      var b = bData[j]; if (!b[0] || b[14] === true || b[4] === "ملغي") continue;
+      var hn2 = cHotel[String(b[1])]; if (!hn2) continue;
+      var ci = _dateOnly_(b[6] instanceof Date ? b[6] : new Date(b[6])), co = _dateOnly_(b[7] instanceof Date ? b[7] : new Date(b[7]));
+      if (co <= start || ci.getTime() > endT) continue;
+      var rc = parseFloat(b[5]) || 0, H2 = hotels[hn2];
+      days.forEach(function(day, k) { if (day >= ci && day < co) { if (rc >= 0) H2.booked[k] += rc; else H2.bought[k] += -rc; } });
+    }
+    var tz = _tz_();
+    return { fromIso: _fmtDate_(start, tz, "yyyy-MM-dd"), nights: nights,
+      hotels: Object.keys(hotels).sort().map(function(h) { var H = hotels[h]; return { hotel: h, cap: H.cap, booked: H.booked, bought: H.bought, avail: H.cap.map(function(c, k) { return c + H.bought[k] - H.booked[k]; }) }; }) };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
 // ─── تنبيهات: حجوزات "أوفر" أصبح لها الآن إمكانية كافية ───
 function getOverCapacityNotifications(currentUser) { _apiGuard_();
   var _fn="[getOverCapacityNotifications]"; _logInfo_(_fn, "START | "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80));
@@ -5903,7 +5936,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V3.95";
+var APP_VERSION = "V3.96";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");

@@ -56,8 +56,9 @@ const cards = p => p.evaluate(() => Array.from(document.querySelectorAll('#nm_ro
   // السحب
   ck(await p.evaluate(() => document.querySelectorAll('#nm_root .nm-swa button').length > 0), 'إجراءات السحب موجودة على الكروت');
   // شاشة لسه بالشكل الحالي + الرجوع
-  await p.click('[data-nmbn="V"]'); await T.wait(1500);
-  ck(!(await on(p)) && await p.evaluate(() => document.getElementById('Availability_Screen').classList.contains('active-screen') && getComputedStyle(document.querySelector('.nm-back')).display !== 'none'), 'التوافر يفتح بالشكل الحالي ومعاه «↩ التصميم الجديد»');
+  await p.click('[data-nmbn="M"]'); await T.wait(300);
+  await p.click('[data-nmold="Availability_Screen"]'); await T.wait(1500);
+  ck(!(await on(p)) && await p.evaluate(() => document.getElementById('Availability_Screen').classList.contains('active-screen') && getComputedStyle(document.querySelector('.nm-back')).display !== 'none'), 'شاشة التوافر الكاملة من «المزيد» تفتح بالشكل الحالي ومعاها «↩ التصميم الجديد»');
   await p.click('.nm-back'); await T.wait(800);
   ck(await on(p), '«↩ التصميم الجديد» يرجّع');
   // المزيد: التبديل للحالي
