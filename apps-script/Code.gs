@@ -2878,7 +2878,7 @@ function getActiveContractsForDropdown(currentUser) { _apiGuard_();
     var sd=row[3] instanceof Date?row[3]:new Date(row[3]);
     var ed=row[4] instanceof Date?row[4]:new Date(row[4]);
     contracts[row[0]]={contractId:row[0],hotelName:row[1],startDate:sd,endDate:ed,
-                        contractType:cType,parentId:pId,city:row[13]||""};
+                        contractType:cType,parentId:pId,city:row[13]||"",nusuk:(parseFloat(row[17])||0)>0};
     if (cType==="إضافي"&&pId) {
       if(!supplementsByParent[pId]) supplementsByParent[pId]=[];
       supplementsByParent[pId].push(row[0]);
@@ -2891,10 +2891,12 @@ function getActiveContractsForDropdown(currentUser) { _apiGuard_();
     if (c.contractType==="إضافي"&&c.parentId&&contracts[c.parentId]) return;
     var maxEnd=c.endDate;
     var sups=supplementsByParent[cid]||[];
-    sups.forEach(function(sid){ var s=contracts[sid]; if(s&&s.endDate>maxEnd) maxEnd=s.endDate; });
+    var hasN=c.nusuk; // V4.07 — العقد (أو ملحق منه) عليه طاقة نسك
+    sups.forEach(function(sid){ var s=contracts[sid]; if(s&&s.endDate>maxEnd) maxEnd=s.endDate; if(s&&s.nusuk) hasN=true; });
     // تاريخ النهاية الفعلي = أبعد تاريخ نهاية بين التعاقد الرئيسي وكل ملاحقه الإضافية (مدمجة ضمن نطاق واحد)
     var label=c.hotelName+" — ("+_fmtDate_(c.startDate,tz,"dd/MM/yyyy")+" إلى "+_fmtDate_(maxEnd,tz,"dd/MM/yyyy")+")";
-    out.push({contractId:cid,hotelName:c.hotelName,label:label,city:c.city});
+    var o={contractId:cid,hotelName:c.hotelName,label:label,city:c.city}; if (hasN) o.nusuk=true;
+    out.push(o);
   });
   return out;
   } catch(e) { _logError_(_fn, e); throw e; }
@@ -6016,7 +6018,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V4.06";
+var APP_VERSION = "V4.07";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
