@@ -822,6 +822,17 @@ body.nm-old-tmp .nm-back { display:block; }
 .nm-chkr { gap:10px; margin-top:8px; min-height:44px; } .nm-chkr input { width:22px; height:22px; flex:none; }
 .nm-upl { position:absolute; inset-inline:12px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:5; display:none; background:var(--nm-card); border-radius:14px; padding:8px 12px; box-shadow:0 6px 20px rgba(0,0,0,.18); }
 .nm-upl.on { display:block; }
+/* V4.04 — العقود */
+.nm-ktl { height:8px; border-radius:6px; background:var(--nm-soft); position:relative; margin:8px 0 2px; overflow:hidden; }
+.nm-ktl i { position:absolute; inset-block:0; inset-inline-start:0; background:var(--nm-secM); border-radius:6px; }
+#nm_root .nm-ksub { display:block; width:100%; text-align:start; margin:8px 0 0; padding:8px 10px; border:0; border-inline-start:3px solid var(--nm-secM); background:var(--nm-soft); border-radius:10px; font:inherit; color:inherit; }
+.nm-kcalc { background:var(--nm-okS); border-radius:14px; padding:10px 12px; margin:4px 0 12px; font-size:15px; line-height:1.7; }
+.nm-kcalc b { font-size:22px; color:var(--nm-ok); }
+.nm-kstp { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; gap:6px; }
+#nm_root .nm-kstp button { height:48px; border-radius:12px; border:1px solid var(--nm-line); background:var(--nm-card); font-size:22px; font-weight:800; color:inherit; }
+#nm_root .nm-kstp .nm-inp, #nm_root .nm-kbig { text-align:center; font-size:20px; font-weight:800; height:48px; }
+.nm-kgen { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.nm-kil { display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid var(--nm-line); font-size:15px; }
 /* V4.02 — التسكين زي المعاينة */
 .nm-rtiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:0 12px; }
 .nm-rtile { border-radius:14px; padding:8px; min-height:78px; font-size:12px; border:1px solid var(--nm-line); text-align:start; background:var(--nm-card); line-height:1.35; }
@@ -3126,6 +3137,7 @@ function _nmCan_(k) {
       case 'R': return _permCan('rooming', 'canView');
       case 'F': return _nmScrOk_('FinancialReport_Screen'); // V4.03
       case 'A': return _nmScrOk_('Accounts_Screen');
+      case 'K': return _nmScrOk_('Contracts_Screen'); // V4.04
       case 'add': return _permCan('bookings', 'canAdd');
       case 'edit': return _bkCanEdit();
       case 'del': return _bkCanDelete();
@@ -3289,6 +3301,7 @@ function nmRender() {
     + '<button type="button" class="nm-ib" data-nmbell aria-label="التنبيهات">🔔' + (notif ? '<span class="nm-dot">' + notif + '</span>' : '') + '</button></div>'
     + '<main class="nm-main" id="nm_main"></main>'
     + ((NM.scr === 'B' || NM.scr === 'V') && _nmCan_('add') ? '<button type="button" class="nm-fab" data-nmnew>＋ حجز جديد</button>' : '')
+    + (NM.scr === 'K' && _permCan('contracts', 'canAdd') ? '<button type="button" class="nm-fab" data-nmknew>＋ عقد جديد</button>' : '')
     + '<nav class="nm-nav" aria-label="الأقسام">' + nav.map(function(x) { return '<button type="button" class="nm-bn" data-nmbn="' + x[0] + '"' + (NM.scr === x[0] || (x[0] === 'M' && _nmTopBack_()) ? ' aria-current="page"' : '') + '><span class="ic">' + x[2] + '</span>' + x[1] + '</button>'; }).join('') + '</nav>'
     + '<div class="nm-scrim" id="nm_scrim"></div><section class="nm-sheet" id="nm_sheet" role="dialog" aria-modal="true"></section><div class="nm-dpk" id="nm_dpk" role="dialog" aria-label="التقويم"></div><div class="nm-upl" id="nm_upl" role="status"><div id="nm_uplp" class="att-prog"></div></div>';
   nmRenderMain();
@@ -3296,7 +3309,7 @@ function nmRender() {
 function nmRenderMain() {
   var m = document.getElementById('nm_main'); if (!m) return;
   var st = m.scrollTop;
-  m.innerHTML = NM.scr === 'B' ? _nmScrB_() : NM.scr === 'V' ? _nmScrV_() : NM.scr === 'R' ? _nmScrR_() : NM.scr === 'F' ? _nmScrF_() : NM.scr === 'A' ? _nmScrA_() : _nmScrM_();
+  m.innerHTML = NM.scr === 'B' ? _nmScrB_() : NM.scr === 'V' ? _nmScrV_() : NM.scr === 'R' ? _nmScrR_() : NM.scr === 'F' ? _nmScrF_() : NM.scr === 'A' ? _nmScrA_() : NM.scr === 'K' ? _scrK_() : _nmScrM_();
   m.scrollTop = st;
   _nmBindSwipe_();
 }
@@ -3334,10 +3347,10 @@ function _nmCard_(b) {
 function _nmScrM_() {
   var items = [];
   var add = function(sid, label) { try { if (_getAllowedHomeScreens().indexOf(sid) > -1 && document.getElementById(sid)) items.push([sid, label]); } catch (e) {} };
-  add('Availability_Screen', '📅 التوافر (الشاشة الكاملة)'); add('Rooming_Screen', '🛏 التسكين (الشاشة الكاملة: الغرف والإعدادات والرف)'); add('Contracts_Screen', '📄 العقود والأقساط'); add('Waitlist_Screen', '📋 قائمة الانتظار'); add('Nusuk_Screen', '🌙 نسك');
+  add('Availability_Screen', '📅 التوافر (الشاشة الكاملة)'); add('Rooming_Screen', '🛏 التسكين (الشاشة الكاملة: الغرف والإعدادات والرف)'); add('Waitlist_Screen', '📋 قائمة الانتظار'); add('Nusuk_Screen', '🌙 نسك');
   add('Dashboard_Screen', '📈 لوحة المعلومات'); add('AuditLog_Screen', '🕓 سجل التعديلات');
   if ((sessionUser.role || '').toLowerCase() === 'admin') { add('Permissions_Screen', '🔐 الصلاحيات'); add('Settings_Screen', '⚙️ الإعدادات'); }
-  var nw = [['F', '📊 التقرير المالي'], ['A', '💰 الحسابات والدفعات']].filter(function(x) { return _nmCan_(x[0]); }); // V4.03 — بالتصميم الجديد
+  var nw = [['K', '📄 العقود والأقساط'], ['F', '📊 التقرير المالي'], ['A', '💰 الحسابات والدفعات']].filter(function(x) { return _nmCan_(x[0]); }); // V4.03 — بالتصميم الجديد
   return (nw.length ? '<div class="nm-box" style="margin-top:12px;"><div class="nm-menu">' + nw.map(function(x) { return '<button type="button" data-nmgoscr="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>' : '')
     + '<div class="nm-box" style="margin-top:12px;"><h4>طريقة العرض</h4><p class="nm-sub" style="margin:2px 0 8px;">بتتحفظ على الجهاز ده بس.</p><div class="nm-sg"><button type="button" data-nmui="new" aria-pressed="true">الجديد التجريبي</button><button type="button" data-nmui="old" aria-pressed="false">التصميم الحالي</button></div></div>'
     + '<div class="nm-box"><p class="nm-sub" style="margin:0 0 6px;">الشاشات دي لسه بالشكل الحالي، وبتاخد الشكل الجديد في الدفعات الجاية:</p><div class="nm-menu">' + items.map(function(x) { return '<button type="button" data-nmold="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'
@@ -3420,7 +3433,7 @@ document.addEventListener('click', function(e) {
   }
   if (e.target.closest && e.target.closest('[data-nmbacknew]')) { nmBackToNew(); return; }
   var root = document.getElementById('nm_root'); if (!root || !root.contains(e.target)) return;
-  if (e.target.id === 'nm_scrim') { if (!NMF && !NMR && !NMS && !NMH && !NMP) nmCloseSheet(); return; }
+  if (e.target.id === 'nm_scrim') { if (!NMF && !NMR && !NMS && !NMH && !NMP && !NMC && !NMK) nmCloseSheet(); return; }
   var t = e.target.closest('button,[data-nmopen]'); if (!t) return;
   var d = t.dataset;
   if (NM.moved && t.closest('.nm-bk') && !t.closest('.nm-more')) { NM.moved = false; return; }
@@ -4247,11 +4260,11 @@ _NM_DPL.nm_dsfrom = 'البيان اليومي من'; _NM_DPL.nm_dsto = 'الب�
 _NM_DPL.nmp_date = 'تاريخ الدفعة'; _NM_DPL.nmh_date = 'تاريخ الدفعة'; _NM_DPL.nmi_due = 'تاريخ الاستحقاق'; _NM_DPL.nms_from = 'الكشف من'; _NM_DPL.nms_to = 'الكشف إلى';
 function _nmScrOk_(sid) { try { return _getAllowedHomeScreens().indexOf(sid) > -1; } catch (e) { return false; } }
 function _nmK_(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
-function _nmTopBack_() { return NM.scr === 'F' || NM.scr === 'A'; }
+function _nmTopBack_() { return NM.scr === 'F' || NM.scr === 'A' || NM.scr === 'K'; }
 function _nmErrBox_(msg, retry) { return '<div class="nm-empty">' + _nmE_(msg) + '<br><button type="button" class="nm-btn" ' + retry + ' style="margin-top:10px;">حاول تاني</button></div>'; }
 function nmGoScr(s) {
   NM.scr = s; nmCloseSheet(); nmRender(); var mm = document.getElementById('nm_main'); if (mm) mm.scrollTop = 0;
-  if (s === 'F') nmFrInit(); else if (s === 'A') nmAccLoad();
+  if (s === 'F') nmFrInit(); else if (s === 'A') nmAccLoad(); else if (s === 'K') nmKLoad();
 }
 // ── التقرير المالي ──
 NM.fr = { hotels: null, hotel: '', range: null, from: '', to: '', view: 'm', data: null, err: '', key: '', ds: null, dsErr: '', dsKey: '', dsFrom: '', dsTo: '', dsOpen: {}, dsBusy: {} };
@@ -4308,7 +4321,7 @@ function _nmScrF_() {
   else if (!d) body = '<div class="nm-empty">جاري حساب التقرير...</div>';
   else if (!d.months.length) body = '<div class="nm-empty">مفيش بيانات تعاقد للفترة دي.</div>';
   else body = '<p class="nm-sub" style="margin:2px 14px 8px;">' + _nmE_(F.hotel) + (d.contractStart ? ' · التعاقد ' + d.contractStart + ' لحد ' + d.contractEnd : '') + ' · بالريال</p>' + (F.view === 'c' ? _nmFrChart_(d) : _nmFrMonthsV_(d))
-    + '<div style="padding:8px 12px 20px;"><button type="button" class="nm-btn" data-nmfrprint style="width:100%;">🖨 طباعة / مشاركة PDF</button></div>';
+    + '<div style="padding:8px 12px 20px;"><button type="button" class="nm-btn" data-nmfrprint style="width:100%;">' + _NM_PRT + '</button></div>';
   return kp + st + body;
 }
 function _nmFrMonthsV_(d) {
@@ -4343,7 +4356,7 @@ function _nmFrDaily_() {
   if (F.dsErr) return per + _nmErrBox_(F.dsErr, 'data-nmdsr');
   var d = F.ds; if (!d) return per + '<div class="nm-empty">جاري تحميل البيان اليومي...</div>';
   if (!d.months.length) return per + '<div class="nm-empty">مفيش بيانات للفترة دي.</div>';
-  return per + '<p class="nm-sub" style="margin:0 14px 8px;">' + _nmE_(F.hotel) + ' · ' + d.effectiveFrom + ' لحد ' + d.effectiveTo + ' · إجمالي الفرق <b style="color:var(--nm-' + (d.totalDiff >= 0 ? 'ok' : 'bad') + ')">' + _nmK_(d.totalDiff) + '</b></p>'
+  return per + '<div style="padding:0 12px 8px;"><button type="button" class="nm-btn" data-nmdsprint style="width:100%;">' + _NM_PRT + '</button></div><p class="nm-sub" style="margin:0 14px 8px;">' + _nmE_(F.hotel) + ' · ' + d.effectiveFrom + ' لحد ' + d.effectiveTo + ' · إجمالي الفرق <b style="color:var(--nm-' + (d.totalDiff >= 0 ? 'ok' : 'bad') + ')">' + _nmK_(d.totalDiff) + '</b></p>'
     + d.months.map(function(m, i) {
       var op = !!F.dsOpen[i], cls = m.diff >= 0 ? 'ok' : 'can';
       var head = '<div class="nm-row"><b class="nm-grow">' + _nmE_(m.monthLabel) + '</b><span class="nm-st ' + cls + '">' + (m.diff >= 0 ? '+' : '') + _nmK_(m.diff) + '</span><span aria-hidden="true">' + (op ? '▴' : '▾') + '</span></div><div class="nm-sub">مبيعات ' + _nmK_(m.sales) + ' · تكلفة ' + _nmK_(m.cost) + (op ? '' : ' · المس عشان تفتح الأيام') + '</div>';
@@ -4402,7 +4415,7 @@ function _nmScrA_() {
   else if (!L) body = '<div class="nm-empty">جاري تحميل الحسابات...</div>';
   else if (!list.length) body = '<div class="nm-empty">مفيش حسابات بالبحث ده.</div>';
   else body = (A.from || A.to ? '<div class="nm-note w" style="margin:0 12px 8px;">فلتر فترة شغال: الأرقام للحركات اللي جوه الفترة بس.</div>' : '')
-    + '<p class="nm-sub" style="margin:0 14px 6px;">' + list.length + ' ' + lab + ' · الأكبر رصيداً الأول</p>' + list.slice().sort(function(a, b) { return (b.balance - a.balance) || String(a.partyName).localeCompare(String(b.partyName), 'ar'); }).map(_nmAccCard_).join('');
+    + '<div class="nm-row" style="margin:0 12px 6px;"><p class="nm-sub nm-grow" style="margin:0 2px;">' + list.length + ' ' + lab + ' · الأكبر رصيداً الأول</p><button type="button" class="nm-btn" data-nmaccprint style="flex:none;">🖨 طباعة · مشاركة</button></div>' + list.slice().sort(function(a, b) { return (b.balance - a.balance) || String(a.partyName).localeCompare(String(b.partyName), 'ar'); }).map(_nmAccCard_).join('');
   return kp + st + '<div id="nm_accl">' + body + '</div>';
 }
 function _nmAccCard_(r) {
@@ -4465,7 +4478,7 @@ function _nmStmtRender_() {
   }
   s.innerHTML = '<div class="nm-shh"><button type="button" class="nm-x" data-nmsx aria-label="إغلاق">✕</button><h4>كشف حساب: ' + _nmE_(S.p.name) + '</h4><span class="nm-sub">' + lab + '</span></div>'
     + '<div class="nm-shb" id="nms_body">' + body + '</div>'
-    + '<div class="nm-shf"><button type="button" class="nm-btn" data-nmsprint' + (d ? '' : ' disabled') + '>🖨 طباعة الكشف</button>' + (_nmAccAddCan_() ? '<button type="button" class="nm-btn p" data-nmspay>＋ دفعة</button>' : '') + '</div>';
+    + '<div class="nm-shf"><button type="button" class="nm-btn" data-nmsprint' + (d ? '' : ' disabled') + '>🖨 طباعة · حفظ · مشاركة</button>' + (_nmAccAddCan_() ? '<button type="button" class="nm-btn p" data-nmspay>＋ دفعة</button>' : '') + '</div>';
   var b2 = document.getElementById('nms_body'); if (b2) b2.scrollTop = sc;
 }
 function _nmStmtFlt_(isH) {
@@ -4503,7 +4516,7 @@ function nmStmtDel(kind, id) {
 }
 function nmStmtPrint() {
   if (!NMS || !NMS.data) return;
-  try { _asStatementData = NMS.data; printAccountStatement(); } catch (e) { showToast('الطباعة متاحة من الشاشة الكاملة: ' + ((e && e.message) || e), 'error'); }
+  try { _asStatementData = NMS.data; _nmShare_(printAccountStatement(true), 'كشف_حساب_' + NMS.p.name); } catch (e) { showToast('تعذّر تجهيز الكشف: ' + ((e && e.message) || e), 'error'); }
 }
 // ── أقساط الفندق ──
 var NMH = null;
@@ -4543,7 +4556,7 @@ function _nmSchedRender_() {
   }
   s.innerHTML = '<div class="nm-shh"><button type="button" class="nm-x" data-nmhx aria-label="إغلاق">✕</button><h4>أقساط ' + _nmE_(H.hotel) + '</h4>' + (d ? '<span class="nm-sub">' + (d.contractsCount || 0) + ' تعاقد</span>' : '') + '</div>'
     + '<div class="nm-shb" id="nmh_body">' + body + '</div>'
-    + '<div class="nm-shf">' + (fin ? '<button type="button" class="nm-btn" data-nmhadd>＋ قسط</button>' : '') + '<button type="button" class="nm-btn" data-nmhprint' + (d ? '' : ' disabled') + '>🖨 طباعة الدفتر</button>' + (fin ? '<button type="button" class="nm-btn p" data-nmhpay="|">＋ دفعة</button>' : '') + '</div>';
+    + '<div class="nm-shf">' + (fin ? '<button type="button" class="nm-btn" data-nmhadd>＋ قسط</button>' : '') + '<button type="button" class="nm-btn" data-nmhprint' + (d ? '' : ' disabled') + '>🖨 طباعة · مشاركة</button>' + (fin ? '<button type="button" class="nm-btn p" data-nmhpay="|">＋ دفعة</button>' : '') + '</div>';
   var b2 = document.getElementById('nmh_body'); if (b2) b2.scrollTop = sc;
 }
 function nmSchedClose() { NMH = null; var s = document.getElementById('nm_sheet'); if (s) s.classList.remove('full'); nmCloseSheet(); }
@@ -4578,7 +4591,7 @@ function nmInstDel(pid) {
       .withFailureHandler(function(e) { showToast((e && e.message) || String(e), 'error'); }).deleteContractPayment(pid, sessionUser.username);
   }, null, 'تأكيد حذف القسط');
 }
-function nmSchedPrint() { if (!NMH || !NMH.data) return; try { _hsData = NMH.data; printHotelSchedule(); } catch (e) { showToast('الطباعة متاحة من الشاشة الكاملة: ' + ((e && e.message) || e), 'error'); } }
+function nmSchedPrint() { if (!NMH || !NMH.data) return; try { _hsData = NMH.data; _nmShare_(printHotelSchedule(true), 'استحقاقات_' + NMH.hotel); } catch (e) { showToast('تعذّر تجهيز الدفتر: ' + ((e && e.message) || e), 'error'); } }
 // ── نموذج الدفعة (عميل / جهة تحصيل) ودفعة الفندق (بأطراف مسدِّدة) ──
 var NMP = null, _NM_PMETH = ['نقدي', 'تحويل بنكي', 'شيك', 'شبكة/بطاقة', 'أخرى'];
 function _nmNum_(v) { return parseFloat(_latinDigits_(String(v == null ? '' : v)).replace(/[,\s]/g, '')) || 0; }
@@ -4634,7 +4647,7 @@ function _nmPayRender_() {
         + '<button type="button" class="nm-hc nm-rad" data-nmhp="" aria-pressed="' + !P.paymentId + '"><b>من غير قسط</b><span class="nm-sub">بتتخصم من الأقدم</span></button></div>')
       + '<div class="nm-two"><div class="nm-fg"><label class="nm-lb" for="nmp_amt">المبلغ</label><input class="nm-inp nm-amt" id="nmp_amt" inputmode="decimal" value="' + _nmA_(P.amount) + '" autocomplete="off"></div><div class="nm-fg"><span class="nm-lb">التاريخ</span>' + _nmDpField_('nmh_date', P.date) + '</div></div>'
       + '<div class="nm-fg"><label class="nm-lb" for="nmp_st">بيان <span class="nm-sub">اختياري</span></label><input class="nm-inp" id="nmp_st" maxlength="300" value="' + _nmA_(P.statement) + '" placeholder="مثال: تحويل بنكي"></div>'
-      + '<div class="nm-fg"><span class="nm-lb">مين سدّد؟ <span class="nm-sub">اختياري، والباقي على الشركة</span></span>'
+      + (P.noPayers ? '' : '<div class="nm-fg"><span class="nm-lb">مين سدّد؟ <span class="nm-sub">اختياري، والباقي على الشركة</span></span>'
       + P.payers.map(function(x, i) {
         var pick = x.type === 'client' ? '<input class="nm-inp" id="nmpy_k' + i + '" list="nm_cl_list" value="' + _nmA_(x.key) + '" placeholder="اسم العميل" aria-label="اسم العميل">'
           : '<select class="nm-inp" id="nmpy_k' + i + '" aria-label="جهة التحصيل"><option value="">اختار الجهة</option>' + (L.collections || []).map(function(c) { return '<option value="' + _nmA_(c.id) + '"' + (String(c.id) === String(x.key) ? ' selected' : '') + '>' + _nmE_(c.name) + '</option>'; }).join('') + '</select>';
@@ -4643,7 +4656,7 @@ function _nmPayRender_() {
       }).join('')
       + '<datalist id="nm_cl_list">' + (L.clients || []).map(function(n) { return '<option value="' + _nmA_(n) + '">'; }).join('') + '</datalist>'
       + '<button type="button" class="nm-btn" data-nmpyadd style="width:100%;">＋ طرف مسدّد (عميل أو جهة تحصيل)</button>'
-      + (P.payers.length ? '<p class="nm-sub nm-pysum" style="margin:6px 0 0;">على الشركة: ' + _nmK_(Math.max(0, tot - sum)) + '</p>' : '') + '</div>'
+      + (P.payers.length ? '<p class="nm-sub nm-pysum" style="margin:6px 0 0;">على الشركة: ' + _nmK_(Math.max(0, tot - sum)) + '</p>' : '') + '</div>')
       + '<div class="nm-fg"><label class="nm-lb" for="nmp_n">ملاحظات</label><input class="nm-inp" id="nmp_n" maxlength="500" value="' + _nmA_(P.notes) + '"></div>'
       + '<div class="nm-fg"><span class="nm-lb">إيصال السداد</span>' + _nmRcptBox_() + '</div></div>';
   }
@@ -4663,7 +4676,7 @@ function nmPaySave() {
   if (!P.date) { showToast('حدد تاريخ الدفعة.', 'warning'); return; }
   var file = P.file, done = function(ref, msg) {
     var back = P.back; NMP = null;
-    if (back === 'stmt' && NMS) { NMS.open = ''; _nmStmtRender_(); nmStmtLoad(); } else if (back === 'sched' && NMH) { _nmSchedRender_(); nmSchedLoad(); } else { var s = document.getElementById('nm_sheet'); if (s) s.classList.remove('full'); nmCloseSheet(); }
+    if (back === 'kinst' && NMK) { _nmAfterK_(); } else if (back === 'stmt' && NMS) { NMS.open = ''; _nmStmtRender_(); nmStmtLoad(); } else if (back === 'sched' && NMH) { _nmSchedRender_(); nmSchedLoad(); } else { var s = document.getElementById('nm_sheet'); if (s) s.classList.remove('full'); nmCloseSheet(); }
     showToast(msg, 'success'); try { invalidateScreenCache('Accounts_Screen'); } catch (e) {} nmAccLoad();
     if (file && ref && ref.id) _nmUpload_(ref, file);
   };
@@ -4703,7 +4716,8 @@ function _nmUpload_(ref, file) {
     setTimeout(function() { var u2 = document.getElementById('nm_upl'); if (u2) u2.classList.remove('on'); }, errs.length ? 0 : 1500);
     if (ok) {
       var bump = function(list, f) { (list || []).forEach(function(r) { if (String(r[f]) === String(ref.id)) r.attCount = (r.attCount || 0) + ok; }); };
-      if (NMS && NMS.data) { bump(NMS.data.rows, 'refId'); _nmStmtRender_(); }
+      if (NMK && !NMK.form && !NMP) { nmKiLoad(); }
+      else if (NMS && NMS.data) { bump(NMS.data.rows, 'refId'); _nmStmtRender_(); }
       else if (NMH && NMH.sched && NMH.data && !NMH.inst) { bump(NMH.data.receipts, 'receiptId'); _nmSchedRender_(); }
     }
   });
@@ -4715,7 +4729,7 @@ document.addEventListener('click', function(e) {
   if (d.nmgoscr) { nmGoScr(d.nmgoscr); return; }
   if ('nmback' in d) { NM.scr = 'M'; nmCloseSheet(); nmRender(); return; }
   if (NMP) {
-    if ('nmpx' in d) { var bk = NMP.back; NMP = null; if (bk === 'stmt' && NMS) _nmStmtRender_(); else if (bk === 'sched' && NMH) _nmSchedRender_(); else { var s0 = document.getElementById('nm_sheet'); if (s0) s0.classList.remove('full'); nmCloseSheet(); } return; }
+    if ('nmpx' in d) { var bk = NMP.back; NMP = null; if (bk === 'kinst' && NMK) _nmKiRender_(); else if (bk === 'stmt' && NMS) _nmStmtRender_(); else if (bk === 'sched' && NMH) _nmSchedRender_(); else { var s0 = document.getElementById('nm_sheet'); if (s0) s0.classList.remove('full'); nmCloseSheet(); } return; }
     _nmPayCollect_();
     if (d.nmpamt) { NMP.amount = d.nmpamt; _nmPayRender_(); return; }
     if (d.nmpm) { NMP.method = d.nmpm; _nmPayRender_(); return; }
@@ -4776,6 +4790,8 @@ document.addEventListener('click', function(e) {
   if (d.nmdsm !== undefined) { nmDsMonth(+d.nmdsm); return; }
   if ('nmdsreset' in d) { NM.fr.dsFrom = ''; NM.fr.dsTo = ''; nmDsLoad(); return; }
   if ('nmdsr' in d) { nmDsLoad(); return; }
+  if ('nmdsprint' in d) { nmDsPrint(); return; }
+  if ('nmaccprint' in d) { nmAccPrint(); return; }
   // الحسابات
   if (d.nmacct) { NM.acc.tab = d.nmacct; NM.acc.data = null; nmAccLoad(); return; }
   if ('nmaccf' in d) { nmAccFilter(); return; }
@@ -4802,6 +4818,378 @@ document.addEventListener('input', function(e) {
   var t = e.target; if (!t) return;
   if (t.id === 'nm_accq') { NM.acc.q = t.value; var l = document.getElementById('nm_accl'); if (l) { var tmp = document.createElement('div'); tmp.innerHTML = _nmScrA_(); var nl = tmp.querySelector('#nm_accl'); if (nl) l.innerHTML = nl.innerHTML; } return; }
   if (NMP && /^nmpy_a\d+$|^nmp_amt$/.test(t.id) && NMP.mode === 'hotel') { _nmPayCollect_(); var sum = 0; NMP.payers.forEach(function(x) { sum += _nmNum_(x.amount); }); var p = document.querySelector('#nmp_body .nm-pysum'); if (p) p.textContent = 'على الشركة: ' + _nmK_(Math.max(0, _nmNum_(NMP.amount) - sum)); }
+});
+
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V4.04 — العقود والأقساط في التصميم الجديد (زي المعاينة المعتمدة). نفس دوال الخادم ونفس الصلاحيات.
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+_NM_TITLES.K = 'العقود';
+_NM_DPL.nmk_ci = 'بداية العقد'; _NM_DPL.nmk_co = 'نهاية العقد (يوم التسليم)'; _NM_DPL.nmk_due = 'تاريخ الاستحقاق'; _NM_DPL.nmk_gf = 'أول قسط';
+NM.k = { list: null, err: '', hotel: '', f: 'run', q: '', key: 0 };
+var NMC = null, NMK = null;
+function _nmIso_(dmy) { var p = String(dmy || '').split('/'); return p.length === 3 ? p[2] + '-' + ('0' + p[1]).slice(-2) + '-' + ('0' + p[0]).slice(-2) : ''; }
+function _nmDays_(a, b) { if (!a || !b) return 0; var x = a.split('-'), y = b.split('-'); return Math.round((Date.UTC(+y[0], +y[1] - 1, +y[2]) - Date.UTC(+x[0], +x[1] - 1, +x[2])) / 864e5); }
+function _nmKSt_(c) { var t = _nmToday_(), s = _nmIso_(c.startDate), e = _nmIso_(c.endDate); return e <= t ? 'end' : s > t ? 'next' : 'run'; }
+function _nmKPaint_() { if (nmActive() && NM.scr === 'K' && !NMP) nmRenderMain(); }
+function nmKLoad() {
+  var K = NM.k, k = ++K.key; K.err = '';
+  google.script.run.withSuccessHandler(function(l) { if (K.key !== k) return; K.list = l || []; _nmKPaint_(); if (NMK && !NMP && !NMK.form) _nmKiRender_(); })
+    .withFailureHandler(function(e) { if (K.key !== k) return; K.err = (e && e.message) || String(e); _nmKPaint_(); }).getContracts(sessionUser.username);
+}
+function _nmKCard_(c, subs) {
+  var st = { run: ['ok', 'ساري'], next: ['wait', 'قادم'], end: ['can', 'منتهي'] }, s = _nmKSt_(c), t = _nmToday_(), si = _nmIso_(c.startDate), ei = _nmIso_(c.endDate), n = _nmDays_(si, ei) || +c.nights || 1;
+  var pc = s === 'end' ? 100 : s === 'next' ? 0 : Math.min(100, _nmDays_(si, t) / n * 100);
+  var left = s === 'run' ? 'فاضل ' + _nmDays_(t, ei) + ' ليلة' : s === 'next' ? 'يبدأ بعد ' + _nmDays_(t, si) + ' يوم' : 'خلص';
+  var fin = _bkCanViewFinance(), id = _nmA_(c.contractId);
+  return '<div class="nm-box"><div class="nm-row"><b class="nm-grow" style="font-size:17px;">' + _nmE_(c.hotelName) + '</b><span class="nm-st ' + st[s][0] + '">' + st[s][1] + '</span></div>'
+    + '<div class="nm-sub">عقد #' + _nmE_(c.contractId) + ' · ' + _nmE_(c.contractingParty) + '</div>'
+    + '<div class="nm-row" style="margin-top:6px;"><b class="nm-grow">' + _nmE_(c.startDate) + ' ← ' + _nmE_(c.endDate) + '</b><span class="nm-sub">' + _nmE_(c.nights) + ' ليلة</span></div>'
+    + '<div class="nm-ktl"><i style="width:' + pc + '%"></i></div><div class="nm-sub">' + left + '</div>'
+    + '<div class="nm-row" style="margin-top:8px;flex-wrap:wrap;gap:6px;"><span class="nm-fl g">🛏 ' + _nmE_(c.roomCount) + ' غرفة</span><span class="nm-fl g">' + _nmN_(c.roomPrice) + ' ر.س / ليلة</span>' + (c.nusukCapacity > 0 ? '<span class="nm-fl y">نسك ' + _nmN_(c.nusukCapacity) + (c.nusukAvgOccupancy ? ' · متوسط ' + c.nusukAvgOccupancy : '') + '</span>' : '') + '</div>'
+    + '<div class="nm-row" style="margin-top:8px;"><div class="nm-grow" style="line-height:1.2;"><span class="nm-sub" style="display:block;">قيمة العقد ر.س</span><b style="font-size:22px;">' + _nmK_(c.totalValue) + '</b></div>'
+    + (fin ? '<button type="button" class="nm-btn" data-nmki="' + id + '" style="flex:none;">الأقساط</button>' : '') + '<button type="button" class="nm-btn" data-nmkd="' + id + '" style="flex:none;">التفاصيل</button></div>'
+    + (c.notes ? '<div class="nm-sub" style="margin-top:6px;overflow-wrap:anywhere;">📝 ' + _nmE_(c.notes) + '</div>' : '')
+    + (subs || []).map(function(x) { var s2 = _nmKSt_(x); return '<button type="button" class="nm-ksub" data-nmkd="' + _nmA_(x.contractId) + '"><div class="nm-row"><b class="nm-grow">↳ عقد إضافي #' + _nmE_(x.contractId) + '</b><span class="nm-st ' + st[s2][0] + '">' + st[s2][1] + '</span></div><div class="nm-sub">' + _nmE_(x.startDate) + ' ← ' + _nmE_(x.endDate) + ' · ' + _nmE_(x.roomCount) + ' غرف × ' + _nmN_(x.roomPrice) + ' · ' + _nmK_(x.totalValue) + ' ر.س</div>' + (x.notes ? '<div class="nm-sub">📝 ' + _nmE_(x.notes) + '</div>' : '') + '</button>'; }).join('')
+    + '</div>';
+}
+function _scrK_() {
+  var K = NM.k, L = K.list;
+  if (K.err && !L) return _nmErrBox_(K.err, 'data-nmkr');
+  if (!L) return '<div class="nm-empty">جاري تحميل العقود...</div>';
+  var hotels = []; L.forEach(function(c) { if (hotels.indexOf(c.hotelName) < 0) hotels.push(c.hotelName); }); hotels.sort();
+  if (K.hotel && hotels.indexOf(K.hotel) < 0) K.hotel = '';
+  var act = L.filter(function(c) { return _nmKSt_(c) !== 'end' && (!K.hotel || c.hotelName === K.hotel); }), rooms = 0, v = 0;
+  act.forEach(function(c) { if (c.contractType !== 'إضافي') rooms += +c.roomCount || 0; v += +c.totalValue || 0; });
+  var ids = {}; L.forEach(function(c) { if (c.contractType !== 'إضافي') ids[c.contractId] = true; });
+  var q = K.q.trim().toLowerCase(), match = function(c) { return !q || (String(c.contractId) + ' ' + c.contractingParty + ' ' + c.hotelName + ' ' + (c.notes || '')).toLowerCase().indexOf(q) > -1; };
+  var okF = function(c) { var s = _nmKSt_(c); return K.f === 'all' || (K.f === 'end' ? s === 'end' : s !== 'end'); };
+  var mains = L.filter(function(c) { return (c.contractType !== 'إضافي' || !ids[c.parentContractId]) && (!K.hotel || c.hotelName === K.hotel); });
+  var subsOf = function(m) { return L.filter(function(s) { return s.contractType === 'إضافي' && String(s.parentContractId) === String(m.contractId); }); };
+  var shown = mains.filter(function(m) { var sb = subsOf(m); return (okF(m) || sb.some(okF)) && (match(m) || sb.some(match)); });
+  shown.sort(function(a, b) { var ea = _nmIso_(a.endDate), eb = _nmIso_(b.endDate); return K.f === 'end' ? (eb < ea ? -1 : eb > ea ? 1 : 0) : (ea < eb ? -1 : ea > eb ? 1 : 0); });
+  var kp = '<div class="nm-kpis k3"><div class="nm-kp"><b>' + act.length + '</b><span>عقد ساري وقادم</span></div><div class="nm-kp"><b>' + _nmK_(rooms) + '</b><span>غرفة متعاقَد عليها</span></div><div class="nm-kp"><b>' + _nmK_(v) + '</b><span>قيمة العقود</span></div></div>';
+  var st = '<div class="nm-sticky"><div class="nm-chips" style="padding-top:0;">' + [''].concat(hotels).map(function(h) { return '<button type="button" class="nm-chip" data-nmkh="' + _nmA_(h) + '" aria-pressed="' + (K.hotel === h) + '">' + (h ? _nmE_(h) : 'كل الفنادق') + '</button>'; }).join('') + '</div>'
+    + '<div class="nm-sg" style="margin-top:8px;">' + [['run', 'سارية وقادمة'], ['end', 'المنتهية'], ['all', 'الكل']].map(function(x) { return '<button type="button" data-nmkf="' + x[0] + '" aria-pressed="' + (K.f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'
+    + '<div class="nm-row" style="margin-top:8px;"><label class="nm-srch nm-grow">🔍<input id="nm_kq" type="search" placeholder="رقم العقد أو جهة التعاقد" value="' + _nmA_(K.q) + '" autocomplete="off" aria-label="بحث في العقود"></label></div></div>';
+  var body = !shown.length ? '<div class="nm-empty">مفيش عقود بالفلتر ده.</div>'
+    : '<p class="nm-sub" style="margin:0 14px 6px;">' + shown.length + ' عقد · ' + (K.f === 'end' ? 'الأحدث انتهاءً الأول' : 'الأقرب انتهاءً الأول') + ' · العقد الإضافي تحت الرئيسي بتاعه</p>' + shown.map(function(m) { return _nmKCard_(m, subsOf(m)); }).join('');
+  return kp + st + '<div id="nm_kl">' + body + '</div><div style="height:80px;"></div>';
+}
+function _nmKFind_(id) { return (NM.k.list || []).filter(function(c) { return String(c.contractId) === String(id); })[0]; }
+function nmKDet(id) {
+  var c = _nmKFind_(id); if (!c) return; var fin = _bkCanViewFinance();
+  var audit = c.lastEditSummary ? _nmE_(typeof _translateUsernamesInText === 'function' ? _translateUsernamesInText(c.lastEditSummary) : c.lastEditSummary) : 'لا يوجد تعديل بعد';
+  nmOpenSheet(_nmShHead_('عقد #' + _nmE_(c.contractId) + ' · ' + _nmE_(c.contractType), _nmE_(c.hotelName)) + '<div class="nm-shb">'
+    + '<dl class="nm-kv"><dt>جهة التعاقد</dt><dd>' + _nmE_(c.contractingParty) + '</dd>' + (c.parentContractId ? '<dt>على العقد</dt><dd>#' + _nmE_(c.parentContractId) + '</dd>' : '')
+    + '<dt>من</dt><dd>' + _nmE_(c.startDate) + ' <span class="nm-sub">' + _nmE_(c.startDateHijri || '') + '</span></dd><dt>إلى</dt><dd>' + _nmE_(c.endDate) + ' <span class="nm-sub">' + _nmE_(c.endDateHijri || '') + '</span></dd>'
+    + '<dt>الليالي</dt><dd>' + _nmE_(c.nights) + '</dd><dt>الغرف</dt><dd>' + _nmE_(c.roomCount) + '</dd><dt>سعر الليلة</dt><dd>' + _nmN_(c.roomPrice) + ' ر.س</dd><dt>القيمة</dt><dd><b>' + _nmN_(c.totalValue) + ' ر.س</b></dd>'
+    + '<dt>طاقة نسك</dt><dd>' + (c.nusukCapacity > 0 ? _nmN_(c.nusukCapacity) + (c.nusukAvgOccupancy ? ' · متوسط ' + c.nusukAvgOccupancy : '') : '—') + '</dd><dt>ملاحظات</dt><dd style="overflow-wrap:anywhere;">' + (c.notes ? _nmE_(c.notes) : '—') + '</dd></dl>'
+    + (fin ? '<div class="nm-rvh">المالي</div><div id="nmk_fin" class="nm-sub">جاري التحميل...</div>' : '')
+    + '<div class="nm-rvh">آخر تعديل</div><p class="nm-sub" style="overflow-wrap:anywhere;">' + audit + (c.lastEditSummary && typeof _canViewAuditFor === 'function' && _canViewAuditFor('contracts') ? ' <button type="button" class="nm-fl g" data-nmkaud="' + _nmA_(c.contractId) + '">السجل كله ›</button>' : '') + '</p>'
+    + '<p class="nm-sub">اتسجل بواسطة ' + _nmE_(typeof _uname === 'function' ? _uname(c.createdBy) : c.createdBy) + ' · ' + _nmE_(c.createdAt) + '</p></div>'
+    + '<div class="nm-shf">' + (c.contractType !== 'إضافي' && _permCan('contracts', 'canAdd') ? '<button type="button" class="nm-btn" data-nmksup="' + _nmA_(c.contractId) + '">＋ إضافي</button>' : '') + (fin ? '<button type="button" class="nm-btn" data-nmki="' + _nmA_(c.contractId) + '">الأقساط</button>' : '') + (_permCan('contracts', 'canEdit') ? '<button type="button" class="nm-btn p" data-nmkedit="' + _nmA_(c.contractId) + '">تعديل</button>' : '') + '</div>');
+  if (fin) google.script.run.withSuccessHandler(function(d) {
+    var el = document.getElementById('nmk_fin'); if (!el) return; var paidN = (d.payments || []).filter(function(p) { return p.status === 'تم السداد'; }).length;
+    el.outerHTML = '<dl class="nm-kv"><dt>الأقساط</dt><dd>' + (d.payments || []).length + ' · مسدّد ' + paidN + '</dd><dt>مسدّد</dt><dd style="color:var(--nm-ok)"><b>' + _nmN_(d.totalPaid) + '</b></dd><dt>الباقي من القيمة</dt><dd style="color:var(--nm-' + (d.contractValue - d.totalPaid > 0.004 ? 'bad' : 'ok') + ')"><b>' + _nmN_(Math.max(0, d.contractValue - d.totalPaid)) + '</b></dd>' + (d.unscheduledAmount > 0.004 ? '<dt>من غير أقساط</dt><dd>' + _nmN_(d.unscheduledAmount) + '</dd>' : '') + '</dl>';
+  }).withFailureHandler(function(e) { var el = document.getElementById('nmk_fin'); if (el) el.textContent = (e && e.message) || String(e); }).getContractPayments(c.contractId, sessionUser.username);
+}
+// ── نموذج العقد (جديد / إضافي / تعديل) ──
+function _nmKCity_(h) { var c = (NM.k.list || []).filter(function(x) { return x.hotelName === h && x.city; }); return c.length ? c[0].city : ''; }
+function nmKForm(editId, parentId) {
+  var par = parentId ? _nmKFind_(parentId) : null;
+  NMC = { editId: editId || '', type: par ? 'إضافي' : 'رئيسي', parentId: parentId || '', hotel: par ? par.hotelName : NM.k.hotel || '', newHotel: false, party: par ? par.contractingParty : '', ci: '', co: '', rooms: '', price: '', nusuk: '', notes: '', city: par ? par.city : '', hotels: null, parents: null, saving: false, loading: !!editId };
+  var s = document.getElementById('nm_sheet'); if (s) s.classList.add('full');
+  _nmKfRender_();
+  google.script.run.withSuccessHandler(function(b) {
+    if (!NMC) return; NMC.hotels = (b && b.hotelNames) || [];
+    var c = b && b.contract; if (c) { NMC.loading = false; NMC.type = c.contractType || 'رئيسي'; NMC.parentId = c.parentContractId || ''; NMC.hotel = c.hotelName; NMC.party = c.contractingParty; NMC.ci = c.startDate; NMC.co = c.endDate; NMC.rooms = c.roomCount; NMC.price = c.roomPrice; NMC.nusuk = c.nusukCapacity || ''; NMC.notes = c.notes || ''; NMC.city = c.city || ''; }
+    if (!NMC.hotel && NMC.hotels.length === 1) NMC.hotel = NMC.hotels[0];
+    if (NMC.type === 'إضافي' && NMC.hotel) _nmKParents_();
+    _nmKfRender_();
+  }).withFailureHandler(function(e) { if (NMC) { NMC.loading = false; showToast((e && e.message) || String(e), 'error'); _nmKfRender_(); } }).getContractModalBootstrap(sessionUser.username, editId || '');
+}
+function _nmKParents_() {
+  var h = NMC.hotel; NMC.parents = null;
+  google.script.run.withSuccessHandler(function(l) { if (NMC && NMC.hotel === h) { NMC.parents = l || []; if (!NMC.parentId && NMC.parents.length === 1) NMC.parentId = NMC.parents[0].contractId; _nmKfRender_(); } })
+    .withFailureHandler(function() { if (NMC) { NMC.parents = []; _nmKfRender_(); } }).getMainContractsForHotel(h, sessionUser.username);
+}
+function _nmKfCollect_() {
+  if (!NMC) return; var g = function(id) { var e = document.getElementById(id); return e ? e.value : null; };
+  var v; if ((v = g('nmk_party')) !== null) NMC.party = v; if ((v = g('nmk_rooms')) !== null) NMC.rooms = v; if ((v = g('nmk_price')) !== null) NMC.price = v;
+  if ((v = g('nmk_nusuk')) !== null) NMC.nusuk = v; if ((v = g('nmk_notes')) !== null) NMC.notes = v; if ((v = g('nmk_newh')) !== null) NMC.hotel = v.trim();
+  if ((v = g('nmk_ci')) !== null) NMC.ci = v; if ((v = g('nmk_co')) !== null) NMC.co = v;
+}
+function _nmKCalc_() {
+  var n = _nmDays_(NMC.ci, NMC.co), r = _nmNum_(NMC.rooms), p = _nmNum_(NMC.price);
+  if (!(n > 0 && r > 0 && p > 0)) return '<div class="nm-kcalc nm-sub" id="nmk_calc">اكتب التواريخ والغرف والسعر وهتظهر قيمة العقد هنا.</div>';
+  return '<div class="nm-kcalc" id="nmk_calc">' + n + ' ليلة × ' + _nmN_(r) + ' غرفة × ' + _nmN_(p) + '<br>قيمة العقد <b>' + _nmN_(Math.round(n * r * p * 100) / 100) + '</b> ر.س</div>';
+}
+function _nmKfRender_() {
+  var C = NMC; if (!C) return; var s = document.getElementById('nm_sheet'); if (!s) return;
+  if (!s.classList.contains('on')) nmOpenSheet(''); s.classList.add('full');
+  var bd = document.getElementById('nmk_body'), sc = bd ? bd.scrollTop : 0, par = C.parentId ? _nmKFind_(C.parentId) : null;
+  var title = C.editId ? 'تعديل عقد #' + _nmE_(C.editId) : C.type === 'إضافي' && par ? 'عقد إضافي على #' + _nmE_(par.contractId) : 'عقد جديد';
+  var parties = []; (NM.k.list || []).forEach(function(c) { if (c.contractingParty && parties.indexOf(c.contractingParty) < 0 && (!C.hotel || c.hotelName === C.hotel)) parties.push(c.contractingParty); });
+  var autoCity = C.hotel ? _nmKCity_(C.hotel) : ''; if (autoCity && !C.editId) C.city = autoCity;
+  var lockH = !!(C.editId || (par && C.type === 'إضافي' && !C.parents));
+  var h = '';
+  if (C.loading) h = '<div class="nm-empty">جاري تحميل العقد...</div>';
+  else {
+    h += (!C.editId && !par ? '<div class="nm-fg"><span class="nm-lb">نوع العقد</span><div class="nm-sg">' + ['رئيسي', 'إضافي'].map(function(t) { return '<button type="button" data-nmkt="' + t + '" aria-pressed="' + (C.type === t) + '">' + (t === 'إضافي' ? 'إضافي على عقد' : t) + '</button>'; }).join('') + '</div></div>' : '')
+      + (par && !C.editId ? '<div class="nm-note b" style="margin:0 0 12px;">العقد الإضافي بيتضاف على العقد #' + _nmE_(par.contractId) + ' (' + _nmE_(par.startDate) + ' ← ' + _nmE_(par.endDate) + '). الفندق متاخد منه.</div>' : '')
+      + (lockH ? '' : '<div class="nm-fg"><span class="nm-lb">الفندق</span>' + (C.hotels === null ? '<div class="nm-sub">جاري التحميل...</div>' : C.newHotel ? '<input class="nm-inp" id="nmk_newh" maxlength="120" placeholder="اسم الفندق الجديد" value="' + _nmA_(C.hotel) + '"><button type="button" class="nm-chip" data-nmkhn="0" style="margin-top:6px;">رجوع للفنادق المسجلة</button>'
+        : '<div class="nm-chips wrap" style="padding:0;">' + C.hotels.map(function(x) { return '<button type="button" class="nm-chip" data-nmkfh="' + _nmA_(x) + '" aria-pressed="' + (C.hotel === x) + '">' + _nmE_(x) + '</button>'; }).join('') + '<button type="button" class="nm-chip" data-nmkhn="1">＋ فندق جديد</button>' + '</div>') + '</div>')
+      + (C.type === 'إضافي' && !C.editId && !par ? '<div class="nm-fg"><span class="nm-lb">العقد الرئيسي</span>' + (!C.hotel ? '<div class="nm-sub">اختار الفندق الأول.</div>' : C.parents === null ? '<div class="nm-sub">جاري التحميل...</div>' : !C.parents.length ? '<div class="nm-note w" style="margin:0;">مفيش عقد رئيسي للفندق ده.</div>' : C.parents.map(function(p) { return '<button type="button" class="nm-hc nm-rad" data-nmkp="' + _nmA_(p.contractId) + '" aria-pressed="' + (String(C.parentId) === String(p.contractId)) + '"><b>' + _nmE_(p.label) + '</b></button>'; }).join('')) + '</div>' : '')
+      + (C.hotel && !autoCity && !C.editId || (C.editId && !C.city) ? '<div class="nm-fg"><span class="nm-lb">المدينة <span class="nm-sub">مرة واحدة للفندق الجديد</span></span><div class="nm-chips" style="padding:0;">' + ['مكة', 'المدينة'].map(function(x) { return '<button type="button" class="nm-chip" data-nmkcity="' + x + '" aria-pressed="' + (C.city === x) + '">' + x + '</button>'; }).join('') + '</div></div>' : '')
+      + '<div class="nm-fg"><label class="nm-lb" for="nmk_party">جهة التعاقد</label><input class="nm-inp" id="nmk_party" maxlength="150" value="' + _nmA_(C.party) + '" placeholder="اكتب أو اختار من اللي قبل كده" autocomplete="off">' + (parties.length ? '<div class="nm-chips" style="padding:6px 0 0;">' + parties.slice(0, 8).map(function(p) { return '<button type="button" class="nm-chip" data-nmkpty="' + _nmA_(p) + '">' + _nmE_(p) + '</button>'; }).join('') + '</div>' : '') + '</div>'
+      + '<div class="nm-two"><div class="nm-fg"><span class="nm-lb">من</span>' + _nmDpField_('nmk_ci', C.ci) + '</div><div class="nm-fg"><span class="nm-lb">إلى (يوم التسليم)</span>' + _nmDpField_('nmk_co', C.co) + '</div></div>'
+      + '<div class="nm-two"><div class="nm-fg"><label class="nm-lb" for="nmk_rooms">عدد الغرف</label><div class="nm-kstp"><button type="button" data-nmkrm="-1" aria-label="أقل">−</button><input class="nm-inp" id="nmk_rooms" inputmode="numeric" value="' + _nmA_(C.rooms) + '"><button type="button" data-nmkrm="1" aria-label="أكتر">＋</button></div></div>'
+      + '<div class="nm-fg"><label class="nm-lb" for="nmk_price">سعر الغرفة / ليلة</label><input class="nm-inp nm-kbig" id="nmk_price" inputmode="decimal" value="' + _nmA_(C.price) + '"></div></div>'
+      + _nmKCalc_()
+      + '<div class="nm-fg"><label class="nm-lb" for="nmk_nusuk">طاقة نسك <span class="nm-sub">اختياري · سراير للعقد كله</span></label><input class="nm-inp" id="nmk_nusuk" inputmode="numeric" value="' + _nmA_(C.nusuk) + '" placeholder="0 = العقد مش لنسك"></div>'
+      + '<div class="nm-fg"><label class="nm-lb" for="nmk_notes">ملاحظات</label><input class="nm-inp" id="nmk_notes" maxlength="500" value="' + _nmA_(C.notes) + '"></div>'
+      + (C.editId ? '<div class="nm-note w">تغيير التواريخ أو الغرف بيأثر على التوافر فوراً، وكل حقل اتغير بيتسجل في سجل التعديلات.</div>' : '');
+  }
+  s.innerHTML = '<div class="nm-shh"><button type="button" class="nm-x" data-nmkfx aria-label="إغلاق">✕</button><h4>' + title + '</h4><span class="nm-sub">' + _nmE_(lockH ? C.hotel : '') + '</span></div><div class="nm-shb" id="nmk_body">' + h + '</div>'
+    + '<div class="nm-shf"><button type="button" class="nm-btn" data-nmkfx>إلغاء</button><button type="button" class="nm-btn ok" data-nmkfsave' + (C.saving || C.loading ? ' disabled' : '') + '>' + (C.saving ? 'جاري الحفظ...' : C.editId ? 'حفظ التعديل' : 'حفظ العقد') + '</button></div>';
+  var b2 = document.getElementById('nmk_body'); if (b2) b2.scrollTop = sc;
+}
+function nmKfClose() { var back = NMC && NMC.back; NMC = null; var s = document.getElementById('nm_sheet'); if (s) s.classList.remove('full'); nmCloseSheet(); if (back) nmKDet(back); }
+function nmKfSave() {
+  var C = NMC; if (!C || C.saving) return; _nmKfCollect_();
+  var miss = [];
+  if (!C.hotel) miss.push('الفندق'); if (!String(C.party).trim()) miss.push('جهة التعاقد'); if (!C.city) miss.push('المدينة');
+  if (!C.ci || !C.co) miss.push('التواريخ'); if (!(_nmNum_(C.rooms) > 0)) miss.push('عدد الغرف'); if (!(_nmNum_(C.price) > 0)) miss.push('سعر الغرفة');
+  if (C.type === 'إضافي' && !C.parentId) miss.push('العقد الرئيسي');
+  if (miss.length) { showToast('ناقص: ' + miss.join('، '), 'warning'); return; }
+  if (C.co <= C.ci) { showToast('نهاية العقد لازم تكون بعد البداية.', 'warning'); return; }
+  var obj = { editId: C.editId, hotelName: C.hotel, contractingParty: String(C.party).trim(), city: C.city, contractType: C.type, parentContractId: C.type === 'إضافي' ? C.parentId : '', startDate: C.ci, endDate: C.co, roomCount: _nmNum_(C.rooms), roomPrice: _nmNum_(C.price), nusukCapacity: _nmNum_(C.nusuk), notes: String(C.notes).trim() };
+  C.saving = true; _nmKfRender_();
+  google.script.run.withSuccessHandler(function() {
+    var ed = C.editId; NMC = null; var s = document.getElementById('nm_sheet'); if (s) s.classList.remove('full'); nmCloseSheet();
+    showToast(ed ? 'اتعدّل العقد #' + ed + '.' : 'اتسجل العقد.', 'success');
+    try { invalidateScreenCache('Contracts_Screen'); invalidateScreenCache('Availability_Screen'); invalidateScreenCache('FinancialReport_Screen'); } catch (e) {}
+    try { if (NM.av) NM.av.data = null; } catch (e2) {}
+    NM.k.list = null; nmKLoad(); _nmKPaint_();
+  }).withFailureHandler(function(e) { if (!NMC) return; NMC.saving = false; _nmKfRender_(); showToast((e && e.message) || String(e), 'error'); }).saveContract(obj, sessionUser.username);
+}
+// ── أقساط العقد ──
+function nmKInst(id) {
+  var c = _nmKFind_(id); if (!c) return;
+  NMK = { id: String(c.contractId), c: c, data: null, err: '', open: '', form: null };
+  var s = document.getElementById('nm_sheet'); if (s) s.classList.add('full');
+  nmKiLoad();
+}
+function nmKiLoad() {
+  var K = NMK; if (!K) return; K.err = ''; _nmKiRender_();
+  google.script.run.withSuccessHandler(function(d) { if (NMK !== K) return; K.data = d; if (!K.form) _nmKiRender_(); })
+    .withFailureHandler(function(e) { if (NMK !== K) return; K.err = (e && e.message) || String(e); _nmKiRender_(); }).getContractPayments(K.id, sessionUser.username);
+}
+function _nmKiRender_() {
+  var K = NMK; if (!K) return; if (K.form) { _nmKgRender_(); return; }
+  var s = document.getElementById('nm_sheet'); if (!s) return; if (!s.classList.contains('on')) nmOpenSheet(''); s.classList.add('full');
+  var d = K.data, t = _nmToday_(), bd = document.getElementById('nmki_body'), sc = bd ? bd.scrollTop : 0, body;
+  var sibs = (NM.k.list || []).filter(function(x) { return x.hotelName === K.c.hotelName && _nmKSt_(x) !== 'end'; });
+  var chips = sibs.length > 1 ? '<div class="nm-chips wrap" style="padding:0 0 8px;">' + sibs.map(function(x) { return '<button type="button" class="nm-chip" data-nmki="' + _nmA_(x.contractId) + '" aria-pressed="' + (String(x.contractId) === K.id) + '">' + (x.contractType === 'إضافي' ? 'إضافي' : 'عقد') + ' #' + _nmE_(x.contractId) + '</button>'; }).join('') + '</div>' : '';
+  if (K.err) body = _nmErrBox_(K.err, 'data-nmkir');
+  else if (!d) body = chips + '<div class="nm-empty">جاري تحميل الأقساط...</div>';
+  else {
+    var over = 0; (d.payments || []).forEach(function(p) { if (p.status !== 'تم السداد' && _nmIso_(p.dueDate) < t) over += p.remaining; });
+    var byP = {}, free = []; (d.receipts || []).forEach(function(r) { var on = (d.payments || []).some(function(p) { return String(p.paymentId) === String(r.paymentId); }); if (on) (byP[r.paymentId] = byP[r.paymentId] || []).push(r); else free.push(r); });
+    var rc = function(r) { return '<div class="nm-sub" style="margin-top:6px;">↳ دفعة ' + _nmK_(r.amount) + ' · ' + _nmE_(r.payDate) + (r.payerName ? ' · سدّدها ' + _nmE_(r.payerName) : '') + (r.statement ? ' · ' + _nmE_(r.statement) : '') + (r.attCount ? ' <button type="button" class="nm-fl g" data-nmkatt="' + _nmA_(r.receiptId) + '">📎 ' + r.attCount + '</button>' : '') + '</div>'; };
+    body = chips + '<div class="nm-kpis k3" style="padding:0 0 10px;"><div class="nm-kp"><b>' + _nmK_(d.contractValue) + '</b><span>قيمة العقد</span></div><div class="nm-kp"><b style="color:var(--nm-ok)">' + _nmK_(d.totalPaid) + '</b><span>مسدّد</span></div><div class="nm-kp"><b style="color:var(--nm-' + (over > 0.004 ? 'bad' : 'ok') + ')">' + _nmK_(over) + '</b><span>متأخر</span></div></div>'
+      + (d.unscheduledAmount > 0.004 ? '<div class="nm-note w" style="margin:0 0 10px;">' + _nmK_(d.unscheduledAmount) + ' ر.س من قيمة العقد لسه من غير أقساط.</div>' : '')
+      + (d.payments || []).map(function(p, i) {
+        var paid = p.status === 'تم السداد', late = !paid && _nmIso_(p.dueDate) < t, st = paid ? ['ok', 'مسدّد'] : late ? ['can', 'متأخر ' + _nmDays_(_nmIso_(p.dueDate), t) + ' يوم'] : p.paidAmount > 0 ? ['tent', 'جزئي'] : ['wait', 'قادم'], op = K.open === String(p.paymentId);
+        return '<div class="nm-box" style="margin:0 0 8px;"><div class="nm-row"><b class="nm-grow">القسط ' + (i + 1) + ' · ' + _nmE_(p.dueDate) + '</b><span class="nm-st ' + st[0] + '">' + st[1] + '</span><button type="button" class="nm-more" style="position:static;flex:none;" data-nmkio="' + _nmA_(p.paymentId) + '" aria-label="إجراءات القسط ' + (i + 1) + '" aria-expanded="' + op + '">⋯</button></div>'
+          + '<div class="nm-sub">' + _nmK_(p.amount) + ' · مسدّد ' + _nmK_(p.paidAmount) + (p.remaining > 0.004 ? ' · باقي ' + _nmK_(p.remaining) : '') + (p.notes ? ' · ' + _nmE_(p.notes) : '') + '</div><div class="nm-prog"><i style="width:' + (p.amount > 0 ? Math.min(100, p.paidAmount / p.amount * 100) : 0) + '%"></i></div>'
+          + (byP[p.paymentId] || []).map(rc).join('')
+          + (op ? '<div class="nm-sacts"><button type="button" class="nm-btn" data-nmkie="' + _nmA_(p.paymentId) + '">تعديل القسط</button><button type="button" class="nm-btn d" data-nmkid="' + _nmA_(p.paymentId) + '">حذف القسط</button></div>' : '')
+          + (p.remaining > 0.004 ? '<button type="button" class="nm-btn p" data-nmkpay="' + _nmA_(p.paymentId) + '" style="width:100%;margin-top:8px;">سدّد القسط ده</button>' : '') + '</div>';
+      }).join('')
+      + (free.length ? '<div class="nm-gh" style="position:static;"><span>دفعات من غير قسط</span><span>' + free.length + '</span></div><div class="nm-box" style="margin:0 0 8px;">' + free.map(rc).join('') + '</div>' : '')
+      + (!(d.payments || []).length ? '<div class="nm-empty">مفيش أقساط للعقد ده لسه. «＋ قسط» تحت.</div>' : '');
+  }
+  s.innerHTML = '<div class="nm-shh"><button type="button" class="nm-x" data-nmkix aria-label="إغلاق">✕</button><h4>أقساط عقد #' + _nmE_(K.id) + '</h4><span class="nm-sub">' + _nmE_(K.c.hotelName) + '</span></div><div class="nm-shb" id="nmki_body">' + body + '</div>'
+    + '<div class="nm-shf"><button type="button" class="nm-btn" data-nmkiadd>＋ قسط</button><button type="button" class="nm-btn" data-nmkiprint' + (d ? '' : ' disabled') + '>🖨 مشاركة</button><button type="button" class="nm-btn p" data-nmkpay="">＋ دفعة</button></div>';
+  var b2 = document.getElementById('nmki_body'); if (b2) b2.scrollTop = sc;
+}
+function _nmKAddMonths_(iso, m) { var p = iso.split('-'), y = +p[0], mo = +p[1] - 1 + m, d = +p[2]; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; var last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(); return y + '-' + ('0' + (mo + 1)).slice(-2) + '-' + ('0' + Math.min(d, last)).slice(-2); }
+function _nmKPlan_() {
+  var F = NMK.form, d = NMK.data, rem = Math.round(Math.max(0, (d ? d.unscheduledAmount : 0)) * 100) / 100, n = Math.max(1, Math.min(36, +F.n || 1)), out = [];
+  if (!(rem > 0) || !F.first) return out;
+  var per = Math.floor(rem / n * 100) / 100;
+  for (var i = 0; i < n; i++) out.push({ due: F.every === 'w2' ? _nmAdd_(F.first, i * 14) : _nmKAddMonths_(F.first, i), amount: i === n - 1 ? Math.round((rem - per * (n - 1)) * 100) / 100 : per });
+  return out;
+}
+function nmKiForm(pid) {
+  var p = pid ? (NMK.data.payments || []).filter(function(x) { return String(x.paymentId) === String(pid); })[0] : null;
+  NMK.form = { editId: pid || '', mode: p ? 'one' : (NMK.data && NMK.data.unscheduledAmount > 0.004 ? 'gen' : 'one'), amount: p ? p.amount : '', due: p ? _nmIso_(p.dueDate) : _nmToday_(), notes: p ? (p.notes || '') : '', n: 3, first: _nmIso_(NMK.c.startDate) > _nmToday_() ? _nmIso_(NMK.c.startDate) : _nmToday_(), every: 'm', saving: false };
+  _nmKgRender_();
+}
+function _nmKgCollect_() { var F = NMK && NMK.form; if (!F) return; var g = function(id) { var e = document.getElementById(id); return e ? e.value : null; }, v; if ((v = g('nmk_iamt')) !== null) F.amount = v; if ((v = g('nmk_inotes')) !== null) F.notes = v; if ((v = g('nmk_due')) !== null) F.due = v; if ((v = g('nmk_gf')) !== null) F.first = v; if ((v = g('nmk_gn')) !== null && +v > 0) F.n = +v; }
+function _nmKgRender_() {
+  var K = NMK, F = K.form, s = document.getElementById('nm_sheet'); if (!s) return; var d = K.data, h;
+  if (F.mode === 'gen') {
+    var plan = _nmKPlan_(), tot = 0; plan.forEach(function(x) { tot += x.amount; });
+    h = '<div class="nm-fg"><span class="nm-lb">عدد الأقساط</span><div class="nm-kgen">' + [2, 3, 4, 5, 6].map(function(n) { return '<button type="button" class="nm-chip" data-nmkgn="' + n + '" aria-pressed="' + (+F.n === n) + '">' + n + '</button>'; }).join('') + '<input class="nm-inp" id="nmk_gn" inputmode="numeric" value="' + ([2, 3, 4, 5, 6].indexOf(+F.n) < 0 ? _nmA_(F.n) : '') + '" placeholder="عدد تاني" aria-label="عدد تاني"></div></div>'
+      + '<div class="nm-two"><div class="nm-fg"><span class="nm-lb">أول قسط</span>' + _nmDpField_('nmk_gf', F.first) + '</div><div class="nm-fg"><span class="nm-lb">كل</span><div class="nm-sg">' + [['m', 'شهر'], ['w2', 'أسبوعين']].map(function(x) { return '<button type="button" data-nmkge="' + x[0] + '" aria-pressed="' + (F.every === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div></div>'
+      + '<div class="nm-box" style="margin:0 0 8px;" id="nmk_plan"><h4>هيتسجّل كده</h4>' + plan.map(function(x, i) { return '<div class="nm-kil"><span>القسط ' + (i + 1) + ' · ' + _nmDmy_(x.due) + '</span><b>' + _nmN_(x.amount) + '</b></div>'; }).join('')
+      + '<div class="nm-kil" style="border:0;"><span>المجموع</span><b style="color:var(--nm-ok)">' + _nmN_(tot) + ' = الباقي من غير أقساط ✓</b></div></div>'
+      + '<p class="nm-sub">بيتقسم الباقي من قيمة العقد اللي لسه مالوش أقساط (' + _nmN_(d.unscheduledAmount) + '). تقدر تعدّل أي قسط بعد كده من «⋯».</p>';
+  } else {
+    h = '<div class="nm-fg"><label class="nm-lb" for="nmk_iamt">قيمة القسط (ر.س)</label><input class="nm-inp nm-amt" id="nmk_iamt" inputmode="decimal" value="' + _nmA_(F.amount) + '">' + (!F.editId && d && d.unscheduledAmount > 0.004 ? '<div class="nm-chips" style="padding:6px 0 0;"><button type="button" class="nm-chip" data-nmkiam="' + d.unscheduledAmount + '">الباقي كله ' + _nmK_(d.unscheduledAmount) + '</button></div>' : '') + '</div>'
+      + '<div class="nm-fg"><span class="nm-lb">تاريخ الاستحقاق</span>' + _nmDpField_('nmk_due', F.due) + '</div>'
+      + '<div class="nm-fg"><label class="nm-lb" for="nmk_inotes">ملاحظات</label><input class="nm-inp" id="nmk_inotes" maxlength="300" value="' + _nmA_(F.notes) + '"></div>';
+  }
+  var n = F.mode === 'gen' ? _nmKPlan_().length : 0;
+  s.innerHTML = '<div class="nm-shh"><button type="button" class="nm-x" data-nmkgx aria-label="رجوع">✕</button><h4>' + (F.editId ? 'تعديل القسط' : 'أقساط عقد #' + _nmE_(K.id)) + '</h4><span class="nm-sub">' + _nmE_(K.c.hotelName) + (d ? ' · قيمة العقد ' + _nmK_(d.contractValue) : '') + '</span></div><div class="nm-shb">'
+    + (!F.editId && d && d.unscheduledAmount > 0.004 ? '<div class="nm-sg" style="margin-bottom:12px;"><button type="button" data-nmkgm="one" aria-pressed="' + (F.mode === 'one') + '">قسط واحد</button><button type="button" data-nmkgm="gen" aria-pressed="' + (F.mode === 'gen') + '">تقسيم على أقساط ✨</button></div>' : '') + h + '</div>'
+    + '<div class="nm-shf"><button type="button" class="nm-btn" data-nmkgx>رجوع</button><button type="button" class="nm-btn ok" data-nmkgsave' + (F.saving ? ' disabled' : '') + '>' + (F.saving ? 'جاري الحفظ...' : F.mode === 'gen' ? 'سجّل ' + n + ' أقساط' : 'حفظ القسط') + '</button></div>';
+}
+function nmKgSave() {
+  var K = NMK, F = K.form; if (F.saving) return; _nmKgCollect_();
+  var list = F.mode === 'gen' ? _nmKPlan_() : [{ due: F.due, amount: _nmNum_(F.amount) }];
+  if (!list.length || list.some(function(x) { return !(x.amount > 0) || !x.due; })) { showToast(F.mode === 'gen' ? 'مفيش مبلغ يتقسم أو التاريخ ناقص.' : 'اكتب القيمة والتاريخ.', 'warning'); return; }
+  F.saving = true; _nmKgRender_(); var i = 0, ok = 0;
+  var next = function() {
+    if (i >= list.length) { K.form = null; showToast(F.mode === 'gen' ? 'اتسجل ' + ok + ' أقساط.' : 'اتحفظ القسط.', 'success'); _nmAfterK_(); return; }
+    var x = list[i++];
+    google.script.run.withSuccessHandler(function() { ok++; next(); }).withFailureHandler(function(e) { K.form = null; showToast((ok ? 'اتسجل ' + ok + ' بس: ' : '') + ((e && e.message) || String(e)), 'error'); _nmAfterK_(); })
+      .saveContractPayment({ editId: F.editId, contractId: K.id, amount: x.amount, dueDate: x.due, notes: F.mode === 'gen' ? '' : F.notes }, sessionUser.username);
+  };
+  next();
+}
+function _nmAfterK_() { try { invalidateScreenCache('Accounts_Screen'); } catch (e) {} if (NM.acc) NM.acc.data = null; if (NMK) { NMK.data = null; nmKiLoad(); } }
+function nmKiDel(pid) {
+  showConfirm('حذف القسط؟ الدفعات اللي عليه بتفضل على حساب العقد.', function() {
+    google.script.run.withSuccessHandler(function() { showToast('اتحذف القسط.', 'success'); _nmAfterK_(); }).withFailureHandler(function(e) { showToast((e && e.message) || String(e), 'error'); }).deleteContractPayment(pid, sessionUser.username);
+  }, null, 'تأكيد حذف القسط');
+}
+// دفعة على القسط: نفس نموذج دفعة الفندق (V4.03)، بجدول مبني من أقساط العقد ده (من غير ما يحتاج صلاحية الحسابات)
+function nmKPay(pid) {
+  var K = NMK, d = K && K.data; if (!d) return; var t = _nmToday_();
+  var sched = { contracts: [{ contractId: K.id, label: 'عقد #' + K.id + ' (' + K.c.startDate + ' ← ' + K.c.endDate + ')' }], balance: Math.max(0, d.contractValue - d.totalPaid),
+    items: (d.payments || []).map(function(p, i) { return { n: i + 1, kind: 'installment', paymentId: p.paymentId, contractId: K.id, dueDate: p.dueDate, remaining: p.remaining, overdue: _nmIso_(p.dueDate) < t }; }) };
+  NMH = null; nmHPayOpenWith(K.c.hotelName, sched, K.id, pid || '', 'kinst');
+}
+function nmHPayOpenWith(hotel, sched, contractId, paymentId, back) {
+  var acc = _accCan('canAdd');
+  NMP = { mode: 'hotel', hotel: hotel, back: back, sched: sched, contractId: contractId, paymentId: paymentId, amount: '', date: _nmToday_(), statement: '', notes: '', payers: [], lists: acc ? null : { collections: [], clients: [] }, noPayers: !acc, file: null, saving: false };
+  var it = (sched.items || []).filter(function(x) { return String(x.paymentId) === String(paymentId); })[0]; if (it) NMP.amount = it.remaining;
+  if (acc) _payLists_(function(L) { if (NMP && NMP.mode === 'hotel') { NMP.lists = L; _nmPayRender_(); } });
+  _nmPayRender_();
+}
+
+// V4.04 — طباعة / حفظ PDF / مشاركة من التصميم الجديد: كل التقارير بتفتح نفس نافذة «التقرير جاهز» (طباعة أو حفظ PDF، مشاركة واتساب، تحميل الملف)
+var _NM_PRT = '🖨 طباعة · حفظ PDF · مشاركة';
+function _nmFile_(s) { return String(s || '').replace(/[^ء-يa-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, ''); }
+function _nmShare_(html, name) { if (!html) return; try { _openReportPrintAndShare(html, _nmFile_(name)); } catch (e) { showToast('تعذّر تجهيز التقرير: ' + ((e && e.message) || e), 'error'); } }
+function _nmDoc_(title, tableHtml) {
+  return _buildDailyStatementHtmlDoc(tableHtml).replace('<title>البيان اليومي</title>', '<title>' + escapeHtml(title) + '</title>').replace('📋 البيان اليومي (مبيعات وتكلفة يومية)', escapeHtml(title));
+}
+function _nmTbl_(sub, head, rows, foot) {
+  var n = function(v) { return typeof v === 'number' ? fmtSAR(v) : v; };
+  return '<div style="font-size:11pt;font-weight:800;color:#0f2419;margin-bottom:8px;">' + sub + '</div><table class="fr-table"><thead><tr>' + head.map(function(h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
+    + rows.map(function(r) { return '<tr' + (r.cls ? ' class="' + r.cls + '"' : '') + '>' + r.c.map(function(v, i) { return i ? '<td>' + n(v) + '</td>' : '<th>' + v + '</th>'; }).join('') + '</tr>'; }).join('')
+    + (foot ? '<tr class="total-row">' + foot.map(function(v, i) { return i ? '<td>' + n(v) + '</td>' : '<th>' + v + '</th>'; }).join('') + '</tr>' : '') + '</tbody></table>';
+}
+function _nmDiffCell_(v) { return '<span class="' + (v >= 0 ? 'fr-profit' : 'fr-loss') + '">' + fmtSAR(v) + '</span>'; }
+function nmDsPrint() {
+  var F = NM.fr, d = F.ds; if (!d || !d.months.length) { showToast('مفيش بيانات للطباعة.', 'warning'); return; }
+  var miss = d.months.filter(function(m) { return !(m.days && m.days.length); }), left = miss.length, k = F.dsKey;
+  var go = function() {
+    if (F.dsKey !== k) return; var rows = [];
+    d.months.forEach(function(m) {
+      rows.push({ cls: 'total-row', c: [escapeHtml(m.monthLabel), m.sales, m.cost, _nmDiffCell_(m.diff)] });
+      (m.days || []).forEach(function(x) { rows.push({ c: [escapeHtml((_NM_DN[new Date(x.dateIso + 'T00:00:00').getDay()] || '') + ' ' + x.dateLabel) + (x.noPriceCount ? ' <small style="color:#b45309">(' + x.noPriceCount + ' من غير سعر)</small>' : ''), x.sales, x.cost, _nmDiffCell_(x.diff)] }); });
+    });
+    var ts = 0, tc = 0; d.months.forEach(function(m) { ts += m.sales; tc += m.cost; });
+    _nmShare_(_nmDoc_('📋 البيان اليومي (مبيعات وتكلفة يومية)', _nmTbl_('🏨 ' + escapeHtml(F.hotel) + ' — من ' + escapeHtml(d.effectiveFrom) + ' إلى ' + escapeHtml(d.effectiveTo), ['اليوم', 'المبيعات (ر.س)', 'التكلفة (ر.س)', 'الفرق (ر.س)'], rows, ['الإجمالي', ts, tc, _nmDiffCell_(ts - tc)])), 'البيان_اليومي_' + F.hotel);
+  };
+  if (!left) { go(); return; }
+  showToast('جاري تجهيز كل أيام الفترة...', 'info');
+  miss.forEach(function(m) {
+    google.script.run.withSuccessHandler(function(r) { m.days = (r && r.days) || []; if (--left === 0) go(); })
+      .withFailureHandler(function(e) { showToast((e && e.message) || String(e), 'error'); }).getDailyStatementMonthDetail(F.hotel, m.year, m.monthNum, F.dsFrom, F.dsTo, sessionUser.username);
+  });
+}
+function nmAccPrint() {
+  var A = NM.acc, L = A.data; if (!L || !L.length) { showToast('مفيش بيانات للطباعة.', 'warning'); return; }
+  var lab = { collection: 'جهات التحصيل', client: 'العملاء', hotel: 'الفنادق' }[A.tab];
+  var list = L.filter(function(r) { return !A.q || String(r.partyName).toLowerCase().indexOf(A.q.toLowerCase()) > -1; }).sort(function(a, b) { return (b.balance - a.balance) || String(a.partyName).localeCompare(String(b.partyName), 'ar'); });
+  var td = 0, tp = 0; list.forEach(function(r) { td += r.totalDue; tp += r.totalPaid; });
+  var bal = function(v) { return '<span class="' + (v > 0.004 ? 'fr-loss' : 'fr-profit') + '">' + fmtSAR(Math.abs(v)) + (v > 0.004 ? ' مدين' : v < -0.004 ? ' دائن' : '') + '</span>'; };
+  var sub = '💰 ' + lab + (A.hotel && A.tab !== 'hotel' ? ' — ' + escapeHtml(A.hotel) : '') + (A.from || A.to ? ' — الفترة ' + escapeHtml(A.from ? _nmDmy_(A.from) : 'البداية') + ' إلى ' + escapeHtml(A.to ? _nmDmy_(A.to) : 'النهارده') : '') + (A.q ? ' — بحث: ' + escapeHtml(A.q) : '');
+  _nmShare_(_nmDoc_('💰 ملخص الحسابات — ' + lab, _nmTbl_(sub, ['الاسم', A.tab === 'hotel' ? 'التعاقدات' : 'الحجوزات', 'المستحق (ر.س)', 'المسدّد (ر.س)', 'الرصيد (ر.س)'],
+    list.map(function(r) { return { c: [escapeHtml(r.partyName), String(r.bookingsCount || 0), r.totalDue, r.totalPaid, bal(r.balance)] }; }), ['الإجمالي (' + list.length + ')', '', td, tp, bal(td - tp)])), 'ملخص_الحسابات_' + lab);
+}
+function nmKiPrint() {
+  var K = NMK, d = K && K.data; if (!d) return; var t = _nmToday_();
+  var rows = (d.payments || []).map(function(p, i) { var late = p.status !== 'تم السداد' && _nmIso_(p.dueDate) < t; return { c: ['القسط ' + (i + 1), escapeHtml(p.dueDate), p.amount, p.paidAmount, p.remaining, (late ? '<span class="fr-loss">متأخر</span>' : escapeHtml(p.status)) + (p.notes ? '<br><small>' + escapeHtml(p.notes) + '</small>' : '')] }; });
+  var sub = '📄 عقد #' + escapeHtml(K.id) + ' — ' + escapeHtml(K.c.hotelName) + ' — ' + escapeHtml(K.c.startDate) + ' ← ' + escapeHtml(K.c.endDate) + ' — قيمة العقد ' + fmtSAR(d.contractValue) + ' ر.س';
+  _nmShare_(_nmDoc_('📄 أقساط العقد', _nmTbl_(sub, ['القسط', 'الاستحقاق', 'القيمة (ر.س)', 'المسدّد (ر.س)', 'الباقي (ر.س)', 'الحالة'], rows, ['الإجمالي', '', d.totalScheduled, d.totalPaid, d.totalRemaining, ''])), 'أقساط_عقد_' + K.id);
+}
+// ── الأحداث ──
+document.addEventListener('click', function(e) {
+  var t = e.target.closest && e.target.closest('#nm_root button'); if (!t || NMP) return; var d = t.dataset;
+  if (NMC) {
+    if ('nmkfx' in d) { nmKfClose(); return; }
+    _nmKfCollect_();
+    if (d.nmkt) { NMC.type = d.nmkt; NMC.parentId = ''; if (NMC.type === 'إضافي' && NMC.hotel) _nmKParents_(); _nmKfRender_(); return; }
+    if (d.nmkfh !== undefined) { NMC.hotel = d.nmkfh; NMC.parentId = ''; NMC.city = _nmKCity_(NMC.hotel); if (NMC.type === 'إضافي') _nmKParents_(); _nmKfRender_(); return; }
+    if (d.nmkhn) { NMC.newHotel = d.nmkhn === '1'; NMC.hotel = ''; NMC.city = ''; _nmKfRender_(); var i = document.getElementById('nmk_newh'); if (i) i.focus(); return; }
+    if (d.nmkp) { NMC.parentId = d.nmkp; _nmKfRender_(); return; }
+    if (d.nmkcity) { NMC.city = d.nmkcity; _nmKfRender_(); return; }
+    if (d.nmkpty) { NMC.party = d.nmkpty; _nmKfRender_(); return; }
+    if (d.nmkrm) { NMC.rooms = Math.max(1, _nmNum_(NMC.rooms) + +d.nmkrm); _nmKfRender_(); return; }
+    if ('nmkfsave' in d) { nmKfSave(); return; }
+    return;
+  }
+  if (NMK && NMK.form) {
+    _nmKgCollect_();
+    if ('nmkgx' in d) { NMK.form = null; _nmKiRender_(); return; }
+    if (d.nmkgm) { NMK.form.mode = d.nmkgm; _nmKgRender_(); return; }
+    if (d.nmkgn) { NMK.form.n = +d.nmkgn; _nmKgRender_(); return; }
+    if (d.nmkge) { NMK.form.every = d.nmkge; _nmKgRender_(); return; }
+    if (d.nmkiam) { NMK.form.amount = d.nmkiam; _nmKgRender_(); return; }
+    if ('nmkgsave' in d) { nmKgSave(); return; }
+    return;
+  }
+  if (NMK) {
+    if ('nmkix' in d) { NMK = null; var s = document.getElementById('nm_sheet'); if (s) s.classList.remove('full'); nmCloseSheet(); return; }
+    if ('nmkir' in d) { nmKiLoad(); return; }
+    if (d.nmki) { if (d.nmki !== NMK.id) nmKInst(d.nmki); return; }
+    if (d.nmkio) { NMK.open = NMK.open === d.nmkio ? '' : d.nmkio; _nmKiRender_(); return; }
+    if (d.nmkie) { nmKiForm(d.nmkie); return; }
+    if (d.nmkid) { nmKiDel(d.nmkid); return; }
+    if ('nmkiadd' in d) { nmKiForm(''); return; }
+    if ('nmkiprint' in d) { nmKiPrint(); return; }
+    if (d.nmkpay !== undefined) { nmKPay(d.nmkpay); return; }
+    if (d.nmkatt) { try { _attOpen_('receipt', d.nmkatt, _bkCanViewFinance(), ''); } catch (x) {} return; }
+    return;
+  }
+  if (NMS || NMH) return;
+  if (d.nmkh !== undefined) { NM.k.hotel = d.nmkh; nmRenderMain(); return; }
+  if (d.nmkf) { NM.k.f = d.nmkf; nmRenderMain(); return; }
+  if ('nmkr' in d) { nmKLoad(); return; }
+  if (d.nmkd) { nmKDet(d.nmkd); return; }
+  if (d.nmki) { nmKInst(d.nmki); return; }
+  if (d.nmkedit) { if (!_permCan('contracts', 'canEdit')) return; var id = d.nmkedit; nmKForm(id, ''); NMC.back = id; return; }
+  if (d.nmksup) { if (!_permCan('contracts', 'canAdd')) return; var id2 = d.nmksup; nmKForm('', id2); NMC.back = id2; return; }
+  if (d.nmkaud) { try { openAuditHistoryModal(d.nmkaud, 'contracts'); } catch (x2) {} return; }
+  if ('nmknew' in d) { if (_permCan('contracts', 'canAdd')) nmKForm('', ''); return; }
+});
+document.addEventListener('change', function(e) {
+  var t = e.target; if (!t || !t.id) return;
+  if ((t.id === 'nmk_ci' || t.id === 'nmk_co') && NMC) { _nmKfCollect_(); if (t.id === 'nmk_ci' && NMC.co && NMC.co <= NMC.ci) NMC.co = ''; _nmKfRender_(); return; }
+  if ((t.id === 'nmk_gf' || t.id === 'nmk_due') && NMK && NMK.form) { _nmKgCollect_(); _nmKgRender_(); return; }
+  if (t.id === 'nmk_gn' && NMK && NMK.form) { _nmKgCollect_(); if (+NMK.form.n > 0) _nmKgRender_(); return; }
+});
+document.addEventListener('input', function(e) {
+  var t = e.target; if (!t) return;
+  if (t.id === 'nm_kq') { NM.k.q = t.value; var l = document.getElementById('nm_kl'); if (l) { var tmp = document.createElement('div'); tmp.innerHTML = _scrK_(); var nl = tmp.querySelector('#nm_kl'); if (nl) l.innerHTML = nl.innerHTML; } return; }
+  if (NMC && /^nmk_(rooms|price)$/.test(t.id)) { _nmKfCollect_(); var c = document.getElementById('nmk_calc'); if (c) c.outerHTML = _nmKCalc_(); }
 });
 
 // ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -14353,7 +14741,7 @@ function hsDeleteInstallment(pid) {
   }, null, '🗑️ حذف قسط');
 }
 // طباعة جدول الاستحقاقات
-function printHotelSchedule() {
+function printHotelSchedule(asHtml) {
   var d = _hsData; if (!d) { showToast('لا يوجد جدول استحقاقات معروض للطباعة.', 'warning'); return; }
   var b = _companyBranding || {}, brandName = b.nameAr || b.nameEn || 'نظام إدارة حجوزات الفنادق', now = new Date();
   var printDate = String(now.getDate()).padStart(2,'0') + '/' + String(now.getMonth()+1).padStart(2,'0') + '/' + now.getFullYear() + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
@@ -14414,6 +14802,7 @@ function printHotelSchedule() {
     + _ppRichHeaderHtml('📅 الأقساط والدفعات بترتيب التاريخ', sub, chips)
     + '<div id="printTableWrap"><table class="as-print-table"><thead><tr>' + thH + '</tr></thead><tbody>' + body + '</tbody><tfoot>' + foot + '</tfoot></table></div>'
     + '</body></html>';
+  if (asHtml) return html;
   var w = window.open('', '_blank');
   if (!w) { showToast('فعّل النوافذ المنبثقة لإكمال الطباعة.', 'warning'); return; }
   w.document.open(); w.document.write(html); w.document.close();
@@ -15185,7 +15574,7 @@ function deleteAsPayment(paymentId, partOnly) {
 }
 
 // طباعة كشف الحساب: مستند A4 رأسي احترافي برأس الشركة وترقيم "صفحة س من ص" ورصيد تراكمي وإجماليات
-function printAccountStatement() {
+function printAccountStatement(asHtml) { // V4.04 — asHtml: يرجّع المستند بدل ما يفتح الطباعة (للحفظ والمشاركة من الموبايل)
   var d = _asStatementData;
   if (!d) { showToast('لا يوجد كشف حساب معروض حالياً للطباعة.', 'warning'); return; }
   var b = _companyBranding || {};
@@ -15237,6 +15626,7 @@ function printAccountStatement() {
     + _ppRichHeaderHtml('📑 كشف حساب', d.partyName + ' (' + typeLabel + ')', chips)
     + '<div id="printTableWrap"><table class="as-print-table"><thead><tr>' + thP + '</tr></thead><tbody>' + rowsHtml + '</tbody><tfoot>' + footP + '</tfoot></table></div>'
     + '</body></html>';
+  if (asHtml) return html;
 
   var w = window.open('', '_blank');
   if (!w) { showToast('فعّل النوافذ المنبثقة لإكمال الطباعة.', 'warning'); return; }
@@ -15747,7 +16137,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V4.03';
+var CLIENT_APP_VERSION = 'V4.04';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {

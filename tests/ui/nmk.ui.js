@@ -1,0 +1,113 @@
+// V4.04 — العقود والأقساط في التصميم الجديد: القائمة، التفاصيل، عقد جديد/إضافي/تعديل، الأقساط والتقسيم، الدفعة، والصلاحيات
+const { start, reporter } = require('../lib/ui.js');
+const { chromium } = require('playwright');
+const R = reporter('nmk.ui'), ck = R.ck;
+const M = { mobile: true, viewport: { width: 390, height: 844 } };
+const seedMore = E => {
+  E.sheets.Contracts_Master.forEach((r, i) => { if (i) r[13] = 'مكة'; }); // البيانات الحقيقية فيها المدينة دايماً (الخادم بيطلبها)
+  E.sheets.Permissions_Master.push(['cv', 'contracts', true, false, false, false]);
+  const u = E.sheets.Users_Master.find(x => x[0] === 'res').slice(); u[0] = 'cv'; E.sheets.Users_Master.push(u);
+};
+const pickDate = async (p, id, iso) => { await p.evaluate(([i, v]) => { const el = document.getElementById(i); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }, [id, iso]); await p.waitForTimeout(150); };
+(async () => {
+  const browser = await chromium.launch();
+  let T = await start(Object.assign({ browser, seedMore }, M)), p = T.page;
+  await p.evaluate(() => localStorage.setItem('ha_ui_v1', 'new'));
+  await T.login('admin'); await T.wait(2500);
+  await p.click('[data-nmbn="M"]'); await T.wait(300);
+  ck(await p.evaluate(() => !!document.querySelector('[data-nmgoscr="K"]') && !/data-nmold="Contracts_Screen"/.test(document.getElementById('nm_main').innerHTML)), '«المزيد»: العقود بالتصميم الجديد');
+  await p.click('[data-nmgoscr="K"]'); await T.wait(2000);
+  const L = await p.evaluate(() => ({ n: document.querySelectorAll('#nm_kl > .nm-box').length, list: NM.k.list.length, fab: !!document.querySelector('[data-nmknew]'), back: !!document.querySelector('[data-nmback]'), kp: document.querySelector('.nm-kpis').innerText }));
+  ck(L.list === 2 && L.n === 2 && L.fab && L.back, 'القائمة: كارت لكل عقد + «＋ عقد جديد» + رجوع');
+  ck(/252,000/.test(L.kp) && /30/.test(L.kp), 'فوق: العقود والغرف والقيمة (30 غرفة · 252,000)');
+  await p.click('[data-nmkh="فندق الصفا"]'); await T.wait(200);
+  ck(await p.evaluate(() => document.querySelectorAll('#nm_kl > .nm-box').length === 1), 'فلتر الفندق');
+  await p.click('[data-nmkh=""]'); await p.fill('#nm_kq', 'K2'); await T.wait(200);
+  ck(await p.evaluate(() => document.querySelectorAll('#nm_kl > .nm-box').length === 1), 'البحث برقم العقد');
+  await p.fill('#nm_kq', ''); await p.click('[data-nmkf="end"]'); await T.wait(200);
+  ck(await p.evaluate(() => /مفيش عقود/.test(document.getElementById('nm_kl').innerText)), 'المنتهية: مفيش');
+  await p.click('[data-nmkf="run"]'); await T.wait(200);
+  // التفاصيل
+  await p.click('[data-nmkd="K1"]'); await T.wait(1500);
+  ck(await p.evaluate(() => { const t = document.getElementById('nm_sheet').innerText; return /عقد #K1/.test(t) && /مورد تجريبي/.test(t) && /الأقساط/.test(t) && !!document.querySelector('[data-nmkedit="K1"]') && !!document.querySelector('[data-nmksup="K1"]'); }), 'التفاصيل: البيانات + المالي + تعديل + إضافي');
+  // تعديل
+  await p.click('[data-nmkedit="K1"]'); await T.wait(1500);
+  ck(await p.evaluate(() => NMC && NMC.editId === 'K1' && document.getElementById('nmk_rooms').value === '20' && /قيمة العقد/.test(document.getElementById('nmk_calc').innerText)), 'التعديل: النموذج متعبّي والقيمة محسوبة');
+  await p.click('[data-nmkrm="1"]'); await T.wait(150);
+  await p.click('[data-nmkfsave]'); await T.wait(2500);
+  const sv = T.calls.filter(c => c.fn === 'saveContract').pop();
+  ck(sv && !sv.err && sv.args[0].editId === 'K1' && sv.args[0].roomCount === 21 && sv.args[0].city && sv.args[0].contractType === 'رئيسي', 'حفظ التعديل بنفس saveContract (21 غرفة، المدينة متاخدة لوحدها)');
+  ck(await p.evaluate(() => !NMC && NM.k.list.find(c => c.contractId === 'K1').roomCount === 21), 'القائمة اتحدّثت بعد الحفظ');
+  // عقد إضافي
+  await p.click('[data-nmkd="K1"]'); await T.wait(800);
+  await p.click('[data-nmksup="K1"]'); await T.wait(1200);
+  ck(await p.evaluate(() => NMC.type === 'إضافي' && NMC.parentId === 'K1' && NMC.hotel === 'فندق النور' && !document.querySelector('[data-nmkcity]')), 'الإضافي: جاهز على K1 من غير اختيار فندق ولا مدينة');
+  const ci = await p.evaluate(() => _nmAdd_(_nmToday_(), 5)), co = await p.evaluate(() => _nmAdd_(_nmToday_(), 15));
+  await pickDate(p, 'nmk_ci', ci); await pickDate(p, 'nmk_co', co);
+  await p.fill('#nmk_rooms', '5'); await p.fill('#nmk_price', '150'); await T.wait(100);
+  ck(await p.evaluate(() => /7,500/.test(document.getElementById('nmk_calc').innerText)), 'القيمة بتتحسب وانت بتكتب (10 × 5 × 150 = 7,500)');
+  await p.click('[data-nmkfsave]'); await T.wait(2500);
+  const sp = T.calls.filter(c => c.fn === 'saveContract').pop();
+  ck(sp && !sp.err && sp.args[0].contractType === 'إضافي' && sp.args[0].parentContractId === 'K1' && sp.args[0].startDate === ci && sp.args[0].contractingParty === 'مورد تجريبي', 'حفظ الإضافي');
+  ck(await p.evaluate(() => document.querySelectorAll('.nm-ksub').length === 1), 'الإضافي ظاهر جوه كارت الرئيسي');
+  // عقد جديد لفندق جديد
+  await p.click('[data-nmknew]'); await T.wait(1200);
+  await p.click('[data-nmkhn="1"]'); await T.wait(150);
+  await p.fill('#nmk_newh', 'فندق تجريبي جديد'); await p.fill('#nmk_party', 'مورد جديد');
+  await p.click('[data-nmkpty="مورد تجريبي"]').catch(() => {}); await T.wait(150);
+  await p.fill('#nmk_party', 'مورد جديد');
+  await pickDate(p, 'nmk_ci', ci); await pickDate(p, 'nmk_co', co);
+  await p.fill('#nmk_rooms', '8'); await p.fill('#nmk_price', '100');
+  await p.click('[data-nmkfsave]'); await T.wait(300);
+  ck(await p.evaluate(() => !!NMC && !!document.querySelector('[data-nmkcity]')), 'فندق جديد: المدينة بتظهر مرة واحدة ولازم تتختار');
+  await p.click('[data-nmkcity="مكة"]'); await T.wait(100); await p.click('[data-nmkfsave]'); await T.wait(2500);
+  const nw = T.calls.filter(c => c.fn === 'saveContract').pop();
+  ck(nw && !nw.err && nw.args[0].hotelName === 'فندق تجريبي جديد' && nw.args[0].city === 'مكة' && nw.args[0].roomCount === 8, 'عقد جديد لفندق جديد اتحفظ');
+  // الأقساط + التقسيم
+  await p.click('[data-nmki="K2"]'); await T.wait(2000);
+  ck(await p.evaluate(() => NMK && NMK.data && /72,000/.test(document.getElementById('nm_sheet').innerText) && /من غير أقساط/.test(document.getElementById('nm_sheet').innerText)), 'أقساط K2: القيمة والباقي من غير أقساط');
+  await p.click('[data-nmkiadd]'); await T.wait(300);
+  ck(await p.evaluate(() => NMK.form.mode === 'gen' && document.querySelectorAll('#nmk_plan .nm-kil').length === 4), 'التقسيم: 3 أقساط + المجموع قبل الحفظ');
+  await p.click('[data-nmkgn="4"]'); await T.wait(150);
+  ck(await p.evaluate(() => _nmKPlan_().length === 4 && _nmKPlan_().reduce((a, x) => a + x.amount, 0) === 72000), '4 أقساط مجموعهم = 72,000');
+  await p.click('[data-nmkgsave]'); await T.wait(4000);
+  const ins = T.calls.filter(c => c.fn === 'saveContractPayment' && !c.err);
+  ck(ins.length === 4 && ins.every(c => c.args[0].contractId === 'K2' && c.args[0].amount === 18000), 'اتسجل 4 أقساط بـ saveContractPayment');
+  ck(await p.evaluate(() => !NMK.form && NMK.data && NMK.data.payments.length === 4 && NMK.data.unscheduledAmount < 0.01), 'الدفتر اتحدّث: 4 أقساط ومفيش باقي');
+  const pid = await p.evaluate(() => NMK.data.payments[0].paymentId);
+  await p.click('[data-nmkio="' + pid + '"]'); await p.click('[data-nmkie="' + pid + '"]'); await T.wait(300);
+  await p.fill('#nmk_iamt', '20000'); await p.click('[data-nmkgsave]'); await T.wait(2500);
+  const ed = T.calls.filter(c => c.fn === 'saveContractPayment').pop();
+  ck(ed.args[0].editId === pid && ed.args[0].amount === 20000 && !ed.err, 'تعديل القسط');
+  await p.click('[data-nmkpay="' + pid + '"]'); await T.wait(800);
+  ck(await p.evaluate(i => NMP && NMP.mode === 'hotel' && NMP.paymentId === i && +NMP.amount === 20000 && NMP.back === 'kinst', pid), '«سدّد القسط ده» ⇒ دفعة الفندق على القسط بالباقي');
+  await p.click('[data-nmpsave]'); await T.wait(2500);
+  ck(T.calls.some(c => c.fn === 'recordContractPaymentReceipt' && c.args[0].paymentId === pid && c.args[0].amount === 20000 && !c.err), 'الدفعة اتسجلت');
+  ck(await p.evaluate(() => !NMP && NMK && NMK.data && NMK.data.payments[0].status === 'تم السداد'), 'رجع للأقساط والقسط بقى مسدّد');
+  await p.evaluate(() => { window.__sh = []; const o = window._openReportPrintAndShare; window._openReportPrintAndShare = function(h, n) { window.__sh.push({ h, n }); return o.apply(this, arguments); }; });
+  await p.click('[data-nmkiprint]'); await T.wait(300);
+  ck(await p.evaluate(() => { const x = window.__sh[0]; const ok = x && /أقساط العقد/.test(x.h) && /K2/.test(x.h) && document.getElementById('ReportShare_Modal').classList.contains('open'); document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); return ok; }), 'أقساط العقد: طباعة/حفظ/مشاركة');
+  const pid2 = await p.evaluate(() => NMK.data.payments[3].paymentId);
+  await p.click('[data-nmkio="' + pid2 + '"]'); await p.click('[data-nmkid="' + pid2 + '"]'); await T.wait(300); await p.click('#confirmDialogYes'); await T.wait(2500);
+  ck(T.calls.some(c => c.fn === 'deleteContractPayment' && c.args[0] === pid2 && !c.err), 'حذف القسط');
+  await p.click('[data-nmkix]'); await T.wait(200);
+  ck(await p.evaluate(() => !/[٠-٩]/.test(document.getElementById('nm_root').innerText) && document.documentElement.scrollWidth <= 392), 'أرقام لاتيني ومفيش سحب بالعرض');
+  ck(T.errors.length === 0, 'لا أخطاء JavaScript' + (T.errors.length ? ': ' + T.errors.slice(0, 2).join(' | ') : ''));
+  await T.close();
+  // ── مستخدم عرض العقود بس ──
+  T = await start(Object.assign({ browser, seedMore }, M)); p = T.page;
+  await p.evaluate(() => localStorage.setItem('ha_ui_v1', 'new'));
+  await T.login('cv'); await T.wait(2500);
+  await p.click('[data-nmbn="M"]'); await T.wait(300); await p.click('[data-nmgoscr="K"]'); await T.wait(2000);
+  ck(await p.evaluate(() => NM.k.list.length === 2 && !document.querySelector('[data-nmknew]') && !document.querySelector('[data-nmki]')), 'cv: العقود من غير «＋ عقد» ولا الأقساط');
+  await p.click('[data-nmkd="K1"]'); await T.wait(800);
+  ck(await p.evaluate(() => !document.querySelector('[data-nmkedit]') && !document.querySelector('[data-nmksup]') && !document.getElementById('nmk_fin')), 'cv: التفاصيل من غير تعديل ولا إضافي ولا مالي');
+  ck(!T.calls.some(c => c.fn === 'getContractPayments'), 'cv: ما اتطلبش أي بيانات مالية');
+  ck(T.errors.length === 0, 'cv: لا أخطاء JavaScript');
+  await T.close();
+  T = await start(Object.assign({ browser }, M)); p = T.page;
+  await p.evaluate(() => localStorage.setItem('ha_ui_v1', 'new'));
+  await T.login('view'); await T.wait(2500); await p.click('[data-nmbn="M"]'); await T.wait(300);
+  ck(await p.evaluate(() => !document.querySelector('[data-nmgoscr="K"]')), 'view: العقود مش ظاهرة');
+  await T.close(); await browser.close(); R.done();
+})().catch(e => { console.error('FAIL', e); process.exit(1); });

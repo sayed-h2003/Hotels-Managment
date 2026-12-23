@@ -35,12 +35,18 @@ const seedMore = E => {
   ck(await p.evaluate(() => document.querySelectorAll('#nm_main svg rect').length === NM.fr.data.months.length * 2 && !!document.querySelector('#nm_main svg path')), 'الرسم: عمودين لكل شهر وخط الربح، من غير مكتبة خارجية');
   await p.click('[data-nmfrv="d"]'); await T.wait(2500);
   ck(await p.evaluate(() => NM.fr.ds && document.querySelectorAll('[data-nmdsm]').length === NM.fr.ds.months.length && document.querySelectorAll('.nm-dsr:not(.h)').length > 0), 'البيان اليومي: الشهور وآخر شهر مفتوح بأيامه');
+  await p.evaluate(() => { window.__sh = []; const o = window._openReportPrintAndShare; window._openReportPrintAndShare = function(h, n) { window.__sh.push({ h, n }); return o.apply(this, arguments); }; });
+  const lastShare = () => p.evaluate(() => { const x = window.__sh[window.__sh.length - 1]; document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); return x ? { n: x.n, h: x.h, open: true } : null; });
+  await p.click('[data-nmdsprint]'); await T.wait(2500);
+  const dsh = await lastShare();
+  ck(dsh && /البيان اليومي/.test(dsh.h) && /فندق النور/.test(dsh.h) && (dsh.h.match(/<tr>/g) || []).length > 20 && /^البيان_اليومي_/.test(dsh.n), 'البيان اليومي: زرار طباعة/حفظ/مشاركة بكل أيام الفترة (حتى الشهور المقفولة)');
   await p.click('[data-nmdsm="0"]'); await T.wait(2000);
   ck(await p.evaluate(() => NM.fr.dsOpen[0] && NM.fr.ds.months[0].days.length > 0), 'فتح شهر قديم ⇒ أيامه من getDailyStatementMonthDetail');
   await p.click('[data-nmfrh="' + fr.hotels[1] + '"]'); await T.wait(3000);
   ck(await p.evaluate(h => NM.fr.hotel === h && NM.fr.ds && NM.fr.ds.months.length > 0, fr.hotels[1]), 'تغيير الفندق ⇒ البيان اليومي بتاع الفندق التاني');
   await p.click('[data-nmfrv="m"]'); await T.wait(300);
   await p.click('[data-nmfrprint]'); await T.wait(600);
+  ck(await p.evaluate(() => document.getElementById('ReportShare_Modal').classList.contains('open')), 'التقرير المالي: نافذة «طباعة / حفظ PDF / مشاركة»');
   ck(T.errors.length === 0, 'الطباعة / PDF من غير أخطاء');
   await p.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); });
   // ── الحسابات ──
@@ -56,6 +62,9 @@ const seedMore = E => {
   await p.fill('#nm_accq', 'مجموعة'); await T.wait(200);
   ck(await p.evaluate(() => document.querySelectorAll('#nm_accl .nm-box').length === 1), 'البحث بالاسم فوري');
   await p.fill('#nm_accq', ''); await p.click('[data-nmacct="collection"]'); await T.wait(2000);
+  await p.click('[data-nmaccprint]'); await T.wait(300);
+  const ash = await lastShare();
+  ck(ash && /ملخص الحسابات/.test(ash.h) && /جهة أ/.test(ash.h) && /جهة ب/.test(ash.h) && /الإجمالي \(2\)/.test(ash.h), 'الحسابات: طباعة/حفظ/مشاركة الملخص');
   // الكشف
   await p.click('[data-nmstm="COL-1"]'); await T.wait(2000);
   const st = J(T.E.fresh().api(tk, 'getAccountStatement', 'collection', 'COL-1', 'admin', '', '', ''));
@@ -63,6 +72,9 @@ const seedMore = E => {
   await p.click('[data-nmsf="p"]'); await T.wait(200);
   ck(await p.evaluate(() => document.querySelectorAll('#nms_body .nm-mv.b').length === 0), 'شريحة «الدفعات» بتخفي الحجوزات');
   await p.click('[data-nmsf="all"]');
+  await p.click('[data-nmsprint]'); await T.wait(300);
+  const ssh = await lastShare();
+  ck(ssh && /كشف حساب/.test(ssh.h) && /جهة أ/.test(ssh.h) && /^كشف_حساب_جهة_أ$/.test(ssh.n), 'كشف الحساب: طباعة/حفظ/مشاركة');
   // دفعة جديدة + إيصال
   await p.click('[data-nmspay]'); await T.wait(600);
   ck(await p.evaluate(() => NMP && NMP.mode === 'party' && NMP.back === 'stmt' && !!document.querySelector('[data-nmpamt]') && document.querySelectorAll('[data-nmpm]').length === 5 && !!document.getElementById('nmp_dual')), 'نموذج الدفعة: اقتراحات المبلغ، طريقة السداد شرايح، ودفعة مزدوجة');
@@ -121,6 +133,8 @@ const seedMore = E => {
   await p.fill('#nmp_amt', '1000'); await p.click('[data-nmpsave]'); await T.wait(2500);
   ck(T.calls.some(c => c.fn === 'recordContractPaymentReceipt' && c.args[0].amount === 1000 && !c.err), 'دفعة فندق من غير أطراف ⇒ recordContractPaymentReceipt');
   await p.click('[data-nmhprint]'); await T.wait(500);
+  const hsh = await lastShare();
+  ck(hsh && /الأقساط والدفعات/.test(hsh.h) && /فندق_النور/.test(hsh.n), 'دفتر الأقساط: طباعة/حفظ/مشاركة');
   await p.evaluate(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); });
   await p.click('[data-nmhx]'); await T.wait(200);
   ck(await p.evaluate(() => /[٠-٩]/.test(document.getElementById('nm_root').innerText) === false), 'كل الأرقام لاتيني');
