@@ -4963,7 +4963,7 @@ function getWaitlist(currentUser) { _apiGuard_();
     var perms=getUserPermissions(currentUser, role);
     canViewFinance = !!(perms.availability_finance && perms.availability_finance.canView);
   }
-  var out=[];
+  var out=[], _wlPre=null; // V4.06 — المتاح ليلة بليلة للطلبات المفتوحة (قراءة واحدة للشيتين)
   for (var i=1; i<data.length; i++) {
     var row=data[i];
     if (!row[0]||row[12]===true) continue;
@@ -4977,8 +4977,13 @@ function getWaitlist(currentUser) { _apiGuard_();
       checkIn:_fmtDate_(ci,tz,"dd/MM/yyyy"), checkOut:_fmtDate_(co,tz,"dd/MM/yyyy"),
       roomCount:row[6], notes:row[8]||"", status:row[9],
       createdBy:row[10], createdAt:_fmtDate_(row[11] instanceof Date?row[11]:new Date(row[11]),tz,"dd/MM/yyyy HH:mm"),
-      lastEditSummary:row[13]||""
+      lastEditSummary:row[13]||"",
+      checkInIso:_fmtDate_(ci,tz,"yyyy-MM-dd"), checkOutIso:_fmtDate_(co,tz,"yyyy-MM-dd"), collectionAccountId:String(row[3]||"")
     };
+    if (row[9]!=="تم التحويل" && row[9]!=="ملغى" && hotelMap[row[1]]) {
+      try { if (!_wlPre) _wlPre = { contractsData: _getSheetValues_("Contracts_Master"), bookingsData: _getSheetValues_("Bookings_Master") };
+        obj.nightsAvail = _getNightlyAvailability_(row[1], ci, co, null, _wlPre).map(function(n){ return n.available; }); } catch(eN) {}
+    }
     if (canViewFinance) obj.salePrice = row[7];
     out.push(obj);
   }
@@ -5191,6 +5196,9 @@ function editWaitlistEntry(obj, currentUser) { _apiGuard_();
     var newClient = String(obj.clientName||"").trim();
     var newCheckIn = new Date(obj.checkIn), newCheckOut = new Date(obj.checkOut);
     var newRoomCount = parseFloat(obj.roomCount)||0, newSalePrice = parseFloat(obj.salePrice)||0;
+    // V4.06 — اللي ما عندوش صلاحية الجانب المالي ما بيشوفش السعر، فكان التعديل بيصفّره. السعر يفضل زي ما هو لو مش مبعوت أو المستخدم مش مالي
+    var _role = _getUserRole_(currentUser), _fin = _role==="Admin"; if (!_fin) { var _pp = getUserPermissions(currentUser, _role); _fin = !!(_pp.availability_finance && _pp.availability_finance.canView); }
+    if (!_fin || obj.salePrice===undefined || obj.salePrice===null) newSalePrice = parseFloat(data[i][7])||0;
     var newNotes = String(obj.notes||"").trim();
     // V3.65 — كان التعديل يكتب تواريخ غير صالحة/معكوسة وأعداداً صفرية بلا أي فحص
     if (isNaN(newCheckIn.getTime())||isNaN(newCheckOut.getTime())||newCheckOut<=newCheckIn) throw new Error("تواريخ غير صحيحة: الخروج يجب أن يكون بعد الدخول.");
@@ -6008,7 +6016,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V4.05";
+var APP_VERSION = "V4.06";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
