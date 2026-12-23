@@ -6008,7 +6008,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V4.04";
+var APP_VERSION = "V4.05";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
@@ -6451,6 +6451,8 @@ function getAppBootstrap(username, fullName, opts) { _apiGuard_();
   _lap_("boot:hotelsRanges");
   try { out.collectionAccounts = _getCollectionAccountsCached_(); } catch(e4) {}
   try { out.contractMonths = getContractMonthsByHotel(username); } catch(e5) {}
+  // V4.05 — تصحيحات التقويم الهجري (إعدادات البرنامج) للسنة الحالية وحواليها، عشان المتصفح يعرض نفس الهجري بتاع الخادم بالظبط
+  try { var hy = _gregorianToHijriRaw_(new Date()).year, hc = {}; for (var y = hy - 1; y <= hy + 2; y++) { var cy = _getHijriCorrections_(y); if (cy && Object.keys(cy).length) hc[y] = cy; } out.hijriCorr = hc; } catch(e6) {}
   _lap_("boot:collMonths");
   return out;
   } catch(e) { _logError_(_fn, e); throw e; }

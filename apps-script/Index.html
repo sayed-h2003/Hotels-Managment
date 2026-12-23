@@ -822,6 +822,14 @@ body.nm-old-tmp .nm-back { display:block; }
 .nm-chkr { gap:10px; margin-top:8px; min-height:44px; } .nm-chkr input { width:22px; height:22px; flex:none; }
 .nm-upl { position:absolute; inset-inline:12px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:5; display:none; background:var(--nm-card); border-radius:14px; padding:8px 12px; box-shadow:0 6px 20px rgba(0,0,0,.18); }
 .nm-upl.on { display:block; }
+/* V4.05 — الهجري */
+#nm_root .nm-dtf { height:auto; min-height:48px; padding-block:5px; }
+.nm-hj { display:block; font-size:11.5px; font-weight:600; color:var(--nm-mut); line-height:1.3; }
+.nm-hjl { flex-basis:100%; font-size:12px; font-weight:600; color:var(--nm-mut); }
+.nm-hjc { font-size:10px; font-weight:600; color:var(--nm-mut); white-space:nowrap; }
+.nm-ct span small, .nm-dgd button small { display:block; font-size:9.5px; font-weight:600; opacity:.65; line-height:1; }
+#nm_dpk .nm-dgd button, .nm-dgd button { height:46px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; }
+.nm-dphj { text-align:center; margin:-2px 0 6px; }
 /* V4.04 — العقود */
 .nm-ktl { height:8px; border-radius:6px; background:var(--nm-soft); position:relative; margin:8px 0 2px; overflow:hidden; }
 .nm-ktl i { position:absolute; inset-block:0; inset-inline-start:0; background:var(--nm-secM); border-radius:6px; }
@@ -3126,6 +3134,12 @@ function _nmDiff_(a, b) { var p = a.split('-'), q = b.split('-'); return Math.ro
 var _NM_DN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 function _nmDm_(iso) { return iso ? (+iso.slice(8) + '/' + +iso.slice(5, 7)) : '—'; }
 function _nmDfull_(iso) { if (!iso) return '—'; var p = iso.split('-'); return _NM_DN[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] + ' ' + _nmDm_(iso); }
+// V4.05 — الهجري (حسب تصحيحات الإعدادات) في التصميم الجديد
+function _nmHj_(iso) { if (!iso) return null; var p = iso.split('-'); return gregorianToHijriJS(new Date(+p[0], +p[1] - 1, +p[2])); }
+function _nmH_(iso) { var h = _nmHj_(iso); return h ? h.day + ' ' + h.monthName : ''; }
+function _nmHf_(iso) { var h = _nmHj_(iso); return h ? h.day + ' ' + h.monthName + ' ' + h.year + 'هـ' : ''; }
+function _nmHr_(a, b) { var x = _nmHj_(a), y = _nmHj_(b); if (!x || !y) return _nmHf_(a || b); return x.day + (x.month === y.month ? '' : ' ' + x.monthName) + (x.year === y.year ? '' : ' ' + x.year) + ' ← ' + y.day + ' ' + y.monthName + ' ' + y.year + 'هـ'; }
+function _nmHmon_(Y, M) { var a = gregorianToHijriJS(new Date(Y, M, 1)), b = gregorianToHijriJS(new Date(Y, M + 1, 0)); return a.monthName + (a.year !== b.year ? ' ' + a.year : '') + ' – ' + b.monthName + ' ' + b.year + 'هـ'; }
 function _nmDmy_(iso) { return iso ? iso.slice(8) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; }
 function _nmN_(n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US'); }
 // ── الصلاحيات (نفس صلاحيات البرنامج) ──
@@ -3341,7 +3355,7 @@ function _nmCard_(b) {
     + '<div class="nm-bk" data-nmopen="' + _nmA_(b.bookingId) + '"' + (sw.length ? ' data-nmswipe' : '') + '>' + (hasMenu ? '<button type="button" class="nm-more" data-nmmenu="' + _nmA_(b.bookingId) + '" aria-label="إجراءات الحجز ' + _nmA_(b.bookingId) + '">⋯</button>' : '')
     + '<div class="nm-row" style="padding-inline-end:38px;align-items:flex-start;"><div class="nm-grow"><div class="k">#' + _nmE_(b.bookingId) + (b.manager ? ' · ' + _nmE_(b.manager) : '') + '</div><div class="c">' + _nmE_(b.clientName) + '</div></div>' + _nmPill_(b) + '</div>'
     + '<div class="h">' + _nmE_(b.hotelName) + ' · ' + Math.abs(Number(b.roomCount) || 0) + ' غرفة</div>'
-    + '<div class="nm-dates"><span>' + _nmDfull_(b.checkInIso) + '</span><span>←</span><span>' + _nmDfull_(b.checkOutIso) + '</span><span class="n">' + _nmE_(b.nights) + ' ليلة</span></div>'
+    + '<div class="nm-dates"><span>' + _nmDfull_(b.checkInIso) + '</span><span>←</span><span>' + _nmDfull_(b.checkOutIso) + '</span><span class="n">' + _nmE_(b.nights) + ' ليلة</span><small class="nm-hjl">' + _nmHr_(b.checkInIso, b.checkOutIso) + '</small></div>'
     + money + (fl ? '<div class="nm-flags">' + fl + '</div>' : '') + '</div></div>';
 }
 function _nmScrM_() {
@@ -3377,12 +3391,12 @@ function nmDetail(id) {
   if (b._pending) { showToast('الحجز لسه بيتحفظ، ثواني.', 'info'); return; } // V3.98
   var fin = _nmCan_('sale');
   var kv = '<dt>الفندق</dt><dd>' + _nmE_(b.hotelContractLabel || b.hotelName) + '</dd>'
-    + '<dt>الدخول</dt><dd>' + _nmDfull_(b.checkInIso) + ' · ' + _nmDmy_(b.checkInIso) + '</dd><dt>الخروج</dt><dd>' + _nmDfull_(b.checkOutIso) + ' · ' + _nmDmy_(b.checkOutIso) + '</dd>'
+    + '<dt>الدخول</dt><dd>' + _nmDfull_(b.checkInIso) + ' · ' + _nmDmy_(b.checkInIso) + '<small class="nm-hj">' + _nmHf_(b.checkInIso) + '</small></dd><dt>الخروج</dt><dd>' + _nmDfull_(b.checkOutIso) + ' · ' + _nmDmy_(b.checkOutIso) + '<small class="nm-hj">' + _nmHf_(b.checkOutIso) + '</small></dd>'
     + '<dt>الغرف</dt><dd>' + Math.abs(Number(b.roomCount) || 0) + ' غرفة · ' + _nmE_(b.nights) + ' ليلة</dd>'
     + (b.collectionAccount ? '<dt>حساب التحصيل</dt><dd>' + _nmE_(b.collectionAccount) + '</dd>' : '')
     + (b.manager ? '<dt>مسؤول الحجز</dt><dd>' + _nmE_(b.manager) + '</dd>' : '')
     + (b.confType ? '<dt>نوع التأكيد</dt><dd>' + (/^Tent/i.test(b.confType) ? 'مبدئي (Tentative)' : 'نهائي (Definite)') + '</dd>' : '')
-    + (b.optionIso ? '<dt>الأوبشن</dt><dd>' + _nmDmy_(b.optionIso) + '</dd>' : '')
+    + (b.optionIso ? '<dt>الأوبشن</dt><dd>' + _nmDmy_(b.optionIso) + '<small class="nm-hj">' + _nmHf_(b.optionIso) + '</small></dd>' : '')
     + (b.notes ? '<dt>ملاحظات</dt><dd>' + _nmE_(b.notes) + '</dd>' : '')
     + (b.lastEditSummary && _nmCan_('hist') ? '<dt>آخر تعديل</dt><dd style="font-weight:600;">' + _nmE_(_translateUsernamesInText(b.lastEditSummary)) + '</dd>' : '');
   var money = fin && b.bookingValue != null && _nmLive_(b) ? '<div class="nm-bigm"><div><span>سعر الليلة</span><b>' + _nmN_(b.salePrice) + '</b></div><div><span>' + (_nmIsBuy_(b) ? 'قيمة الشراء' : 'قيمة الحجز') + '</span><b style="color:var(--nm-ok)">' + _nmN_(Math.abs(b.bookingValue)) + '</b></div></div>' : '';
@@ -3766,7 +3780,7 @@ var _NM_MO = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو'
 var _NM_DPL = { nmf_ci: 'تاريخ الدخول', nmf_co: 'تاريخ الخروج', nmf_pay: 'ميعاد السداد', nm_afrom: 'الدخول من', nm_ato: 'الدخول إلى', nm_avfrom: 'بداية الفترة' };
 function _nmDpField_(id, v, label) {
   return '<input type="hidden" id="' + id + '" value="' + _nmA_(v || '') + '"><button type="button" class="nm-inp nm-dtf" data-nmdp="' + id + '"' + (label ? ' aria-label="' + _nmA_(label) + '"' : '') + '>'
-    + (label ? '<span>' + _nmE_(label) + ' <span dir="ltr">' + _nmDmy_(v) + '</span></span>' : v ? '<span dir="ltr">' + _nmDmy_(v) + '</span>' : '<span class="ph0" dir="ltr">dd/mm/yyyy</span>') + '<span aria-hidden="true">📅</span></button>';
+    + (label ? '<span>' + _nmE_(label) + ' <span dir="ltr">' + _nmDmy_(v) + '</span>' + (v ? '<small class="nm-hj">' + _nmHf_(v) + '</small>' : '') + '</span>' : v ? '<span><span dir="ltr">' + _nmDmy_(v) + '</span><small class="nm-hj">' + _nmHf_(v) + '</small></span>' : '<span class="ph0" dir="ltr">dd/mm/yyyy</span>') + '<span aria-hidden="true">📅</span></button>';
 }
 var NMDP = null;
 function nmDpOpen(id) {
@@ -3785,13 +3799,13 @@ function _nmDpRender_() {
   for (i = 0; i < st; i++) g += '<span></span>';
   for (i = 1; i <= dim; i++) {
     var s2 = D.y + '-' + String(D.m + 1).padStart(2, '0') + '-' + String(i).padStart(2, '0'), w = new Date(D.y, D.m, i).getDay();
-    g += '<button type="button" class="' + (w === 5 || w === 6 ? 'we ' : '') + (s2 === T ? 'today ' : '') + (s2 === cur ? 'sel ' : '') + (ci && co && s2 > ci && s2 < co ? 'rg' : '') + '" data-nmdpd="' + s2 + '">' + i + '</button>';
+    g += '<button type="button" class="' + (w === 5 || w === 6 ? 'we ' : '') + (s2 === T ? 'today ' : '') + (s2 === cur ? 'sel ' : '') + (ci && co && s2 > ci && s2 < co ? 'rg' : '') + '" data-nmdpd="' + s2 + '">' + i + '<small>' + _nmHj_(s2).day + '</small></button>';
   }
   var ys = []; for (var y = D.y - 1; y <= D.y + 2; y++) ys.push(y);
   o.innerHTML = '<div class="nm-grab"></div><div class="nm-dpt">' + (_NM_DPL[D.id] || 'التاريخ') + (D.id === 'nmf_co' && ci ? ' · الدخول ' + _nmDmy_(ci) : '') + '</div>'
     + '<div class="nm-dph"><button type="button" data-nmdpn="-1" aria-label="الشهر اللي قبله">‹</button><select class="mo" id="nm_dpm" aria-label="الشهر">' + _NM_MO.map(function(n, k) { return '<option value="' + k + '"' + (k === D.m ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>'
     + '<select id="nm_dpy" aria-label="السنة">' + ys.map(function(y) { return '<option' + (y === D.y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select><button type="button" data-nmdpn="1" aria-label="الشهر اللي بعده">›</button></div>'
-    + '<div class="nm-dgd">' + g + '</div><div class="nm-dpf"><button type="button" class="nm-btn" data-nmdpt>اليوم</button>' + (D.id === 'nmf_ci' || D.id === 'nmf_co' || D.id === 'nm_avfrom' ? '' : '<button type="button" class="nm-btn" data-nmdpc>مسح</button>') + '<button type="button" class="nm-btn p" data-nmdpx>إغلاق</button></div>';
+    + '<div class="nm-sub nm-dphj">' + _nmHmon_(D.y, D.m) + ' · الرقم الصغير = اليوم الهجري</div><div class="nm-dgd">' + g + '</div><div class="nm-dpf"><button type="button" class="nm-btn" data-nmdpt>اليوم</button>' + (D.id === 'nmf_ci' || D.id === 'nmf_co' || D.id === 'nm_avfrom' ? '' : '<button type="button" class="nm-btn" data-nmdpc>مسح</button>') + '<button type="button" class="nm-btn p" data-nmdpx>إغلاق</button></div>';
   o.classList.add('on');
 }
 function _nmDpPick_(v) {
@@ -3883,7 +3897,7 @@ function _nmAvBody_() {
   if (!A.data) return '<div class="nm-empty">جاري حساب التوافر...</div>';
   var h = _nmAvH_(); if (!h) return '<div class="nm-empty">مفيش فنادق متاحة لك في الفترة دي.</div>';
   var end = _nmAdd_(A.from, A.n);
-  return '<p class="nm-sub" style="margin:4px 14px 8px;">' + _nmDfull_(A.from) + ' لحد ' + _nmDfull_(end) + ' · ' + A.n + ' ليلة</p>'
+  return '<p class="nm-sub" style="margin:4px 14px 8px;">' + _nmDfull_(A.from) + ' لحد ' + _nmDfull_(end) + ' · ' + A.n + ' ليلة<br>' + _nmHr_(A.from, end) + '</p>'
     + ({ chart: _nmAvChart_, sum: _nmAvSum_, grid: _nmAvGrid_, gaps: _nmAvGaps_ }[A.view] || _nmAvChart_)(h)
     + (_nmCan_('add') ? '<div style="padding:12px;"><button type="button" class="nm-btn g" style="width:100%;" data-nmavbk="' + _nmA_(h) + '|' + A.from + '|' + end + '|1">احجز في ' + _nmE_(h) + ' للفترة دي</button></div>' : '');
 }
@@ -3900,9 +3914,9 @@ function _nmAvChart_(h) {
       var d = Y + '-' + String(M + 1).padStart(2, '0') + '-' + String(dd).padStart(2, '0'), x = _nmAvDay_(h, d);
       if (!x) { g += '<span class="nm-ct pad"><span>' + dd + '</span><b>—</b></span>'; continue; }
       var k = x.a <= 0 ? 'full' : x.a <= 5 ? 'low' : '', inP = d >= A.from && d < pEnd;
-      g += '<button type="button" class="nm-ct ' + k + (inP ? ' inp' : '') + (d === sel ? ' sel' : '') + '" data-nmavd="' + d + '" aria-label="ليلة ' + _nmDm_(d) + ': متاح ' + x.a + '"><span>' + dd + '</span><b>' + x.a + '</b></button>';
+      g += '<button type="button" class="nm-ct ' + k + (inP ? ' inp' : '') + (d === sel ? ' sel' : '') + '" data-nmavd="' + d + '" aria-label="ليلة ' + _nmDm_(d) + ' (' + _nmH_(d) + '): متاح ' + x.a + '"><span>' + dd + '<small>' + _nmHj_(d).day + '</small></span><b>' + x.a + '</b></button>';
     }
-    return '<div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 14px 6px;' + (ym !== months[0] ? 'margin-top:12px;' : '') + '"><b>' + _NM_MO[M] + ' ' + Y + ' · ' + _nmE_(h) + '</b><span class="nm-sub">الرقم = المتاح</span></div><div class="nm-ctg">' + g + '</div>';
+    return '<div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 14px 6px;' + (ym !== months[0] ? 'margin-top:12px;' : '') + '"><b>' + _NM_MO[M] + ' ' + Y + ' · ' + _nmE_(h) + '<small class="nm-hj">' + _nmHmon_(Y, M) + '</small></b><span class="nm-sub">الرقم = المتاح</span></div><div class="nm-ctg">' + g + '</div>';
   }).join('');
   return out + '<div class="nm-legend"><span><i style="background:var(--nm-okS)"></i>أكتر من 5</span><span><i style="background:var(--nm-waS)"></i>1 لـ 5</span><span><i style="background:var(--nm-badS)"></i>مقفول أو أوفر</span><span><i style="border:2px dashed var(--nm-secM)"></i>الفترة</span></div>'
     + '<p class="nm-sub" style="margin:0 14px;">' + _nmAvCapNote_(h, months) + ' المس أي ليلة تشوف حجوزاتها.</p>';
@@ -3936,7 +3950,7 @@ function _nmAvSum_(h) {
 }
 function _nmAvGrid_() {
   var A = NM.av, days = _nmAvDays_();
-  return '<div class="nm-avgr"><table><thead><tr><th class="h">الفندق</th>' + days.map(function(d) { return '<th>' + _nmDs_(d) + '<br>' + _nmDm_(d) + '</th>'; }).join('') + '</tr></thead><tbody>'
+  return '<div class="nm-avgr"><table><thead><tr><th class="h">الفندق</th>' + days.map(function(d) { return '<th>' + _nmDs_(d) + '<br>' + _nmDm_(d) + '<br><small class="nm-hjc">' + _nmH_(d) + '</small></th>'; }).join('') + '</tr></thead><tbody>'
     + A.data.hotels.map(function(h) { return '<tr><td class="h"><b>' + _nmE_(h.hotel) + '</b></td>' + h.avail.map(function(f, k) { return '<td class="c ' + _nmAvLow_(f, h.cap[k] + h.bought[k]) + '" data-nmavg="' + _nmA_(h.hotel) + '|' + days[k] + '" role="button" tabindex="0">' + f + '</td>'; }).join('') + '</tr>'; }).join('')
     + '</tbody></table></div><p class="nm-sub" style="margin:6px 14px;">الرقم = الغرف الفاضية. اسحب يمين وشمال، والمس الخانة تشوف مين شاغلها.</p>';
 }
@@ -3953,7 +3967,7 @@ function _nmAvGaps_(h) {
 function nmAvNight(h, d) {
   var x = _nmAvDay_(h, d) || { cap: 0, a: 0 };
   var bs = _nmCan_('B') ? (NM.rows || []).filter(function(b) { return b.hotelName === h && _nmLive_(b) && !_nmIsBuy_(b) && b.checkInIso <= d && d < b.checkOutIso; }) : [];
-  nmOpenSheet(_nmShHead_('ليلة ' + _nmDfull_(d), _nmE_(h)) + '<div class="nm-shb">'
+  nmOpenSheet(_nmShHead_('ليلة ' + _nmDfull_(d), _nmE_(h) + ' · ' + _nmHf_(d)) + '<div class="nm-shb">'
     + '<div class="nm-flags" style="margin:0 0 10px;"><span class="nm-fl ' + (x.a <= 0 ? 'r' : x.a <= 3 ? 'y' : 'g') + '">متاح ' + x.a + ' من ' + x.cap + '</span></div>'
     + (_nmCan_('B') ? (bs.map(function(b) {
       return '<button type="button" class="nm-hc" data-nmopen="' + _nmA_(b.bookingId) + '"><div class="nm-row"><b class="nm-grow">#' + _nmE_(b.bookingId) + ' · ' + _nmE_(b.clientName) + '</b><span class="nm-st ' + _nmStCls_(b.status) + '">' + _nmE_(b.status) + '</span></div><div class="nm-sub">' + Math.abs(Number(b.roomCount) || 0) + ' غرفة · ' + _nmDm_(b.checkInIso) + ' ← ' + _nmDm_(b.checkOutIso) + (b.overCapacity ? ' · أوفر' : '') + '</div></button>';
@@ -5577,6 +5591,7 @@ function saveHijriCorrectionsSubmit() {
   });
   google.script.run.withSuccessHandler(function() {
     showToast('تم حفظ تصحيحات التقويم الهجري بنجاح.', 'success');
+    var m2 = JSON.parse(JSON.stringify(_hijriCorr || {})); m2[_hcCurrentYear] = corrections; _setHijriCorr_(m2); try { if (typeof nmActive === 'function' && nmActive()) nmRender(); } catch (eN) {}
     document.getElementById('HijriCorrection_Modal').classList.remove('open');
   }).withFailureHandler(function(e){ errEl.innerText = e.message||e; })
   .saveHijriMonthCorrections(_hcCurrentYear, corrections, sessionUser.username);
@@ -6963,6 +6978,7 @@ function _applyAppBootstrap() {
   setTimeout(function() { try { _pollAppState(true); } catch(e) {} }, 0);
   var _bootApply = function(boot) {
     boot = boot || {};
+    try { if (boot.hijriCorr && JSON.stringify(boot.hijriCorr) !== JSON.stringify(_hijriCorr)) { _setHijriCorr_(boot.hijriCorr); if (typeof nmActive === 'function' && nmActive()) nmRender(); } } catch (eHC) {}
     try {
       if (boot.prefs) { _cc.prefs = boot.prefs; _cc.prefsAuth = true; _ccPersistPrefs_(); try { _applyUiPrefs_(boot.prefs); } catch (eUP) {} } // تطبيق التفضيلات لا يُفشل بقية الإقلاع أبداً
       var u = sessionUser.username;
@@ -7675,7 +7691,18 @@ function _hijriTabularFallback_(date) {
 
 // يُحوّل تاريخاً ميلادياً إلى هجري باستخدام تقويم أم القرى الرسمي (عبر Intl.DateTimeFormat المدمج بالمتصفح)
 // مع رجوع تلقائي آمن للخوارزمية الحسابية التقليدية إن لم يدعم المتصفح تقويم أم القرى
+// V4.05 — تصحيحات بدايات الشهور الهجرية من إعدادات البرنامج (نفس قاعدة الخادم: إزاحة التاريخ بعدد الأيام ثم التحويل)
+var _hijriCorr = (function() { try { return JSON.parse(localStorage.getItem('ha_hijri_corr') || '{}') || {}; } catch (e) { return {}; } })();
+function _setHijriCorr_(m) { _hijriCorr = m || {}; _hijriMemo = {}; try { localStorage.setItem('ha_hijri_corr', JSON.stringify(_hijriCorr)); } catch (e) {} }
+var _hijriMemo = {};
 function gregorianToHijriJS(date) {
+  var k = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate(), hit = _hijriMemo[k];
+  if (hit) return { day: hit.day, month: hit.month, year: hit.year, monthName: hit.monthName };
+  var base = _gregorianToHijriRawJS_(date), c = _hijriCorr[base.year] || _hijriCorr[String(base.year)] || {}, off = parseInt(c[base.month] || c[String(base.month)], 10) || 0;
+  if (off) base = _gregorianToHijriRawJS_(new Date(date.getFullYear(), date.getMonth(), date.getDate() - off));
+  _hijriMemo[k] = base; return { day: base.day, month: base.month, year: base.year, monthName: base.monthName };
+}
+function _gregorianToHijriRawJS_(date) {
   try {
     var fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {day:'numeric', month:'numeric', year:'numeric'});
     var parts = fmt.formatToParts(date);
@@ -16137,7 +16164,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V4.04';
+var CLIENT_APP_VERSION = 'V4.05';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {
