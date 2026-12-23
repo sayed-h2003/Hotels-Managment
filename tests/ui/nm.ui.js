@@ -71,6 +71,18 @@ const cards = p => p.evaluate(() => Array.from(document.querySelectorAll('#nm_ro
   await p.evaluate(() => nmSetUi('new')); await T.wait(300);
   await p.reload(); await T.wait(2000);
   ck(await on(p), 'بعد إعادة الفتح: الجديد على طول');
+  // V4.01 — بعد كل تسجيل دخول على الموبايل: شاشة الاختيار تظهر والاختيار الأخير متعلّم
+  await p.evaluate(() => doLogout({ keepDevice: true, noServer: true })); await T.wait(800);
+  T.keepChooser = true; await T.login('admin'); await T.wait(1500);
+  ck(await p.evaluate(() => document.getElementById('nm_chooser').classList.contains('on') && document.querySelector('#nm_chooser [data-nmpick="new"]').getAttribute('aria-pressed') === 'true'), 'دخول تاني: شاشة الاختيار ظهرت و«الجديد» متعلّم (آخر اختيار)');
+  await p.click('[data-nmpick="old"]'); await p.click('[data-nmgo]'); await T.wait(800);
+  ck(!(await on(p)) && await p.evaluate(() => localStorage.getItem('ha_ui_v1')) === 'old', 'اختيار «الحالي» من شاشة الدخول يفتح الحالي');
+  await p.evaluate(() => doLogout({ keepDevice: true, noServer: true })); await T.wait(800);
+  await T.login('admin'); await T.wait(1500);
+  ck(await p.evaluate(() => document.getElementById('nm_chooser').classList.contains('on')), 'دخول تالت: الاختيار ظهر تاني');
+  await p.click('[data-nmpick="new"]'); await p.click('[data-nmgo]'); await T.wait(1500);
+  ck(await on(p) && await p.evaluate(() => /الحجوزات/.test(document.getElementById('nm_root').innerText)), 'اختيار «الجديد التجريبي» يعرض التصميم الجديد اللي شغالين عليه');
+  T.keepChooser = false;
   ck(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2), 'بلا تمرير أفقي');
   ck(T.errors.length === 0, 'لا أخطاء JavaScript (المدير)' + (T.errors.length ? ': ' + T.errors.slice(0, 2).join(' | ') : ''));
   await T.close();

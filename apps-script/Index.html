@@ -2986,6 +2986,7 @@ function doLogin() {
       _authKicked = false;
       sessionUser = res;
       _sesSave_(res); _snapSave_(res); // V3.93 — قبل enterApp (يحذف الإقلاع من الكائن)
+      window._nmAskUi = true; // V4.01 — كل تسجيل دخول على الموبايل: اختيار التصميم (الحالي أو الجديد التجريبي)
       enterApp();
       // إعادة الزر لحالته الطبيعية دائماً بعد نجاح الدخول (احتياطاً لأي عودة مستقبلية لشاشة الدخول)
       _resetLoginButton();
@@ -3040,7 +3041,7 @@ function nmActive() { return document.body.classList.contains('nm-on'); }
 function nmAfterLogin() {
   NM.pref = _nmPrefRead_();
   if (!_mIsOn()) { nmHide(); return; }
-  if (!NM.pref) { nmShowChooser(); return; }
+  if (!NM.pref || window._nmAskUi) { window._nmAskUi = false; if (NM.pref === 'new') { nmShow(); _nmWarm_(); } else nmHide(); nmShowChooser(); return; } // V4.01 — يتسأل بعد كل دخول، والاختيار الأخير متعلّم
   if (NM.pref === 'new') { nmShow(); _nmWarm_(); } else nmHide();
 }
 function nmShowChooser() {
@@ -14940,7 +14941,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V4.00';
+var CLIENT_APP_VERSION = 'V4.01';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {
