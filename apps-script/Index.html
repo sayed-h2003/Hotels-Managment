@@ -775,6 +775,35 @@ body.nm-old-tmp .nm-back { display:block; }
 .nm-selr .no { min-width:52px; height:40px; border-radius:10px; background:var(--nm-secL); color:var(--nm-sec); display:grid; place-items:center; font-weight:900; font-variant-numeric:tabular-nums; }
 .nm-stp2.sm button { width:40px; height:40px; font-size:19px; } .nm-stp2.sm input, .nm-stp2.sm span { width:44px; height:40px; display:grid; place-items:center; font-size:16px; font-weight:900; }
 
+/* ══════════ V3.99 — الدفعة 3: راحة الشكل الحالي على الموبايل ══════════ */
+/* مصفوفة الصلاحيات كانت بتوسّع الصفحة كلها (523 على شاشة 390) فالشريط السفلي يطلع برا: تتسحب جوه إطارها بس */
+body.m-view #permsRefWrap { overflow-x:auto !important; max-width:100%; }
+body.m-view #permsRefWrap table { width:max-content !important; min-width:100%; }
+body.m-view .screen > div, body.m-view .modal-body { min-width:0; }
+body.m-view .screen { overflow-x:clip; }
+/* صفوف الحقول في النوافذ والنماذج المضمَّنة: حقلين جنب بعض بحد أقصى، والتالت ينزل سطر (كان 3 مضغوطين والتاريخ مقصوص) */
+body.m-view .modal-body .form-row { flex-wrap:wrap !important; }
+body.m-view .modal-body .form-row > .form-group { flex:1 1 calc(50% - 4px) !important; min-width:0 !important; }
+body.m-view .modal-body .form-row > .form-group[style*="min-width"] { min-width:0 !important; }
+body.m-view .modal-body .form-row > .form-group:only-child, body.m-view .modal-body .form-row > .form-group[style*="flex:1;"] { flex-basis:100% !important; }
+/* الخط الصغير جداً (7–8pt ≈ 9–10 بكسل) بقى أقل حاجة 12 بكسل */
+body.m-view .screen [style*="font-size:6"], body.m-view .screen [style*="font-size:7"], body.m-view .screen [style*="font-size: 7"],
+body.m-view .modal-box [style*="font-size:6"], body.m-view .modal-box [style*="font-size:7"], body.m-view .modal-box [style*="font-size: 7"] { font-size:12px !important; }
+body.m-view .screen [style*="font-size:8pt"], body.m-view .modal-box [style*="font-size:8pt"] { font-size:12.5px !important; }
+body.m-view .hijri-hint, body.m-view .screen small { font-size:11.5px !important; }
+body.m-view .dash-upcoming-days, body.m-view .fig-label, body.m-view .bk-stat-label, body.m-view .bk-tot-l, body.m-view .pm-pill, body.m-view .pm-username, body.m-view .pm-status-active,
+body.m-view .mav-free, body.m-view .mav-free span, body.m-view .city-badge, body.m-view .ctype-badge, body.m-view .dash-kpi-tab, body.m-view .dash-lowocc-badge, body.m-view .rm-seg button, body.m-view .rm-note a, body.m-view .filter-chip, body.m-view .status-badge,
+body.m-view .screen td, body.m-view .screen th, body.m-view #Dashboard_Screen b { font-size:12px !important; }
+body.m-view .rm-seg button { min-height:38px; }
+/* أهداف اللمس: الأزرار والحقول 40 بكسل على الأقل */
+body.m-view .screen button.btn-secondary, body.m-view .screen button.btn-primary, body.m-view .screen button.btn-primary-dark, body.m-view .screen button.btn-danger,
+body.m-view .modal-box button.btn-secondary, body.m-view .modal-box button.btn-primary, body.m-view .modal-box button.btn-primary-dark { min-height:40px; }
+body.m-view .screen select, body.m-view .screen input[type=text], body.m-view .screen input[type=number], body.m-view .screen input[type=search] { min-height:40px; font-size:16px; }
+body.m-view .modal-box input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]), body.m-view .modal-box select, body.m-view .modal-box textarea { font-size:16px; } /* أقل من 16 بيخلي الآيفون يكبّر الصفحة */
+body.m-view input[type=checkbox], body.m-view input[type=radio] { min-width:20px; min-height:20px; }
+body.m-view label[style*="display:flex"] { line-height:1.55 !important; height:auto !important; }
+body.m-view .modal-box .custom-date-field input[type=text] { padding-left:4px !important; padding-right:6px !important; min-width:0; } /* التاريخ كان مقصوص (3/12 بدل 23/12) */
+body.m-view .modal-box .custom-date-field .dp-cal-btn { flex:0 0 36px; width:36px; padding:0; }
 /* V3.90 — الدفعة متعددة الأطراف */
 .pay-split-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0; }
 .pay-split-row select, .pay-split-row input { min-height:34px; font-size:8pt; }
@@ -2226,7 +2255,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
           <span style="font-weight:800;font-size:9pt;">📊 مصفوفة الصلاحيات المرجعية (كل المستخدمين)</span>
           <button onclick="loadPermsReferenceMatrix()" style="background:none;border:1px solid rgba(255,255,255,.4);border-radius:6px;color:#fff;font-size:7.5pt;padding:4px 10px;cursor:pointer;">🔄 تحديث</button>
         </div>
-        <div style="overflow-x:auto;max-height:60vh;">
+        <div id="permsRefWrap" style="overflow-x:auto;max-height:60vh;">
           <table id="permsRefMatrixTable" style="width:100%;border-collapse:collapse;font-size:7.3pt;white-space:nowrap;">
             <thead id="permsRefMatrixHead"></thead>
             <tbody id="permsRefMatrixBody">
@@ -13901,7 +13930,7 @@ function resetAsPaymentForm() {
   document.getElementById('asFormTitle').innerText = '➕ تسجيل دفعة مسدَّدة (ر.س)';
   var _cb2 = document.getElementById('as_cancel_edit_btn'); _cb2.style.display = ''; _cb2.innerText = 'إلغاء'; // V3.83 — زر إلغاء دائم (يُخفي النموذج)
   _asPartyFormShow_(false);
-  document.getElementById('as_dual_toggle_wrap').style.display = '';
+  document.getElementById('as_dual_toggle_wrap').style.display = 'flex'; // V3.99 — كانت '' فتضيع flex والنص يركب على بعضه
   document.getElementById('as_dual_toggle').checked = false;
   document.getElementById('as_dual_toggle').disabled = false;
   document.getElementById('as_dual_statement').value = '';
@@ -14565,7 +14594,7 @@ function showNotifBanner(state) {
   }
   banner.style.display = 'flex';
   var main = document.getElementById('Main_Application');
-  if (main) main.style.marginTop = (banner.offsetHeight+2) + 'px';
+  if (main) main.style.marginTop = (typeof _mIsOn === 'function' && _mIsOn()) ? '' : (banner.offsetHeight+2) + 'px'; // V3.99 — الموبايل: الهيدر بينزل تحت البانر لوحده، فالإزاحة كانت بتتكرر وتسيب فراغ
 }
 function hideNotifBanner() {
   var banner = document.getElementById('notif_permission_banner');
@@ -14876,7 +14905,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V3.98';
+var CLIENT_APP_VERSION = 'V3.99';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {
