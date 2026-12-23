@@ -2827,6 +2827,7 @@ var _CC_BOOT_FNS = { getUserPreference: 1, getDistinctHotelNames: 1, getCollecti
 var _CC_NONWRITE_RE = /^(get|poll|ping|flush|search|list|check|load|is|has|export|count|preview|validate|login|logout|mark|send)/;
 // V3.54 — كتابات قد تغيّر البيانات المرجعية (فنادق/تعاقدات/جهات تحصيل/صلاحيات). كتابة غيرها (مثل حفظ حجز) تُبطل
 // صفحات الحجوزات فقط بدل كل شيء — كان حفظ الحجز يعيد جلب أسماء الفنادق وجهات التحصيل بلا داعٍ
+var _CC_BK_WRITES = { saveBooking: 1, deleteBooking: 1, saveNusukAgreement: 1, deleteNusukAgreement: 1, saveBookingConfirmation: 1, clearOverCapacityFlag: 1, manuallyClearOverCapacityFlag: 1 }; // V4.08
 var _CC_REFDATA_WRITE_RE = /contract|hotel|collection|account|purge|restore|import|permission|allowed|user|role|backup|reset|migrat/i;
 var _cc = { data: {}, prefs: {}, prefsAuth: false, bootPending: false, waiters: [], gen: 0 };
 function _ccKey_(fn, args) { try { return fn + ':' + JSON.stringify(args); } catch(e) { return null; } }
@@ -2881,10 +2882,11 @@ function _ccLookupStale_(fn, args) {
   return (e && Date.now() - e.at < (e.dev ? _SES_MAX_MS : _CC_STALE_MAX_MS)) ? { value: _ccClone_(e.value), json: e.json } : null; // V3.93 — من الجهاز: حتى 24 ساعة (يُحدَّث فوراً)
 }
 // تغيير من مستخدم آخر: بيانات الشاشات تصبح "قديمة قابلة للعرض" (تُعرض ثم تُحدَّث)، والبقية تُحذف
-function _ccOnRemoteChange_() {
+function _ccOnRemoteChange_(keepFns) {
   _cc.gen++;
   Object.keys(_cc.data).forEach(function(k) {
     var fn = k.slice(0, k.indexOf(':'));
+    if (keepFns && keepFns[fn]) return; // V4.08 — اتحدّث بالتغييرات بس (طازج)
     if (_CC_SWR_FNS[fn]) _cc.data[k].at = Math.min(_cc.data[k].at, Date.now() - (_CC_TTL_BY_FN[fn] || _CC_TTL_MS) - 1); // منتهية الطزاجة لكن ضمن نافذة العرض
     else delete _cc.data[k];
   });
@@ -2902,7 +2904,12 @@ function _ccInvalidateWrite_(fn) {
   _cc.gen++;
   var hadModal = Object.keys(_cc.data).some(function(k) { return k.indexOf('getBookingModalBootstrap:') === 0; });
   if (_CC_REFDATA_WRITE_RE.test(fn)) _cc.data = {};
-  else Object.keys(_cc.data).forEach(function(k) { var f = k.slice(0, k.indexOf(':')); if (_CC_SWR_FNS[f] || f === 'getBookingModalBootstrap') delete _cc.data[k]; });
+  else Object.keys(_cc.data).forEach(function(k) {
+    var f = k.slice(0, k.indexOf(':'));
+    // V4.08 — كتابة حجز ما بتغيّرش شاشة الصلاحيات، وقائمة الحجوزات بتترقّع (الحفظ + الفحص اللحظي) بدل تحميل الكل من جديد
+    if (_CC_BK_WRITES[fn] && (f === 'getUsersScreenData' || (f === 'getBookingsAll' && _bkAllMode === 'local' && _bkAll))) return;
+    if (_CC_SWR_FNS[f] || f === 'getBookingModalBootstrap') delete _cc.data[k];
+  });
   if (hadModal) _ccRefetchModalSoon_();
 }
 function _ccReleaseWaiters_() { var w = _cc.waiters; _cc.waiters = []; w.forEach(function(f) { try { f(); } catch(e) {} }); }
@@ -2979,7 +2986,7 @@ function _ccRecordHit_(fn) {
                 try { if (result && typeof result === 'object' && result._nq) { delete result._nq; _nqFlushSoon_(); } } catch(e) {}
                 try { _recordServerCallTiming_(ctx.fnName, performance.now() - ctx.t0, true, { reqBytes: ctx.reqBytes, result: result, bg: ctx.bg0 || document.hidden || ctx.epoch0 !== _perfHiddenEpoch }); } catch(e) {}
                 if (ctx.ccArgs) { try { if (ctx.ccGen === _cc.gen) _ccStore_(ctx.fnName, ctx.ccArgs, result); } catch(e) {} } // لا يُخزَّن رد قراءة سبقتها كتابة أثناء طيرانها
-                else if (ctx.fnName && ctx.fnName !== 'saveUserPreference' && !_CC_NONWRITE_RE.test(ctx.fnName)) { _ccInvalidateWrite_(ctx.fnName); _pfSchedule_(2500); try { nmRefreshSoon(); } catch (eNm) {} } // قراءة جرت أثناء الكتابة قد تحمل بيانات قديمة؛ ثم تُجدَّد الشاشات بالخلفية
+                else if (ctx.fnName && ctx.fnName !== 'saveUserPreference' && !_CC_NONWRITE_RE.test(ctx.fnName)) { _ccInvalidateWrite_(ctx.fnName); _pfBkOnly = !!_CC_BK_WRITES[ctx.fnName] && (_pfBkOnly !== false || !_pfTimer); _pfSchedule_(2500); try { nmRefreshSoon(); } catch (eNm) {} try { _rtBroadcast_(); } catch (eBc) {} } // قراءة جرت أثناء الكتابة قد تحمل بيانات قديمة؛ ثم تُجدَّد الشاشات بالخلفية
                 if (ctx.swrJson != null) { _swrBusy_(-1); var _same = false; try { _same = JSON.stringify(result) === ctx.swrJson; } catch(e) {} if (_same) return; } // V3.57 — نفس المعروض: لا إعادة رسم
                 if (typeof fn === 'function') fn(result);
               }]);
@@ -5806,7 +5813,7 @@ function nmBootLoad(force, cb) {
 function _nmWarm_() { try { nmBasisLoad(); nmBootLoad(); } catch (e) {} }
 
 // بعد أي حفظ/حذف حجز من النوافذ الحالية: القائمة تتحدث (البيانات من كاش الجهاز ثم الخادم)
-function nmRefreshSoon() { if (nmActive()) { setTimeout(nmLoadBookings, 600); NM.av.cache = {}; if (NM.rm) { if (NM.scr === 'R') setTimeout(function() { nmRmLoad(true); }, 600); else NM.rm.data = null; } } }
+function nmRefreshSoon() { if (nmActive()) { setTimeout(_rtKick_, 600); NM.av.cache = {}; /* V4.08 — كانت تحميل كامل للحجوزات بعد كل حفظ؛ دلوقتي فحص بيجيب اللي اتغير بس (أو تحميل كامل لو التغيير عام) */ if (NM.rm) { if (NM.scr === 'R') setTimeout(function() { nmRmLoad(true); }, 600); else NM.rm.data = null; } } }
 
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 // V3.93 — الدخول محفوظ على الجهاز + فتح فوري من آخر بيانات
@@ -7132,24 +7139,75 @@ function _checkAvailVersion() {
   if (!sessionUser) return;
   google.script.run.withSuccessHandler(_handleAvailVersion).withFailureHandler(function(){}).getAvailabilityVersion();
 }
-function _handleAvailVersion(v) {
+function _handleAvailVersion(v, bk) {
     if (_lastAvailVersion === null) { _lastAvailVersion = v; return; } // أول فحص: تسجيل الأساس فقط دون تحديث
     if (v !== _lastAvailVersion) {
       _lastAvailVersion = v;
-      _ccOnRemoteChange_(); // تغيير من مستخدم آخر (حجز/تعاقد): المرجعية تُحذف، وبيانات الشاشات تُعرض ثم تُحدَّث (V3.57)
-      try { // V3.58 — شاشة الحجوزات المفتوحة تُطابَق صامتاً (تظهر تعديلات الآخرين بلا إعادة فتح)
-        var _bkScr = document.getElementById('Bookings_Screen');
-        if (_bkScr && _bkScr.classList.contains('active-screen') && _bkAllMode === 'local') _bkReloadData_();
-      } catch(e) {}
+      // V4.08 — تحديث لحظي: الخادم بيبعت الحجوزات اللي اتغيرت بس فنرقّعها في كل الشاشات المفتوحة (كانت تحميل كامل
+      // للحجوزات عند كل تغيير، والتصميم الجديد ما كانش بيتحدّث خالص بتعديلات غيرك)
+      var applied = null; try { applied = (bk && !bk.full && bk.ids) ? _rtApplyDelta_(bk) : null; } catch (eD) { applied = null; }
+      if (applied) _ccOnRemoteChange_({ getBookingsAll: 1 });
+      else {
+        _ccOnRemoteChange_(); // تغيير من مستخدم آخر (حجز/تعاقد): المرجعية تُحذف، وبيانات الشاشات تُعرض ثم تُحدَّث (V3.57)
+        try { // V3.58 — شاشة الحجوزات المفتوحة تُطابَق صامتاً (تظهر تعديلات الآخرين بلا إعادة فتح)
+          var _bkScr = document.getElementById('Bookings_Screen');
+          if (_bkScr && _bkScr.classList.contains('active-screen') && _bkAllMode === 'local') _bkReloadData_();
+        } catch(e) {}
+        try { if (typeof NM !== 'undefined' && NM.rows) nmLoadBookings(); if (typeof NM !== 'undefined' && NM.basis) nmBasisLoad(true); if (typeof NM !== 'undefined' && NM.rm) { if (nmActive() && NM.scr === 'R') nmRmLoad(true); else NM.rm.data = null; } } catch (eN) {}
+      }
       invalidateScreenCache('Availability_Screen');
       var screenEl = document.getElementById('Availability_Screen');
       var hotelVal = document.getElementById('avail_hotel_select') ? document.getElementById('avail_hotel_select').value : '';
-      if (screenEl && screenEl.classList.contains('active-screen') && hotelVal) {
+      if (screenEl && screenEl.classList.contains('active-screen') && hotelVal && (!applied || applied.hotels[hotelVal])) {
         loadAvailabilityData();
         showToast('🔄 تم تحديث بيانات التوافر (تغييرات جديدة)', 'info');
       }
     }
 }
+// V4.08 — ترقيع التغييرات: الحجوزات (الشاشة الحالية + التصميم الجديد) وأساس التوافر على الجهاز. يرجّع الفنادق اللي اتأثرت.
+function _rtApplyDelta_(bk) {
+  var ids = (bk.ids || []).map(String), hot = {}, byId = {}, i, k;
+  (bk.rows || []).forEach(function(r) { byId[String(r.bookingId)] = r; });
+  var patch = function(arr) {
+    ids.forEach(function(id) {
+      var j = -1; for (k = 0; k < arr.length; k++) if (String(arr[k].bookingId) === id) { j = k; break; }
+      if (j > -1 && arr[j].hotelName) hot[arr[j].hotelName] = 1;
+      var r = byId[id];
+      if (r) { hot[r.hotelName] = 1; if (j > -1) arr[j] = r; else arr.unshift(r); }
+      else if (j > -1) arr.splice(j, 1);
+    });
+  };
+  if (bk.rows) {
+    if (_bkAllMode === 'local' && _bkAll) {
+      patch(_bkAll);
+      try { var u = sessionUser.username, prev = _cc.data[_ccKey_('getBookingsAll', [u])]; _ccStore_('getBookingsAll', [u], { total: _bkAll.length, tooLarge: false, rows: _bkAll, overcap: prev && prev.value ? prev.value.overcap : undefined }); } catch (eC) {}
+      var bs = document.getElementById('Bookings_Screen'); if (bs && bs.classList.contains('active-screen')) _bkRenderLocal_();
+    } else if (_bkAllMode === 'server') { var bs2 = document.getElementById('Bookings_Screen'); if (bs2 && bs2.classList.contains('active-screen')) _bkReloadData_(); }
+    if (typeof NM !== 'undefined' && NM.rows) patch(NM.rows);
+  }
+  if (bk.books && typeof NM !== 'undefined' && NM.basis && NM.basis.books) {
+    var B = NM.basis.books;
+    ids.forEach(function(id) {
+      var j = -1; for (i = 0; i < B.length; i++) if (String(B[i][4]) === id) { j = i; break; }
+      if (j > -1) hot[B[j][0]] = 1;
+      var t = bk.books[id] || null;
+      if (t) { hot[t[0]] = 1; if (j > -1) B[j] = t; else B.push(t); } else if (j > -1) B.splice(j, 1);
+    });
+    NM.av.cache = {}; try { _nmLsSet_('ha_avb_v1_', NM.basis); } catch (eL) {}
+  }
+  try {
+    if (typeof NM !== 'undefined') {
+      if (NM.rm) { if (nmActive() && NM.scr === 'R') nmRmLoad(true); else NM.rm.data = null; }
+      if (nmActive()) { if (NM.scr === 'B' && !NMF) nmRenderMain(); else if (NM.scr === 'V') _nmBasisChanged_(); else if (NMF && NMF.F.contractId) _nmBasisChanged_(); }
+    }
+  } catch (eR) {}
+  return { hotels: hot };
+}
+// V4.08 — فحص فوري (بعد حفظ عندي، أو حفظ من تبويب تاني على نفس الجهاز) بدل انتظار الدورة
+var _rtAgain = false, _rtBc = null;
+function _rtKick_() { if (!sessionUser) return; if (_appPollInFlight) { _rtAgain = true; return; } _pollAppState(false); }
+try { if (window.BroadcastChannel) { _rtBc = new BroadcastChannel('ha_rt_v1'); _rtBc.onmessage = function() { setTimeout(_rtKick_, 200); }; } } catch (eBc) {}
+function _rtBroadcast_() { try { if (_rtBc) _rtBc.postMessage({ t: Date.now() }); } catch (e) {} }
 
 // ═══════════════════════════════════════════════════════════════
 // v3.52 — نداء دوري موحَّد (pollAppState) بدل ثلاثة منفصلة: الإشعارات كل 15ث + نسخة التوافر كل 20ث +
@@ -7157,7 +7215,7 @@ function _handleAvailVersion(v) {
 // 30ث والتبويب ظاهر (~120/ساعة)، والإشعارات (~45 كيلوبايت) تُجلب فقط عند تغيّر رقم نسختها، وفي الخلفية
 // نبضة فقط كل 5 دقائق (عتبة "متصل" في الخادم 30 دقيقة، فيبقى المستخدم ظاهراً متصلاً).
 // ═══════════════════════════════════════════════════════════════
-var APP_POLL_MS = 30000;              // الفاصل والتبويب ظاهر
+var APP_POLL_MS = 10000;              // الفاصل والتبويب ظاهر (V4.08: كان 30 ث — التعديلات تظهر عند الكل خلال ثواني)
 var APP_POLL_HEARTBEAT_MS = 120000;   // النبضة والتبويب ظاهر
 var APP_POLL_BG_HEARTBEAT_MS = 300000;// النبضة والتبويب في الخلفية
 var APP_POLL_NOTIF_FORCE_MS = 300000; // جلب كامل إجباري للإشعارات كضمان (مثلاً بعد تعليم مقروء من تبويب آخر)
@@ -7165,7 +7223,7 @@ var _appPollTimer = null, _appPollInFlight = false, _lastVisiblePollAt = 0, _las
 
 // V3.76 — النبضة أهدأ وقت الخمول: بلا أي تفاعل من المستخدم لدقيقتين تصير كل دقيقة، ولعشر دقائق تصير كل دقيقتين
 // (كانت كل 30 ثانية طوال فتح التبويب — أكثر نداء متكرر بالنظام). أول تفاعل بعد خمول يفحص فوراً.
-var APP_POLL_IDLE1_AFTER_MS = 120000, APP_POLL_IDLE1_MS = 60000, APP_POLL_IDLE2_AFTER_MS = 600000, APP_POLL_IDLE2_MS = 120000;
+var APP_POLL_IDLE1_AFTER_MS = 120000, APP_POLL_IDLE1_MS = 20000, APP_POLL_IDLE2_AFTER_MS = 600000, APP_POLL_IDLE2_MS = 45000; // V4.08: كانت 60/120 ث
 var _lastUserActAt = Date.now();
 function _pollGapMs_() {
   var idle = Date.now() - _lastUserActAt;
@@ -7198,9 +7256,10 @@ function _pollAppState(force) {
   var wantNotifs = hidden ? false : ((force || now - _lastNotifFullAt >= APP_POLL_NOTIF_FORCE_MS) ? true : null);
   var wantRm = !hidden && typeof _rmDueWanted_ === 'function' && _rmDueWanted_(now); // V3.92 — تأكيد التسكين اليومي داخل نفس النداء الدوري (كل 10 دقائق)
   _appPollInFlight = true; if (!hidden) _lastVisiblePollAt = now; // نبضة الخلفية لا تُحسب فحصاً للإشعارات
+  var _rtDone = function() { if (_rtAgain) { _rtAgain = false; setTimeout(_rtKick_, 300); } };
   google.script.run.withSuccessHandler(function(r) {
     _appPollInFlight = false;
-    if (!r) return;
+    if (!r) { _rtDone(); return; }
     _checkServerVersion_(r.systemVersion); // V3.70
     if (wantHb) { _lastHeartbeatAt = now; if (r.activeUsers) _renderConnectedUsers(r.activeUsers); }
     if (r.notifications) {
@@ -7209,14 +7268,15 @@ function _pollAppState(force) {
       renderNotifBell(); _pushFreshNotifsToBrowser(_myNotifications);
     }
     if (r.notifVersion != null && (r.notifications || wantNotifs !== false)) _knownNotifVersion = r.notifVersion;
-    _handleAvailVersion(r.availVersion);
+    _handleAvailVersion(r.availVersion, r.bk);
+    _rtDone();
     if (wantRm && r.roomingDue !== undefined && typeof _rmDueApply_ === 'function') { _rmDueAt = now; _rmDueApply_(r.roomingDue); }
-  }).withFailureHandler(function() { _appPollInFlight = false; })
-  .pollAppState(sessionUser.username, sessionUser.fullName || sessionUser.username, _knownNotifVersion, wantHb, wantNotifs, wantRm);
+  }).withFailureHandler(function() { _appPollInFlight = false; _rtDone(); })
+  .pollAppState(sessionUser.username, sessionUser.fullName || sessionUser.username, _knownNotifVersion, wantHb, wantNotifs, wantRm, _lastAvailVersion);
 }
 // عند العودة للتبويب: فحص فوري (إن مرّ وقت كافٍ) بدل انتظار الدورة التالية
 document.addEventListener('visibilitychange', function() {
-  if (!document.hidden && _appPollTimer && Date.now() - _lastVisiblePollAt > 10000) _pollAppState(false);
+  if (!document.hidden && _appPollTimer && Date.now() - _lastVisiblePollAt > 3000) _pollAppState(false);
 });
 
 
@@ -8909,24 +8969,27 @@ function _prefetchMainScreens_() {
   // V3.59 — حزمتان متتاليتان: الشاشات الأساسية ثم "إعادة" شاشات فتحها المستخدم سابقاً (سجل التعديلات/نسك) + المستخدمون للمدير.
   if (!sessionUser) return;
   _pfLastRun = Date.now();
-  _pfEnqueue_(_pfMainReq_);
-  _pfEnqueue_(_pfSecondaryReq_);
+  var bkOnly = _pfBkOnly === true; _pfBkOnly = null;
+  _pfEnqueue_(function() { return _pfMainReq_(bkOnly); });
+  if (!bkOnly) _pfEnqueue_(_pfSecondaryReq_);
 }
-function _pfMainReq_() {
+// V4.08 — بعد حفظ حجز: نجدّد بس الشاشات اللي الحجز بيأثر فيها (المرجعيات والمستخدمين وإعادة الشاشات لأ) — نداء واحد بدل 3
+var _pfBkOnly = null;
+function _pfMainReq_(bkOnly) {
   var perms = sessionUser.permissions || {}, admin = String(sessionUser.role || '').toLowerCase() === 'admin';
   var can = function(id) { return admin || !!(perms[id] && perms[id].canView); };
   var u = sessionUser.username, req = {};
   var fresh = function(fn, args) { try { return !!_ccLookup_(fn, args); } catch(e) { return false; } };
   try {
     if (can('bookings')) {
-      if (!fresh('getBookingsAll', [u])) req.bookingsAll = true;
+      if (!fresh('getBookingsAll', [u]) && !(bkOnly && typeof nmActive === 'function' && nmActive() && NM.rows)) req.bookingsAll = true; // V4.08 — التصميم الجديد بيرقّع قائمته بنفسه
       if ((admin || _permCan('bookings', 'canAdd') || _permCan('bookings', 'canEdit')) && !fresh('getBookingModalBootstrap', [u, null])) req.bookingModal = true;
     }
     if (can('dashboard') && !fresh('getDashboardData', [u])) req.dashboard = true;
     if (can('contracts') && !fresh('getContracts', [u])) req.contracts = true;
     if (can('waitlist') && !fresh('getWaitlist', [u])) req.waitlist = true;
     if (can('accounts') && !fresh('getAccountsSummary', ['collection', u, '', '', ''])) req.accounts = { partyType: 'collection', hotel: '', fromIso: '', toIso: '' };
-    if (!fresh('getDistinctHotelNames', [u])) req.refs = true; // V3.68 — المرجعيات تُعاد مع الحزمة بعد مسحها
+    if (!bkOnly && !fresh('getDistinctHotelNames', [u])) req.refs = true; // V3.68 — المرجعيات تُعاد مع الحزمة بعد مسحها
     if (can('availability') && !req.refs) { var av = _avPrefetchTargets_(_avCurrentFocus_()); if (av.length) req.availability = av; }
   } catch(e) {}
   return req;
@@ -9251,12 +9314,11 @@ function _bkPatchLocal_(row, removeId) {
   else return false;
   var u = sessionUser.username, key = _ccKey_('getBookingsAll', [u]), prev = _cc.data[key];
   _ccStore_('getBookingsAll', [u], { total: _bkAll.length, tooLarge: false, rows: _bkAll, overcap: prev && prev.value ? prev.value.overcap : undefined });
-  _ccMarkStale_('getBookingsAll', [u]);
-  return true;
+  return true; // V4.08 — طازجة: أي تغيير تاني بيوصل بالفحص اللحظي (كانت تتعلّم قديمة فتتحمّل كلها تاني)
 }
 function _bkAfterSave_(res) {
   var active = document.getElementById('Bookings_Screen').classList.contains('active-screen');
-  if (res && res.row && _bkPatchLocal_(res.row)) { if (active) { _bkRenderLocal_(); _bkReloadData_(); } return; }
+  if (res && res.row && _bkPatchLocal_(res.row)) { if (active) _bkRenderLocal_(); _rtKick_(); return; } // V4.08 — كان يعيد تحميل كل الحجوزات بعد كل حفظ؛ الفحص اللحظي بيجيب أي تغيير تاني بس
   if (active) loadBookings();
 }
 function _bkGotoPage(p) { _bkPage = p; _bkLoadCurrentPage(); }
@@ -9385,8 +9447,8 @@ function deleteBookingClick(bookingId, clientName) {
     function(){
       google.script.run.withSuccessHandler(function(){
         showToast('تم حذف الحجز بنجاح.', 'success');
-        if (_bkPatchLocal_(null, bookingId)) _bkRenderLocal_(); // V3.58 — يختفي فوراً
-        _bkReloadData_();
+        if (_bkPatchLocal_(null, bookingId)) { _bkRenderLocal_(); _rtKick_(); } // V3.58 — يختفي فوراً (V4.08: من غير إعادة تحميل الكل)
+        else _bkReloadData_();
       }).withFailureHandler(function(e){ showAppAlert(e.message||e); }).deleteBooking(bookingId, sessionUser.username);
     },
     null,
@@ -16684,7 +16746,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V4.07';
+var CLIENT_APP_VERSION = 'V4.08';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {

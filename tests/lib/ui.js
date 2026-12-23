@@ -6,7 +6,7 @@ const { makeEnv, seed, ROOT } = require('./gas-env.js');
 
 async function start(o) {
   o = o || {};
-  const E = makeEnv(); seed(E, o.seed); if (o.seedMore) { o.seedMore(E); E.fresh(); }
+  const E = o.env || makeEnv(); if (!o.env) { seed(E, o.seed); if (o.seedMore) { o.seedMore(E); E.fresh(); } } // V4.08 — env مشترك = أكتر من مستخدم على نفس البيانات
   const html = fs.readFileSync(o.index || process.env.INDEX_HTML || path.join(ROOT, 'apps-script', 'Index.html'), 'utf8');
   const browser = o.browser || await chromium.launch();
   const context = await browser.newContext(Object.assign({ viewport: o.viewport || { width: 1366, height: 860 }, locale: 'ar' },

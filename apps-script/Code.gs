@@ -3412,7 +3412,7 @@ function saveBooking(b, currentUser) { _apiGuard_();
         // لا يظهر بالشارت فوراً ولا حتى بزر "تحديث" حتى تنتهي صلاحية الكاش من تلقاء نفسها.
         // الآن نُمرّر الفندق والتواريخ الجديدة، ونُبطل أيضاً كاش الفندق/التواريخ القديمة (في حال تغيّرت أثناء التعديل)
         _lap_("saveBooking:notify");
-        _bumpAvailabilityVersion_(hotelMap[contractId]||contractId, checkIn, checkOut);
+        _bumpAvailabilityVersion_(hotelMap[contractId]||contractId, checkIn, checkOut, b.editId);
         try {
           var _oldHotelName = hotelMap[oldRow[1]] || oldRow[1];
           var _oldCi = oldRow[6] instanceof Date ? oldRow[6] : new Date(oldRow[6]);
@@ -3454,7 +3454,7 @@ var bookingId=_getNextSequentialId_("D",3);
     }
     // v3.10 — نفس إصلاح إبطال كاش شارت التوافر (راجع التعليق بمسار التعديل أعلاه)
     _lap_("saveBooking:auditNotify");
-    _bumpAvailabilityVersion_(hotelMap[contractId]||contractId, checkIn, checkOut);
+    _bumpAvailabilityVersion_(hotelMap[contractId]||contractId, checkIn, checkOut, bookingId);
     _lap_("saveBooking:bump");
     return {success:true,bookingId:bookingId, overCapacity: overCapacity, overCapacityType: overCapacityType,
       row: _savedBookingObj_([bookingId,contractId,clientName,collectionAccountId,status,roomCount,checkIn,checkOut,nights,salePrice,bookingValue,currentUser,now,"",false,notes,overCapacity,overCapacityType,"","","",paymentDate||""], currentUser)};
@@ -3488,7 +3488,7 @@ function deleteBooking(bookingId, currentUser) { _apiGuard_();
     sheet.getRange(i+1,15).setValue(true); // Is_Deleted (العمود 15)
     logAudit("الحجوزات","حذف حجز",bookingId,"","","","تم حذف الحجز رقم "+bookingId+" — "+clientName+" — "+hn+" — "+roomCount+" غرفة",currentUser);
     // إبطال كاش شارت التوافر لفترة هذا الحجز كي يختفي أثره من الشارت فوراً بدل انتظار انتهاء صلاحية الكاش
-    _bumpAvailabilityVersion_(hn, checkIn, checkOut);
+    _bumpAvailabilityVersion_(hn, checkIn, checkOut, bookingId);
     return {success:true};
   }
   throw new Error("لم يتم العثور على الحجز.");
@@ -4005,7 +4005,7 @@ function clearOverCapacityFlag(bookingId, currentUser) { _apiGuard_();
         var _hn = (_buildContractHotelMap_())[data[i][1]] || data[i][1];
         var _ci = data[i][6] instanceof Date ? data[i][6] : new Date(data[i][6]);
         var _co = data[i][7] instanceof Date ? data[i][7] : new Date(data[i][7]);
-        _bumpAvailabilityVersion_(_hn, _ci, _co);
+        _bumpAvailabilityVersion_(_hn, _ci, _co, bookingId);
       } catch(cacheErr) {}
       return {success:true};
     }
@@ -4045,7 +4045,7 @@ function manuallyClearOverCapacityFlag(bookingId, currentUser) { _apiGuard_();
         "تم تأكيد هذا الحجز وإزالة علامة (أوفر) عنه — تحقَّق أنه يتوفر ضمن السعة عند استثناء الحجوزات الأخرى المسجَّلة أوفر أيضاً",currentUser);
       try {
         var _hn = (_buildContractHotelMap_())[_contractId] || _contractId;
-        _bumpAvailabilityVersion_(_hn, _ci, _co);
+        _bumpAvailabilityVersion_(_hn, _ci, _co, bookingId);
       } catch(cacheErr) {}
       return {success:true};
     }
@@ -5639,6 +5639,7 @@ function saveBookingConfirmation(bookingId, confType, manager, clientOptionDate,
     // مزامنة: تاريخ السداد في تأكيد الحجز = نفس تاريخ السداد في بيانات الحجز (عمود 22) — حقل واحد مشترك
     sheet.getRange(i+1, 22).setValue(optDate);
     if (manager) _addReservationManagerName_(manager);
+    try { _invalidateSheetCache_("Bookings_Master"); _bumpAvailabilityVersion_(null, null, null, bookingId); } catch (eBv) {} // V4.08
     logAudit("الحجوزات","إصدار تأكيد حجز",bookingId,"","","",
       "تم إصدار تأكيد ("+(confType||"")+") بواسطة "+(manager||"")+(clientOptionDate?(" — تاريخ السداد: "+clientOptionDate):""),currentUser);
     return {success:true};
@@ -6018,7 +6019,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V4.07";
+var APP_VERSION = "V4.08";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
@@ -7101,9 +7102,13 @@ function _getDistinctClientNamesCached_() {
 var _AVAIL_VERSION_PROP = "AVAIL_DATA_VERSION";
 
 // يُستدعى داخلياً بعد أي حفظ حجز/تعاقد ناجح لتحديث رقم النسخة (طابع زمني بالمللي ثانية)
-function _bumpAvailabilityVersion_(hotelName, startDate, endDate) {
+function _bumpAvailabilityVersion_(hotelName, startDate, endDate, bookingIds) {
+  var v = String(Date.now());
+  // V4.08 — الترتيب مقصود: نثبّت الكتابة في الشيت ← السجل ← رقم النسخة. فأي متصفح يشوف الرقم الجديد يلاقي التغيير مكتوب فعلاً
+  try { SpreadsheetApp.flush(); } catch(eF) {}
+  _chgLogAppend_(v, bookingIds); // سجل التغييرات: المفتوحين يجيبوا الحجوزات اللي اتغيرت بس
   try {
-    PropertiesService.getScriptProperties().setProperty(_AVAIL_VERSION_PROP, String(Date.now()));
+    PropertiesService.getScriptProperties().setProperty(_AVAIL_VERSION_PROP, v);
   } catch(e) {}
   // إبطال كاش شارت التوافر لكل الشهور المتقاطعة مع فترة التعديل (إن مُرّرت)
   try { if (hotelName) _invalidateAvailCacheForRange_(hotelName, startDate, endDate); } catch(e) {}
@@ -7119,7 +7124,7 @@ function _bumpNotifVersion_() {
 
 // v3.52 — نداء دوري موحَّد بدل ثلاثة (نبضة + نسخة التوافر + الإشعارات): كل نداء من المتصفح يكلّف ~2 ثانية
 // ثابتة مهما صغر، فتقليل عدد النداءات هو المكسب الأكبر. wantNotifs: true=إجباري، false=تخطٍّ، غير ذلك=عند التغيير فقط
-function pollAppState(username, fullName, knownNotifVersion, wantHeartbeat, wantNotifs, wantRoomingDue) { _apiGuard_();
+function pollAppState(username, fullName, knownNotifVersion, wantHeartbeat, wantNotifs, wantRoomingDue, knownAvailVersion) { _apiGuard_();
   var _fn="[pollAppState]";
   try {
     var props = PropertiesService.getScriptProperties();
@@ -7128,9 +7133,64 @@ function pollAppState(username, fullName, knownNotifVersion, wantHeartbeat, want
     var out = { availVersion: props.getProperty(_AVAIL_VERSION_PROP) || "0", notifVersion: nv, systemVersion: APP_VERSION }; // V3.70 — لتنبيه التبويبات المفتوحة بنسخة أقدم
     if (wantHeartbeat) out.activeUsers = pingHeartbeatAndGetActiveUsers(username, fullName);
     if (wantNotifs === true || (wantNotifs !== false && String(knownNotifVersion || "") !== nv)) out.notifications = getMyNotifications(username);
+    if (knownAvailVersion != null) { try { var _bd = _bkDeltaFor_(knownAvailVersion, out.availVersion, username); if (_bd) out.bk = _bd; } catch (eBd) { out.bk = { full: true }; } } // V4.08
     if (wantRoomingDue) { try { out.roomingDue = getRoomingDue(username); } catch (eRd) { out.roomingDue = null; } } // V3.92 — بدل نداء مستقل كل 10 دقائق
     return out;
   } catch(e) { _logError_(_fn, e); throw e; }
+}
+
+// V4.08 — سجل تغييرات الحجوزات (آخر 200 تغيير، 6 ساعات في الكاش): كل تغيير = رقم النسخة + أرقام الحجوزات اللي اتغيرت
+// (أو null = تغيير عام زي تعاقد/إصلاح ⇒ تحميل كامل). أي فجوة (السجل انتهى/اتقطع/آخر رقم مش هو النسخة الحالية) ⇒ تحميل كامل،
+// فمفيش تغيير يضيع أبداً — أسوأ حالة هي نفس السلوك القديم.
+var _CHG_LOG_KEY = "BK_CHG_LOG_V1";
+function _chgLogAppend_(v, ids) {
+  try {
+    var c = CacheService.getScriptCache(), raw = c.get(_CHG_LOG_KEY), log = [];
+    try { log = raw ? JSON.parse(raw) : []; } catch (eP) { log = []; }
+    var list = null;
+    if (ids != null) { list = (Array.isArray(ids) ? ids : [ids]).map(String).filter(function(x) { return x; }); if (!list.length) list = null; }
+    log.push({ v: String(v), ids: list });
+    if (log.length > 200) log = log.slice(log.length - 200);
+    c.put(_CHG_LOG_KEY, JSON.stringify(log), 21600);
+  } catch (e) {}
+}
+function _bkDeltaFor_(known, current, currentUser) {
+  known = String(known || ""); current = String(current || "0");
+  if (!known || known === "0" || known === current) return null;
+  var log = null; try { var raw = CacheService.getScriptCache().get(_CHG_LOG_KEY); log = raw ? JSON.parse(raw) : null; } catch (e) { log = null; }
+  if (!log || !log.length || log[log.length - 1].v !== current || Number(log[0].v) > Number(known)) return { full: true };
+  var ids = {}, n = 0;
+  for (var i = 0; i < log.length; i++) {
+    if (Number(log[i].v) <= Number(known)) continue;
+    if (!log[i].ids) return { full: true };
+    log[i].ids.forEach(function(id) { if (!ids[id]) { ids[id] = 1; n++; } });
+  }
+  if (!n || n > 60) return { full: true };
+  var out = { ids: Object.keys(ids) };
+  var canBk = false, canAv = false;
+  try { _requirePermission_(currentUser, "bookings", "canView"); canBk = true; } catch (e1) {}
+  try { _requirePermission_(currentUser, "availability", "canView"); canAv = true; } catch (e2) {}
+  if (!canBk && !canAv) return out;
+  _prefetchRefMaps_();
+  var data = _getSheetValues_("Bookings_Master"), tz = _tz_(), hotelMap = _buildContractHotelMap_(), allowed = _getUserAllowedHotels_(currentUser);
+  var ctx = canBk ? { hotelMap: hotelMap, collMap: _buildCollectionAccountMap_(), labelMap: _buildContractLabelMap_(), tz: tz, canViewFinance: _canViewFinance_(currentUser) } : null;
+  var cut = _dateOnly_(new Date()); cut = new Date(cut.getFullYear(), cut.getMonth(), cut.getDate() - 62);
+  var iso = function(v) { var d = _dateOnly_(v instanceof Date ? v : new Date(v)); return isNaN(d.getTime()) ? "" : _fmtDate_(d, tz, "yyyy-MM-dd"); };
+  out.rows = []; out.books = {}; var found = {};
+  for (var j = 1; j < data.length; j++) {
+    var r = data[j], id = String(r[0] || ""); if (!ids[id]) continue;
+    found[id] = 1;
+    var hn = hotelMap[r[1]] || "";
+    if (r[14] === true || (allowed && !allowed[hn])) continue; // محذوف/خارج فنادقه ⇒ يتشال من عنده
+    if (canBk) out.rows.push(_bookingObj_(r, ctx));
+    if (canAv) {
+      var co = r[7] instanceof Date ? r[7] : new Date(r[7]), ci0 = iso(r[6]), co0 = iso(r[7]);
+      out.books[id] = (hn && r[4] !== "ملغي" && ci0 && co0 && !(co < cut)) ? [hn, ci0, co0, parseFloat(r[5]) || 0, id] : null;
+    }
+  }
+  if (!canBk) delete out.rows;
+  if (!canAv) delete out.books;
+  return out;
 }
 
 // يجلب رقم النسخة الحالي - يُستدعى من كل عميل دورياً للمقارنة
@@ -8273,6 +8333,7 @@ function saveNusukAgreement(a, currentUser) { _apiGuard_();
       logAudit("الحجوزات","تحديث تلقائي",bookingId,"الحالة",bookingOldStatus,"مؤكد نسك",
         "تم تحديث حالة الحجز تلقائياً إلى \"مؤكد نسك\" بسبب تسجيل اتفاقية "+agreementNumber,currentUser);
       statusChanged=true;
+      try { _invalidateSheetCache_("Bookings_Master"); _bumpAvailabilityVersion_(null, null, null, bookingId); } catch (eBv) {} // V4.08 — الكل يشوف «مؤكد نسك» فوراً
     }
     return {success:true, agreementId:agreementId, statusChanged:statusChanged, newStatus:"مؤكد نسك"};
   }
