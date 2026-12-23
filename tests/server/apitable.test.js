@@ -18,7 +18,7 @@ while ((i = html.indexOf('google.script.run', i)) !== -1) {
   i += 10;
 }
 const E = makeEnv(), table = E.ctx._apiTable_();
-const TRUSTED = new Set(['loginUser', 'resumeSession', 'api']);
+const TRUSTED = new Set(['loginUser', 'resumeSession', 'resumeByReloadKey', 'api']); // V4.09 — مفتاح تحديث الصفحة نقطة دخول موثوقة زي resumeSession
 const missing = [...called].filter(f => !table[f] && !TRUSTED.has(f));
 ck(called.size > 100, 'الدوال المنادَاة من الواجهة: ' + called.size);
 ck(!missing.length, 'كلها في جدول البوابة أو نقاط دخول موثوقة' + (missing.length ? ' — ناقص: ' + missing.join(', ') : ''));

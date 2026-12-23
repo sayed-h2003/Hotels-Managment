@@ -46,7 +46,12 @@ async function start(o) {
     window.google = window.google || {}; window.google.script = {};
     Object.defineProperty(window.google.script, 'run', { configurable: true, get: () => runner(null, null) });
     window.google.script.host = { close() {}, setHeight() {} };
+    // V4.09 — رابط الصفحة العلوية (script.google.com) بيفضل بعد التحديث: نحاكيه بـ sessionStorage للتبويب
+    window.google.script.history = { replace: (st, params, hash) => { sessionStorage.setItem('__tophash', hash || ''); }, push: (st, params, hash) => { sessionStorage.setItem('__tophash', hash || ''); }, setChangeHandler() {} };
+    window.google.script.url = { getLocation: cb => setTimeout(() => cb({ hash: sessionStorage.getItem('__tophash') || '', parameter: {}, parameters: {} }), 0) };
   });
+  // V4.09 — محاكاة متصفح مانع التخزين جوه إطار جوجل (طرف تالت)
+  if (o.noLS) await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } }); });
   T.wait = ms => new Promise(r => setTimeout(r, ms));
   T.goto = async () => { await page.goto('https://app.test/'); await T.wait(300); };
   T.login = async (user, pass) => {
@@ -54,7 +59,7 @@ async function start(o) {
     await page.evaluate(() => doLogin());
     await page.waitForFunction(() => typeof sessionUser !== 'undefined' && sessionUser && document.getElementById('Login_Screen').style.display === 'none', null, { timeout: 15000 });
     // V4.01 — شاشة اختيار التصميم بتظهر بعد كل دخول على الموبايل: لو فيه اختيار محفوظ نكمّل بيه (إلا لو الاختبار عايز يشوفها)
-    if (!T.keepChooser) await page.evaluate(() => { const c = document.getElementById('nm_chooser'); if (c && c.classList.contains('on') && localStorage.getItem('ha_ui_v1')) c.querySelector('[data-nmgo]').click(); });
+    if (!T.keepChooser) await page.evaluate(() => { const c = document.getElementById('nm_chooser'); let pref = null; try { pref = localStorage.getItem('ha_ui_v1'); } catch (e) {} if (c && c.classList.contains('on') && pref) c.querySelector('[data-nmgo]').click(); });
   };
   T.close = async () => { await context.close(); if (!o.browser) await browser.close(); };
   if (o.goto !== false) await T.goto();

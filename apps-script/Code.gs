@@ -716,6 +716,7 @@ function _loginPayload_(storedUsername, fullName, role, token, opts, tag) {
   var out = { success: true, username: storedUsername, fullName: fullName, role: role,
            permissions: permissions, screens: ALL_SCREENS, systemVersion: APP_VERSION, token: token };
   _lap_(tag + ":permsSession");
+  if (opts && opts.ua) out.rk = _rkIssue_(token, opts.ua); // V4.09 — مفتاح «تحديث الصفحة» في رابط الصفحة نفسه
   if (opts && opts.boot) {
     try { out.boot = getAppBootstrap(storedUsername, fullName, { brandingVer: opts.brandingVer, lite: true }); } catch (eB) { _logError_("[" + tag + "]", eB); }
     _lap_(tag + ":bootTail"); // معظم زمن الإقلاع مسجَّل في عيّنات ~boot:* (ساعة المراحل مشتركة)
@@ -746,6 +747,43 @@ function resumeSession(token, opts) {
     }
     _sessionKill_(ses.token);
     return { success: false, expired: true };
+  } catch (e) { _logError_(_fn, e); throw e; }
+  finally { __TRUSTED_DEPTH--; }
+}
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V4.09 — تحديث الصفحة من غير خروج: بعض المتصفحات (موبايل وكمبيوتر) بتمنع التخزين على الجهاز جوه إطار جوجل
+// (googleusercontent جوه script.google.com)، فالجلسة المحفوظة على الجهاز كانت بتضيع مع كل تحديث. الحل: مفتاح
+// إعادة تحميل في آخر رابط الصفحة (#k=…) — الرابط نفسه بيفضل بعد التحديث في أي متصفح. حمايته:
+// • مفتاح منفصل عن رمز الجلسة، وبيتغيّر مع كل استخدام (اللي قبله بيبطل فوراً).
+// • مربوط بنفس المتصفح (User-Agent) — نسخ الرابط لجهاز تاني ما يدخلش.
+// • بيبطل بعد «مدة الجلسة» من غير استخدام (نفس الإعدادات)، وبالخروج، وبانتهاء الجلسة نفسها، وأقصى 6 ساعات.
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+var _RK_PREFIX = "RK_", _SLA_PREFIX = "SLA_";
+function _rkIssue_(token, ua) {
+  try {
+    var rk = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, "").toLowerCase();
+    CacheService.getScriptCache().put(_RK_PREFIX + rk, JSON.stringify({ t: String(token), ua: String(ua || "").slice(0, 300), c: Date.now() }), _SES_TTL_SEC);
+    return rk;
+  } catch (e) { return ""; }
+}
+function _sesNoteActivity_(token) { try { if (token) CacheService.getScriptCache().put(_SLA_PREFIX + token, String(Date.now()), _SES_TTL_SEC); } catch (e) {} }
+function resumeByReloadKey(rk, ua, opts) {
+  var _fn = "[resumeByReloadKey]";
+  __TRUSTED_DEPTH++;
+  try {
+    rk = String(rk || "");
+    if (!/^[0-9a-f]{64}$/.test(rk)) return { success: false, expired: true };
+    var c = CacheService.getScriptCache(), raw = c.get(_RK_PREFIX + rk);
+    if (!raw) return { success: false, expired: true };
+    var rec = null; try { rec = JSON.parse(raw); } catch (eP) {}
+    if (!rec || !rec.t) return { success: false, expired: true };
+    if (String(ua || "").slice(0, 300) !== rec.ua) return { success: false, expired: true }; // متصفح تاني
+    var la = Number(c.get(_SLA_PREFIX + rec.t)) || Number(rec.c) || 0;
+    var tmo = (parseInt(getSessionTimeoutMinutes(), 10) || 15) * 60000;
+    c.remove(_RK_PREFIX + rk); // استخدام واحد
+    if (Date.now() - la > tmo) return { success: false, expired: true, idle: true };
+    opts = opts || {}; opts.ua = ua;
+    return resumeSession(rec.t, opts); // بيرجّع مفتاح جديد
   } catch (e) { _logError_(_fn, e); throw e; }
   finally { __TRUSTED_DEPTH--; }
 }
@@ -6019,7 +6057,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V4.08";
+var APP_VERSION = "V4.09";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
@@ -7124,12 +7162,13 @@ function _bumpNotifVersion_() {
 
 // v3.52 — نداء دوري موحَّد بدل ثلاثة (نبضة + نسخة التوافر + الإشعارات): كل نداء من المتصفح يكلّف ~2 ثانية
 // ثابتة مهما صغر، فتقليل عدد النداءات هو المكسب الأكبر. wantNotifs: true=إجباري، false=تخطٍّ، غير ذلك=عند التغيير فقط
-function pollAppState(username, fullName, knownNotifVersion, wantHeartbeat, wantNotifs, wantRoomingDue, knownAvailVersion) { _apiGuard_();
+function pollAppState(username, fullName, knownNotifVersion, wantHeartbeat, wantNotifs, wantRoomingDue, knownAvailVersion, userActive) { _apiGuard_();
   var _fn="[pollAppState]";
   try {
     var props = PropertiesService.getScriptProperties();
     // رقم النسخة يُقرأ قبل جلب القائمة: إشعار يُنشأ بينهما يغيّر الرقم فيُجلب في النداء التالي ولا يضيع
     var nv = props.getProperty(_NOTIF_VERSION_PROP) || "0";
+    if (userActive && typeof __API_CTX !== "undefined" && __API_CTX && __API_CTX.token) _sesNoteActivity_(__API_CTX.token); // V4.09 — آخر استخدام (لمدة الجلسة بعد التحديث)
     var out = { availVersion: props.getProperty(_AVAIL_VERSION_PROP) || "0", notifVersion: nv, systemVersion: APP_VERSION }; // V3.70 — لتنبيه التبويبات المفتوحة بنسخة أقدم
     if (wantHeartbeat) out.activeUsers = pingHeartbeatAndGetActiveUsers(username, fullName);
     if (wantNotifs === true || (wantNotifs !== false && String(knownNotifVersion || "") !== nv)) out.notifications = getMyNotifications(username);

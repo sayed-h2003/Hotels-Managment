@@ -44,8 +44,10 @@ const appShown = p => p.evaluate(() => getComputedStyle(document.getElementById(
     await p.evaluate(() => { document.getElementById('login_remember').checked = false; });
     await T.login('admin'); await T.wait(1500);
     ck(!(await p.evaluate(() => localStorage.getItem('ha_ses_v1'))), tag + ': من غير «تذكرني» الرمز ما يتحفظش');
-    await p.reload(); await T.wait(800);
-    ck(!(await appShown(p)), tag + ': ومن غير «تذكرني» إعادة الفتح تطلب الدخول');
+    await p.reload(); await T.wait(1500);
+    ck(await appShown(p), tag + ': (V4.09) ومن غير «تذكرني» تحديث الصفحة برضه ما بيخرّجش (مفتاح الرابط)');
+    await p.evaluate(() => sessionStorage.removeItem('__tophash')); await p.reload(); await T.wait(800);
+    ck(!(await appShown(p)), tag + ': ومن غير «تذكرني» الفتح من جديد (من غير الرابط) يطلب الدخول');
     // خروج صريح يمسح كل حاجة
     await p.evaluate(() => { document.getElementById('login_remember').checked = true; });
     await T.login('admin'); await T.wait(1500);

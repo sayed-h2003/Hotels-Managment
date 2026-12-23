@@ -3027,7 +3027,7 @@ function _ccRecordHit_(fn) {
                 try { target = Reflect.apply(Reflect.get(obj, 'withFailureHandler', obj), obj, [function(err) { if (ctx.writeKey) delete _inflightWrites[ctx.writeKey]; _authFailCheck_(err); }]); } catch(e) { target = obj; }
               }
               var tok = (typeof sessionUser !== 'undefined' && sessionUser && sessionUser.token) || null;
-              if (tok && ctx.fnName !== 'loginUser' && ctx.fnName !== 'resumeSession') return Reflect.apply(Reflect.get(target, 'api', target), target, [tok, ctx.fnName].concat(args));
+              if (tok && ctx.fnName !== 'loginUser' && ctx.fnName !== 'resumeSession' && ctx.fnName !== 'resumeByReloadKey') return Reflect.apply(Reflect.get(target, 'api', target), target, [tok, ctx.fnName].concat(args));
               return Reflect.apply(Reflect.get(target, ctx.fnName, target), target, args);
             };
             // V3.61 — حارس الإرسال المزدوج: نفس نداء الكتابة بنفس الوسائط وهو ما زال في الطريق يُتجاهل (ضغطتان على "حفظ"
@@ -3146,8 +3146,8 @@ function doLogin() {
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 var _NM_LS = 'ha_ui_v1';
 var NM = { pref: null, scr: 'B', q: '', qf: 'all', kp: '', adv: { hotel: '', st: [], sort: 'ci', from: '', to: '' }, rows: null, limit: 120, pick: 'new', drag: null, moved: false };
-function _nmPrefRead_() { try { var v = localStorage.getItem(_NM_LS); return (v === 'new' || v === 'old') ? v : null; } catch (e) { return null; } }
-function _nmPrefSave_(v) { NM.pref = v; try { localStorage.setItem(_NM_LS, v); } catch (e) {} }
+function _nmPrefRead_() { var v = null; try { v = localStorage.getItem(_NM_LS); } catch (e) {} if (v !== 'new' && v !== 'old') v = window._nmUiHash || null; return (v === 'new' || v === 'old') ? v : null; } // V4.09 — أو من رابط الصفحة لو التخزين ممنوع
+function _nmPrefSave_(v) { NM.pref = v; window._nmUiHash = v; try { localStorage.setItem(_NM_LS, v); } catch (e) {} try { if (_rkCur) _rkSet_(_rkCur); } catch (e2) {} }
 function _nmE_(s) { return escapeHtml(s == null ? '' : String(s)); }
 function _nmA_(s) { return escapeHtmlAttr(s == null ? '' : String(s)); }
 function _nmToday_() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -5917,8 +5917,8 @@ function _screenAllowed_(sid) {
 function _loginShowMsg_(msg) { var el = document.getElementById('login_error'); if (el) el.innerText = msg || ''; }
 // يُستدعى مرة عند فتح الصفحة
 function _tryResumeOnLoad_() {
-  var o = _sesRead_(); if (!o) return;
-  if (!_sesValid_(o)) { _sesClear_(); _loginShowMsg_('انتهت مدة الجلسة بلا استخدام — سجّل الدخول من جديد.'); try { document.getElementById('login_username').value = o.u; } catch (e) {} return; }
+  var o = _sesRead_(); if (!o) { _rkResumeFromUrl_(); return; } // V4.09 — المتصفح مش حافظ الجلسة: نجرّب مفتاح الرابط
+  if (!_sesValid_(o)) { _sesClear_(); _rkClear_(); _loginShowMsg_('انتهت مدة الجلسة بلا استخدام — سجّل الدخول من جديد.'); try { document.getElementById('login_username').value = o.u; } catch (e) {} return; }
   try { document.getElementById('login_username').value = o.u; } catch (e) {}
   var snap = _snapRead_(o.u);
   _markBootStart_();
@@ -5929,7 +5929,7 @@ function _tryResumeOnLoad_() {
     _sesTouch_(true);
     google.script.run.withSuccessHandler(function(res) {
       if (!res || !res.success) { _sesClear_(); showToast('انتهت الجلسة — سجّل الدخول من جديد.', 'warning'); doLogout({ keepDevice: true, noServer: true }); return; }
-      if (sessionUser && sessionUser.token === o.t) _resumeApplyFresh_(res);
+      if (sessionUser && sessionUser.token === o.t) { _rkSet_(res.rk); _resumeApplyFresh_(res); }
     }).withFailureHandler(function() {
       showToast('مفيش اتصال بالخادم دلوقتي — المعروض آخر بيانات محفوظة على الجهاز.', 'warning');
     }).resumeSession(o.t, Object.assign(_loginBootOpts_(o.u), { noHome: true }));
@@ -5979,7 +5979,32 @@ function _loginBootOpts_(username) {
   var o = { boot: true, brandingVer: '' };
   try { var rawB = localStorage.getItem('hotelapp_branding'); var cb = rawB ? JSON.parse(rawB) : null; if (cb && cb.ver && cb.data) o.brandingVer = cb.ver; } catch (e) {}
   var now = new Date(); o.nowYear = now.getFullYear(); o.nowMonth = now.getMonth() + 1;
+  try { o.ua = navigator.userAgent; } catch (eU) {} // V4.09 — مفتاح تحديث الصفحة مربوط بالمتصفح ده
   return o;
+}
+// V4.09 — تحديث الصفحة من غير خروج: مفتاح في آخر رابط الصفحة (#k=…) بيفضل بعد التحديث حتى لو المتصفح مانع التخزين
+// جوه إطار جوجل. بيتغيّر مع كل استخدام، مربوط بالمتصفح، وبيبطل بمدة الجلسة وبالخروج.
+var _rkCur = '';
+function _rkSet_(rk) { try { if (!rk) return; _rkCur = rk; var ui = window._nmUiHash || (typeof NM !== 'undefined' && NM.pref) || ''; if (google.script.history) google.script.history.replace(null, {}, 'k=' + rk + (ui ? '&ui=' + ui : '')); } catch (e) {} }
+function _rkClear_() { _rkCur = ''; try { if (google.script.history) google.script.history.replace(null, {}, ''); } catch (e) {} }
+function _rkResumeFromUrl_(after) {
+  try {
+    if (!google.script.url) { after && after(); return; }
+    google.script.url.getLocation(function(loc) {
+      var hs = String((loc && loc.hash) || ''), m = /(?:^|&)k=([0-9a-f]{64})/.exec(hs), u = /(?:^|&)ui=(new|old)/.exec(hs);
+      if (u) window._nmUiHash = u[1];
+      if (!m) { after && after(); return; }
+      var btn = document.querySelector('.login-btn');
+      if (btn) { btn.disabled = true; btn.classList.add('loading'); btn.innerHTML = '<span class="login-btn-inner"><span class="login-spinner"></span>جاري فتح جلستك...</span>'; }
+      _markBootStart_();
+      google.script.run.withSuccessHandler(function(res) {
+        if (!res || !res.success) { _rkClear_(); _resetLoginButton(); _loginShowMsg_(res && res.idle ? 'انتهت مدة الجلسة بلا استخدام — سجّل الدخول من جديد.' : ''); after && after(); return; }
+        _authKicked = false; sessionUser = res; _snapSave_(res); /* من غير حفظ الرمز: «تذكرني» زي ما المستخدم اختارها */ enterApp(); _resetLoginButton();
+      }).withFailureHandler(function(e) {
+        _resetLoginButton(); _loginShowMsg_('تعذّر الاتصال بالخادم: ' + ((e && e.message) || e));
+      }).resumeByReloadKey(m[1], navigator.userAgent, _loginBootOpts_(''));
+    });
+  } catch (e) { after && after(); }
 }
 
 // يُهيّئ واجهة التطبيق بعد نجاح تسجيل الدخول (إظهار الشريط الجانبي، تطبيق الصلاحيات، بدء نبضة الاتصال)
@@ -7272,7 +7297,7 @@ function _pollAppState(force) {
     _rtDone();
     if (wantRm && r.roomingDue !== undefined && typeof _rmDueApply_ === 'function') { _rmDueAt = now; _rmDueApply_(r.roomingDue); }
   }).withFailureHandler(function() { _appPollInFlight = false; _rtDone(); })
-  .pollAppState(sessionUser.username, sessionUser.fullName || sessionUser.username, _knownNotifVersion, wantHb, wantNotifs, wantRm, _lastAvailVersion);
+  .pollAppState(sessionUser.username, sessionUser.fullName || sessionUser.username, _knownNotifVersion, wantHb, wantNotifs, wantRm, _lastAvailVersion, (Date.now() - _lastUserActAt) < 70000);
 }
 // عند العودة للتبويب: فحص فوري (إن مرّ وقت كافٍ) بدل انتظار الدورة التالية
 document.addEventListener('visibilitychange', function() {
@@ -7795,15 +7820,14 @@ function _stopSessionTimer() {
   if (modal) modal.classList.remove('open');
 }
 
-// عند تحديث الصفحة: تسجيل الخروج تلقائياً
+// V4.09 — تحديث الصفحة/قفلها ما بقاش يعمل تسجيل خروج (كان بيخرّج أي حد متصفحه مانع التخزين جوه إطار جوجل أو شايل «تذكرني»).
+// الجلسة بتقفل بس بالخروج الصريح أو بمدة الجلسة من غير استخدام (من الإعدادات).
 window.addEventListener('beforeunload', function() {
-  if (sessionUser && _sesRead_()) { _ccPersistNow_(); return; } // V3.93 — «تذكرني»: الجلسة تبقى لإعادة الفتح (آخر استخدام كما هو، لا يُمدَّد عند الإغلاق)
-  if (sessionUser) {
-    try { google.script.run.logoutUser(sessionUser.username); } catch(e) {}
-  }
+  if (sessionUser) { try { _ccPersistNow_(); } catch (e) {} }
 });
 
 function enterApp() {
+  try { if (sessionUser && sessionUser.rk) _rkSet_(sessionUser.rk); } catch (eRk) {} // V4.09
   document.getElementById('Login_Screen').style.display = 'none';
   document.getElementById('app-sidebar').style.display = 'flex';
   document.getElementById('top-header').style.display = 'flex';
@@ -7877,6 +7901,7 @@ function doLogout(opt) {
   try { nmHide(); document.getElementById('nm_chooser').classList.remove('on'); } catch (eNm) {} // V3.94
   var _u = sessionUser && sessionUser.username;
   _sesClear_(); // V3.93 — الرمز المحفوظ على الجهاز
+  _rkClear_(); // V4.09 — ومفتاح تحديث الصفحة
   if (!opt.keepDevice && _u) _deviceDataClear_(_u); // خروج صريح: لا بيانات تبقى على الجهاز
   if (opt.noServer && sessionUser) sessionUser.token = null;
   _stopSessionTimer(); _sessionStarted = false;
@@ -16746,7 +16771,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V4.08';
+var CLIENT_APP_VERSION = 'V4.09';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {
