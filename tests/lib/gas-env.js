@@ -92,7 +92,7 @@ function makeEnv(opts) {
   const ScriptApp = { getProjectTriggers: () => [], deleteTrigger: () => {}, newTrigger: n => { calls.triggers.push(n); return chain(); }, getService: () => ({ getUrl: () => 'https://example.invalid/exec' }), getOAuthToken: () => 'TEST_TOKEN', WeekDay: {}, EventType: {} };
   let fileSeq = 0;
   const file = (id, b) => ({ getId: () => id, getBlob: () => b, getName: () => b.getName(), setSharing: () => {}, setTrashed: () => {}, getUrl: () => 'https://example.invalid/f/' + id, getSize: () => b.getBytes().length, getMimeType: () => b.getContentType() });
-  const folder = { getId: () => 'FOLDER', createFile: b => { const id = 'F' + (++fileSeq); calls.drive[id] = b; return file(id, b); }, getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => folder, setSharing: () => {}, getUrl: () => 'https://example.invalid/folder' };
+  const folder = { getId: () => 'FOLDER', getName: () => 'FOLDER', setName: () => folder, createFile: b => { const id = 'F' + (++fileSeq); calls.drive[id] = b; return file(id, b); }, getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => folder, setSharing: () => {}, getUrl: () => 'https://example.invalid/folder' };
   const DriveApp = { getFolderById: () => folder, getRootFolder: () => folder, getFileById: id => { if (!calls.drive[id]) throw new Error('no file'); return file(id, calls.drive[id]); }, createFile: b => folder.createFile(b), Access: {}, Permission: {} };
   const ctx = {
     SpreadsheetApp: { getActiveSpreadsheet: () => SS, flush: () => {}, create: () => SS, openById: () => SS },

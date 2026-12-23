@@ -29,6 +29,7 @@ async function start(o) {
       const c = E.fresh();
       if (typeof c[fn] !== 'function') throw new Error('Script function not found: ' + fn);
       const res = c[fn].apply(null, args);
+      rec.ret = res === undefined ? null : JSON.parse(JSON.stringify(res));
       return JSON.stringify({ ok: true, v: res === undefined ? null : res });
     } catch (e) { rec.err = String(e && e.message || e); return JSON.stringify({ ok: false, e: rec.err }); }
   });
