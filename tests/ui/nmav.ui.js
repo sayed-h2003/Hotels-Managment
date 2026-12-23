@@ -1,0 +1,71 @@
+// V3.96 — التوافر في التصميم الجديد: أربع طرق، تغيير الفترة، الخلية، الحجز من الفجوة، تحديث بعد الحفظ، الصلاحيات، ألوان الأزرار
+const { start, reporter } = require('../lib/ui.js');
+const { chromium } = require('playwright');
+const R = reporter('nmav.ui'), ck = R.ck;
+const M = { mobile: true, viewport: { width: 390, height: 844 } };
+const txt = (p, s) => p.evaluate(sel => (document.querySelector(sel) || {}).innerText || '', s);
+(async () => {
+  const browser = await chromium.launch();
+  let T = await start(Object.assign({ browser }, M)), p = T.page;
+  await p.evaluate(() => localStorage.setItem('ha_ui_v1', 'new'));
+  await T.login('admin'); await T.wait(2500);
+  await p.click('[data-nmbn="V"]'); await T.wait(1500);
+  ck(await p.evaluate(() => NM.scr === 'V' && !document.body.classList.contains('nm-old-tmp')), 'زرار «التوافر» بيفتح الشاشة الجديدة مش القديمة');
+  ck(await p.evaluate(() => NM.av.n === 11 && NM.av.data && NM.av.data.nights === 11 && NM.av.data.hotels.every(h => h.avail.length === 11)), 'الفترة الافتراضية 11 ليلة');
+  ck(await p.evaluate(() => document.querySelectorAll('.nm-hb').length === 2 && document.querySelectorAll('.nm-bar').length === 22), 'الرسم: فندقين × 11 عمود');
+  const nums = await p.evaluate(() => NM.av.data.hotels.map(h => h.avail.join(',')).join('|'));
+  ck(await p.evaluate(n => Array.from(document.querySelectorAll('.nm-hb')).map(h => Array.from(h.querySelectorAll('.nm-bar b')).map(b => b.innerText).join(',')).join('|') === n, nums), 'أرقام الرسم = بيانات الخادم');
+  await p.click('[data-nmavv="s"]'); await T.wait(200);
+  ck(/كل الفنادق في الفترة/.test(await txt(p, '#nm_avb')) && /إشغال/.test(await txt(p, '#nm_avb')), 'الملخص: إجمالي الفنادق + إشغال كل فندق');
+  await p.evaluate(() => document.querySelector('[data-nmavgo="فندق الصفا"]').click()); await T.wait(200);
+  ck(await p.evaluate(() => NM.av.view === 'g' && NM.av.hotel === 'فندق الصفا' && document.querySelectorAll('.nm-gt tbody tr').length === 1), 'الضغط على فندق في الملخص ⇒ جدوله لوحده');
+  await p.click('[data-nmavh=""]'); await T.wait(200);
+  ck(await p.evaluate(() => document.querySelectorAll('.nm-gt tbody tr').length === 2 && document.querySelectorAll('.nm-gt thead th').length === 12), 'الجدول: فندقين × 11 ليلة');
+  await p.evaluate(() => document.querySelector('.nm-gt [data-nmavc]').click()); await T.wait(300);
+  ck(/التعاقد/.test(await txt(p, '#nm_sheet')) && /المحجوز/.test(await txt(p, '#nm_sheet')), 'الضغط على خانة ⇒ تفاصيل الليلة (تعاقد/شراء/محجوز/متاح)');
+  await p.evaluate(() => document.querySelector('[data-nmavbl]').click()); await T.wait(400);
+  const bl = await p.evaluate(() => ({ scr: NM.scr, n: NM.adv.night, h: NM.adv.hotel, ok: _nmFiltered_().every(b => b.checkInIso <= NM.adv.night && NM.adv.night < b.checkOutIso && b.hotelName === NM.adv.hotel) }));
+  ck(bl.scr === 'B' && bl.n && bl.ok, '«حجوزات الليلة دي» ⇒ الحجوزات النازلة الليلة دي في الفندق ده بس');
+  await p.click('[data-nmbn="V"]'); await T.wait(600);
+  await p.click('[data-nmavv="p"]'); await T.wait(200);
+  ck(/فترات فيها غرف فاضية للبيع/.test(await txt(p, '#nm_avb')), 'الفجوات: فترات الغرف الفاضية');
+  const col = await p.evaluate(() => getComputedStyle(document.querySelector('[data-nmavbk]')).color);
+  ck(col === 'rgb(255, 255, 255)', 'زرار «احجز» نصه أبيض (كان غامق على غامق)');
+  const g = await p.evaluate(() => document.querySelector('[data-nmavbk]').dataset.nmavbk.split('|'));
+  await p.evaluate(() => document.querySelector('[data-nmavbk]').click()); await T.wait(1800);
+  const f = await p.evaluate(() => NMF && { ci: NMF.F.ci, co: NMF.F.co, r: NMF.F.rooms, k: NMF.F.contractId });
+  ck(f && f.ci === g[1] && f.co === g[2] && String(f.r) === g[3] && f.k === (g[0] === 'فندق النور' ? 'K1' : 'K2'), '«احجز» من الفجوة ⇒ نموذج الحجز بالفندق والتواريخ والغرف جاهزين');
+  // الحفظ يحدّث التوافر
+  const before = await p.evaluate(g0 => NM.av.data.hotels.find(h => h.hotel === g0).avail[0], g[0]);
+  await p.evaluate(() => { NMF.F.clientName = 'عميل تجريبي 1'; NMF.F.acc = 'COL-1'; NMF.F.rooms = 1; NMF.step = 3; _nmfRender_(); });
+  await p.click('[data-nmfsave]'); await T.wait(3500);
+  await p.click('[data-nmbn="V"]'); await T.wait(2000);
+  ck(await p.evaluate(([g0, b]) => NM.av.data.hotels.find(h => h.hotel === g0).avail[0] === b - 1, [g[0], before]), 'بعد الحفظ التوافر اتحدث (قل غرفة)');
+  // تغيير الفترة
+  await p.click('[data-nmavm="1"]'); await T.wait(1500);
+  ck(await p.evaluate(() => NM.av.from === _nmAdd_(_nmToday_(), 11) && NM.av.data.fromIso === NM.av.from), 'السهم ⇒ الفترة الجاية (11 ليلة بعدها)');
+  await p.click('[data-nmavper]'); await T.wait(200);
+  await p.click('[data-nmavn="30"]'); await T.wait(1500);
+  const n30 = await p.evaluate(() => ({ n: NM.av.n, d: NM.av.data && NM.av.data.nights, e: NM.av.err }));
+  ck(n30.n === 30 && n30.d === 30, 'تغيير عدد الليالي لـ 30' + (n30.d === 30 ? '' : ' ' + JSON.stringify(n30)));
+  await p.click('[data-nmavper]'); await T.wait(200); await p.click('[data-nmavtoday]'); await T.wait(1200);
+  ck(await p.evaluate(() => NM.av.from === _nmToday_()), '«من النهارده»');
+  ck(await p.evaluate(() => /[٠-٩]/.test(document.getElementById('nm_root').innerText) === false), 'كل الأرقام لاتيني');
+  ck(T.errors.length === 0, 'لا أخطاء JavaScript' + (T.errors.length ? ': ' + T.errors.slice(0, 2).join(' | ') : ''));
+  await T.close();
+  // موظف مسموح له فندق واحد
+  T = await start(Object.assign({ browser }, M, { seedMore: E => E.sheets.User_Preferences.push(['res', 'allowed_hotels', JSON.stringify(['فندق الصفا'])]) })); p = T.page;
+  await p.evaluate(() => localStorage.setItem('ha_ui_v1', 'new'));
+  await T.login('res'); await T.wait(2500);
+  await p.click('[data-nmbn="V"]'); await T.wait(1500);
+  ck(await p.evaluate(() => NM.av.data.hotels.length === 1 && NM.av.data.hotels[0].hotel === 'فندق الصفا' && !/فندق النور/.test(document.getElementById('nm_root').innerText)), 'res: فندق الصفا بس، والنور مش ظاهر خالص');
+  await T.close();
+  // مستخدم بلا صلاحية التوافر
+  T = await start(Object.assign({ browser }, M)); p = T.page;
+  await p.evaluate(() => localStorage.setItem('ha_ui_v1', 'new'));
+  await T.login('view'); await T.wait(2500);
+  ck(await p.evaluate(() => !document.querySelector('[data-nmbn="V"]')), 'view: زرار التوافر مخفي');
+  await T.close();
+  await browser.close();
+  R.done();
+})().catch(e => { console.error('FAIL', e); process.exit(1); });

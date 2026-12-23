@@ -518,6 +518,8 @@ function _apiTable_() {
     getSetupGuideUrl: { f: getSetupGuideUrl, u: -1, a: 1 },
     flushDeferredNotifications: { f: flushDeferredNotifications, u: 0 },
     logoutUser: { f: logoutUser, u: 0, n: 1 },
+    logoutAllMyDevices: { f: logoutAllMyDevices, u: 0 },
+    adminLogoutUserDevices: { f: adminLogoutUserDevices, u: 1, a: true },
     pingHeartbeatAndGetActiveUsers: { f: pingHeartbeatAndGetActiveUsers, u: 0, n: 1 },
     saveUserPermissions: { f: saveUserPermissions, u: 2 },
     getRecordAuditHistory: { f: getRecordAuditHistory, u: 1 },
@@ -529,7 +531,7 @@ function _apiTable_() {
     saveUserAllowedHotels: { f: saveUserAllowedHotels, u: 2 },
     changeUserPassword: { f: changeUserPassword, u: 0 },
     getContracts: { f: getContracts, u: 0 },
-    getMainContractsForHotel: { f: getMainContractsForHotel, u: -1 },
+    getMainContractsForHotel: { f: getMainContractsForHotel, u: 1 },
     saveContract: { f: saveContract, u: 1 },
     getContractPayments: { f: getContractPayments, u: 1 },
     saveContractPayment: { f: saveContractPayment, u: 1 },
@@ -662,7 +664,11 @@ function _apiTable_() {
     getSupplierExchange: { f: getSupplierExchange, u: 1 },
     saveSupplierLend: { f: saveSupplierLend, u: 2 },
     deleteSupplierLend: { f: deleteSupplierLend, u: 2 },
-    getRoomingDue: { f: getRoomingDue, u: 0 }
+    getRoomingDue: { f: getRoomingDue, u: 0 },
+    getRoomingList: { f: getRoomingList, u: 2 },
+    getPeriodAvailability: { f: getPeriodAvailability, u: 4 },
+    getNightlyAvailability: { f: getNightlyAvailability, u: 2 },
+    getAvailabilityBasis: { f: getAvailabilityBasis, u: 0 }
   };
 }
 // نقطتا تشغيل يدوي من محرر السكربت فقط (الدوال المنتهية بـ "_" لا تُنادى من المتصفح)
@@ -695,25 +701,76 @@ function loginUser(username, password, opts) {
     _lapStart_();
     logAudit("شاشة الدخول", "تسجيل دخول", "N/A", "", "", "", "تسجيل دخول ناجح", fullName);
     _lap_("loginUser:audit");
-    var permissions = getUserPermissions(storedUsername, role);
     if (_prevFails > 0) _loginFailClear_(username); // V3.76 — لا عملية كاش بلا داعٍ حين لا محاولات فاشلة سابقة
-    var out = { success: true, username: storedUsername, fullName: fullName, role: role,
-             permissions: permissions, screens: ALL_SCREENS, systemVersion: APP_VERSION,
-             token: _sessionCreate_(storedUsername, fullName) }; // V3.63 — رمز الجلسة (يبقى في ذاكرة الصفحة فقط)
-    _lap_("loginUser:permsSession");
-    if (opts && opts.boot) {
-      try { out.boot = getAppBootstrap(storedUsername, fullName, { brandingVer: opts.brandingVer, lite: true }); } catch (eB) { _logError_(_fn, eB); }
-      _lap_("loginUser:bootTail"); // معظم زمن الإقلاع مسجَّل في عيّنات ~boot:* (ساعة المراحل مشتركة)
-      if (out.boot) { try { out.home = _loginHomeData_(storedUsername, role, permissions, out.boot, opts); } catch (eH) { _logError_(_fn, eH); } }
-      if (out.boot && out.boot.collectionAccounts) out.boot.collectionAccounts = _collMarkUsed_(out.boot.collectionAccounts, true); // V3.73 — بلا قراءة إضافية: فقط إن قُرئت الحجوزات للشاشة الرئيسية
-      _lap_("loginUser:home");
-    }
-    return out;
+    return _loginPayload_(storedUsername, fullName, role, _sessionCreate_(storedUsername, fullName), opts, "loginUser"); // V3.63 — رمز الجلسة
   }
   _loginFailNote_(username);
   return { success: false, message: "اسم المستخدم أو كلمة المرور غير صحيحة!" };
   } catch(e) { _logError_(_fn, e); throw e; }
   finally { __TRUSTED_DEPTH--; }
+}
+
+// V3.93 — رد الدخول المشترك بين الدخول بكلمة المرور واستئناف جلسة محفوظة على الجهاز
+function _loginPayload_(storedUsername, fullName, role, token, opts, tag) {
+  var permissions = getUserPermissions(storedUsername, role);
+  var out = { success: true, username: storedUsername, fullName: fullName, role: role,
+           permissions: permissions, screens: ALL_SCREENS, systemVersion: APP_VERSION, token: token };
+  _lap_(tag + ":permsSession");
+  if (opts && opts.boot) {
+    try { out.boot = getAppBootstrap(storedUsername, fullName, { brandingVer: opts.brandingVer, lite: true }); } catch (eB) { _logError_("[" + tag + "]", eB); }
+    _lap_(tag + ":bootTail"); // معظم زمن الإقلاع مسجَّل في عيّنات ~boot:* (ساعة المراحل مشتركة)
+    if (out.boot && !opts.noHome) { try { out.home = _loginHomeData_(storedUsername, role, permissions, out.boot, opts); } catch (eH) { _logError_("[" + tag + "]", eH); } }
+    if (out.boot && out.boot.collectionAccounts) out.boot.collectionAccounts = _collMarkUsed_(out.boot.collectionAccounts, true); // V3.73 — بلا قراءة إضافية: فقط إن قُرئت الحجوزات للشاشة الرئيسية
+    _lap_(tag + ":home");
+  }
+  return out;
+}
+// V3.93 — استئناف جلسة محفوظة على الجهاز (بعد قفل الموبايل للتبويب أو إعادة الفتح) بلا كلمة مرور.
+// نقطة دخول موثوقة مثل loginUser: الرمز نفسه هو الإثبات، ويُرفض إن انتهى (خمول 24 ساعة) أو عُطِّل المستخدم أو حُذف
+// أو تغيّرت كلمة مروره (تُسحب كل جلساته). لا يُسجَّل في سجل التعديلات كدخول جديد.
+function resumeSession(token, opts) {
+  var _fn = "[resumeSession]";
+  __TRUSTED_DEPTH++;
+  try {
+    var ses = _sessionResolve_(token);
+    if (!ses) return { success: false, expired: true };
+    var ul = String(ses.u).toLowerCase(), snap = _authSnapshot_();
+    if (!snap.roles[ul] || (snap.inactive && snap.inactive[ul])) { _sessionKill_(ses.token); return { success: false, expired: true }; }
+    var users = _getSheetValues_("Users_Master");
+    for (var i = 1; i < users.length; i++) {
+      if (String(users[i][0]).toLowerCase() !== ul) continue;
+      _lapStart_();
+      var out = _loginPayload_(String(users[i][0]), users[i][2], users[i][3], ses.token, opts, "resumeSession");
+      out.resumed = true;
+      return out;
+    }
+    _sessionKill_(ses.token);
+    return { success: false, expired: true };
+  } catch (e) { _logError_(_fn, e); throw e; }
+  finally { __TRUSTED_DEPTH--; }
+}
+// V3.93 — خروج المستخدم من كل أجهزته (كل رموز جلساته، ومنها الحالي)
+function logoutAllMyDevices(currentUser) { _apiGuard_();
+  var _fn = "[logoutAllMyDevices]";
+  try {
+    _killUserSessions_(currentUser);
+    logAudit("شاشة الدخول", "خروج من كل الأجهزة", "N/A", "", "", "", "خروج من كل الأجهزة", currentUser);
+    return { success: true };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+// V3.93 — المدير يُخرج مستخدماً من كل أجهزته (موبايل ضائع مثلاً) دون تغيير كلمة مروره
+function adminLogoutUserDevices(targetUsername, currentUser) { _apiGuard_();
+  var _fn = "[adminLogoutUserDevices]";
+  try {
+    if (!_isAdmin_(currentUser)) throw new Error("غير مصرح.");
+    targetUsername = String(targetUsername || "").trim();
+    if (!targetUsername) throw new Error("لم يُحدَّد المستخدم.");
+    if (!_authSnapshot_().roles[targetUsername.toLowerCase()]) throw new Error("المستخدم غير موجود.");
+    var self = String(targetUsername).toLowerCase() === String(currentUser).toLowerCase();
+    _killUserSessions_(targetUsername, self && __API_CTX ? __API_CTX.token : null);
+    logAudit("إدارة الصلاحيات", "خروج من كل الأجهزة", targetUsername, "", "", "", "أخرج المدير المستخدم " + targetUsername + " من كل أجهزته", currentUser);
+    return { success: true };
+  } catch (e) { _logError_(_fn, e); throw e; }
 }
 
 // تسجيل الخروج: يحذف الجلسة النشطة للمستخدم من شيت Active_Sessions ويسجّل الحدث في سجل التعديلات
@@ -967,10 +1024,24 @@ function logAudit(screen, actionType, recordId, fieldChanged, oldValue, newValue
 
 // سجل تعديلات سجل واحد بعينه (حجز/تعاقد) - يُستدعى من داخل شاشة عرض/تعديل الحجز أو التعاقد
 // currentUser اختياري: إن أُرسل، يُشترط أن يملك المستخدم صلاحية عرض سجل التعديلات لهذا النوع (حجوزات/تعاقدات) وإلا يُرفض الطلب من الخادم مباشرة (خط دفاع ثانٍ إضافةً للفحص في الواجهة)
+// V3.99 — سجل التعديلات لمن لا يملك صلاحية المالية: الأسعار والمبالغ والدفعات تظهر مخفية (كانت «سعر البيع: 101 ← 777» تظهر لأي حد يشوف السجل)
+var _AUD_FIN_FIELD_RE = /سعر|قيمة|مبلغ|إجمالي|اجمالي|تكلفة|ربح|خسارة|المدفوع|المسدد|سداد|قسط|دفعة/;
+var _AUD_FIN_SCREEN_RE = /الحسابات|المالي/;
+function _auditMaskFin_(e) {
+  var M = "•••";
+  if (_AUD_FIN_SCREEN_RE.test(String(e.screen || "")) || /سداد|قسط|دفعة/.test(String(e.actionType || ""))) {
+    e.oldValue = ""; e.newValue = ""; e.summary = "عملية مالية — تفاصيلها لمن يملك صلاحية الجانب المالي"; return e;
+  }
+  if (_AUD_FIN_FIELD_RE.test(String(e.fieldChanged || ""))) {
+    e.oldValue = M; e.newValue = M; e.summary = String(e.fieldChanged || "") + ": " + M; return e;
+  }
+  e.summary = String(e.summary || "").replace(/((?:سعر|قيمة|مبلغ|إجمالي|تكلفة)[^:：\d]{0,25}[:：]?\s*)[\d٠-٩][\d٠-٩,.،]*/g, "$1" + M);
+  return e;
+}
 function getRecordAuditHistory(recordId, currentUser, recordType) { _apiGuard_();
   var _fn="[getRecordAuditHistory]"; _logInfo_(_fn, "START | "+"recordId:"+String(JSON.stringify(recordId)||"").slice(0, 80)+", "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80)+", "+"recordType:"+String(JSON.stringify(recordType)||"").slice(0, 80));
   try {
-  if (currentUser && recordType) {
+  if (currentUser) { // V3.99 — كان الفحص يتخطّى لو نوع السجل فاضي
     var role=_getUserRole_(currentUser);
     if (role!=="Admin") {
       var perms=getUserPermissions(currentUser, role);
@@ -978,6 +1049,9 @@ function getRecordAuditHistory(recordId, currentUser, recordType) { _apiGuard_()
       if (!perms[screenId] || !perms[screenId].canView) throw new Error("ليس لديك صلاحية عرض سجل التعديلات.");
     }
   }
+  if (recordType === 'bookings') _requireBookingAccess_(currentUser, recordId);
+  else if (recordType === 'contracts') _requireContractAccess_(currentUser, recordId);
+  var _finOk = _canViewFinance_(currentUser);
   var data = _getOrCreateSheet_("Global_Audit_Log").getDataRange().getValues();
   var tz = _tz_(), out = [];
 
@@ -999,6 +1073,7 @@ function getRecordAuditHistory(recordId, currentUser, recordType) { _apiGuard_()
       out.push({ timestamp: _fmtDate_(new Date(data[i][1]),tz,"dd/MM/yyyy HH:mm"),
         screen:data[i][2], actionType:data[i][3], fieldChanged:data[i][5],
         oldValue:data[i][6], newValue:data[i][7], summary:data[i][8], user:data[i][9] });
+      if (!_finOk) _auditMaskFin_(out[out.length - 1]);
     }
   }
   out.reverse(); return out;
@@ -1353,6 +1428,22 @@ function _requireHotelAccess_(username, hotelName) {
   var allowed = _getUserAllowedHotels_(username);
   if (allowed && hotelName && !allowed[hotelName]) throw new Error("غير مصرح: هذا الفندق خارج الفنادق المسموح لك بها.");
 }
+// V3.99 — الدفعة 5: فحص نطاق الفندق لأي سجل مربوط بتعاقد/حجز/طلب انتظار/دفعة (كانت العمليات بالمعرّف تتجاوز الفنادق المسموحة)
+function _contractHotelOf_(contractId) {
+  var d = _getSheetValues_("Contracts_Master");
+  for (var i = 1; i < d.length; i++) if (String(d[i][0]) === String(contractId)) return String(d[i][1] || "");
+  return "";
+}
+function _requireContractAccess_(username, contractId) {
+  if (!_getUserAllowedHotels_(username) || !contractId) return;
+  _requireHotelAccess_(username, _contractHotelOf_(contractId) || "\u0000");
+}
+function _requireRowContractAccess_(username, sheetName, idCol, id, contractCol) {
+  if (!_getUserAllowedHotels_(username)) return;
+  var d = _getSheetValues_(sheetName);
+  for (var i = 1; i < d.length; i++) if (String(d[i][idCol]) === String(id)) { _requireContractAccess_(username, d[i][contractCol]); return; }
+}
+function _requireBookingAccess_(username, bookingId) { _requireRowContractAccess_(username, "Bookings_Master", 0, bookingId, 1); }
 // ─── مساعدة: خريطة الفنادق المسموح بها للمستخدم (null = الكل) ───
 function _getUserAllowedHotels_(username) {
   if (_isAdmin_(username)) return null; // مدير: كل الفنادق
@@ -1542,7 +1633,8 @@ function getContractForEdit(contractId, currentUser) { _apiGuard_();
 }
 
 // ─── التعاقدات الرئيسية لفندق معيّن (للاختيار كأب عند إضافة تعاقد إضافي) ───
-function getMainContractsForHotel(hotelName) { _apiGuard_();
+function getMainContractsForHotel(hotelName, currentUser) { _apiGuard_();
+  _requirePermission_(currentUser, "contracts", "canView"); _requireHotelAccess_(currentUser, String(hotelName || "").trim()); // V3.99 — كانت بلا مستخدم أصلاً
   var _fn="[getMainContractsForHotel]"; _logInfo_(_fn, "START | "+"hotelName:"+String(JSON.stringify(hotelName)||"").slice(0, 80));
   try {
   var data=_getSheetValues_("Contracts_Master");
@@ -1711,7 +1803,7 @@ function _recalcContractPaymentPaidAmount_(paymentId) {
 // يُعيد كل دفعات تعاقد معيّن + ملخص إجمالي (إجمالي الأقساط/المسدد/المتبقي) مع تحويل تاريخ الاستحقاق للهجري
 // v3.32 — paidAmount/paidDate يُحتسَبان من مجموع دفعات السداد الفعلية (Contract_Payment_Receipts) بدل قيمة واحدة مخزَّنة بلا تفاصيل؛
 // receiptsCount يُتيح للواجهة إظهار زر "📜 سجل السداد" فقط للأقساط التي عليها دفعة واحدة فعلية فأكثر
-function getContractPayments(contractId, currentUser) { _apiGuard_();
+function getContractPayments(contractId, currentUser) { _apiGuard_(); _requireContractAccess_(currentUser, contractId);
   var _fn="[getContractPayments]"; _logInfo_(_fn, "START | "+"contractId:"+String(JSON.stringify(contractId)||"").slice(0, 80)+", "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80));
   try {
   _requireFinancePermission_(currentUser);
@@ -1785,6 +1877,8 @@ function saveContractPayment(p, currentUser) { _apiGuard_();
   var contractId=String(p.contractId||"").trim(), amount=parseFloat(p.amount)||0;
   var dueDate=new Date(p.dueDate), notes=String(p.notes||"").trim();
   if (!contractId) throw new Error("رقم التعاقد مطلوب.");
+  _requireContractAccess_(currentUser, contractId);
+  if (p.editId) _requireRowContractAccess_(currentUser, "Contract_Payments", 0, p.editId, 1);
   if (amount<=0) throw new Error("قيمة القسط يجب أن تكون أكبر من صفر.");
   if (isNaN(dueDate.getTime())) throw new Error("تاريخ الاستحقاق غير صحيح.");
   var now=new Date();
@@ -1811,7 +1905,7 @@ function saveContractPayment(p, currentUser) { _apiGuard_();
 }
 
 // يحذف قسط سداد (حذف منطقي) — مع حذف منطقي لكل دفعات السداد الفعلية المرتبطة به بشيت Contract_Payment_Receipts
-function deleteContractPayment(paymentId, currentUser) { _apiGuard_();
+function deleteContractPayment(paymentId, currentUser) { _apiGuard_(); _requireRowContractAccess_(currentUser, "Contract_Payments", 0, paymentId, 1);
   var _fn="[deleteContractPayment]"; _logInfo_(_fn, "START | "+"paymentId:"+String(JSON.stringify(paymentId)||"").slice(0, 80)+", "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80));
   try {
   _requireFinancePermission_(currentUser);
@@ -1851,6 +1945,7 @@ function recordContractPaymentReceipt(p, currentUser) { _apiGuard_();
   _requireFinancePermission_(currentUser);
   var paymentId = String(p.paymentId||"").trim();
   var contractIdInput = String(p.contractId||"").trim();
+  _requireContractAccess_(currentUser, contractIdInput); if (paymentId) _requireRowContractAccess_(currentUser, "Contract_Payments", 0, paymentId, 1);
   var amount = parseFloat(p.amount)||0;
   var payDate = p.payDate ? new Date(p.payDate) : new Date();
   var statement = String(p.statement||"").trim();
@@ -1890,7 +1985,7 @@ function recordContractPaymentReceipt(p, currentUser) { _apiGuard_();
 }
 
 // يُعيد كل دفعات السداد الفعلية المسجَّلة على قسط واحد (سجل تفصيلي بتاريخ/بيان/ملاحظات كل دفعة)
-function getContractPaymentReceipts(paymentId, currentUser) { _apiGuard_();
+function getContractPaymentReceipts(paymentId, currentUser) { _apiGuard_(); _requireRowContractAccess_(currentUser, "Contract_Payments", 0, paymentId, 1);
   var _fn="[getContractPaymentReceipts]"; _logInfo_(_fn, "START | "+"paymentId:"+String(JSON.stringify(paymentId)||"").slice(0, 80));
   try {
   _requireFinancePermission_(currentUser);
@@ -1923,6 +2018,7 @@ function editContractPaymentReceipt(p, currentUser) { _apiGuard_();
   return _withLock_(function() {
   _requireFinancePermission_(currentUser);
   var editId=String(p.editId||"").trim();
+  _requireRowContractAccess_(currentUser, "Contract_Payment_Receipts", 0, editId, 2);
   var amount=parseFloat(p.amount)||0;
   var payDate=new Date(p.payDate);
   var statement=String(p.statement||"").trim();
@@ -1972,7 +2068,7 @@ function editContractPaymentReceipt(p, currentUser) { _apiGuard_();
 // يحذف دفعة سداد فعلية (حذف منطقي) — يُعيد احتساب Paid_Amount للقسط بعدها تلقائياً
 // v3.34 — إن كانت الدفعة مرتبطة بـ"دفعة مزدوجة" (linkedAccountPaymentId)، يُحذَف الطرف الآخر (دفعة العميل/جهة التحصيل
 // المقابلة بشيت Account_Payments) تلقائياً بنفس العملية أيضاً — الواجهة تُنبّه المستخدم بذلك بعد نجاح الحذف
-function deleteContractPaymentReceipt(receiptId, currentUser) { _apiGuard_();
+function deleteContractPaymentReceipt(receiptId, currentUser) { _apiGuard_(); _requireRowContractAccess_(currentUser, "Contract_Payment_Receipts", 0, receiptId, 2);
   var _fn="[deleteContractPaymentReceipt]"; _logInfo_(_fn, "START | "+"receiptId:"+String(JSON.stringify(receiptId)||"").slice(0, 80));
   try {
   _requireFinancePermission_(currentUser);
@@ -2971,7 +3067,10 @@ function _bookingObj_(row, ctx) {
     createdBy:row[11], createdAt:_fmtDateMemo_(ca,tz,"dd/MM/yyyy HH:mm"),
     createdTs:(isNaN(ca.getTime()) ? 0 : ca.getTime()), // V3.59 — مفتاح ترتيب "الأحدث تسجيلاً أولاً" (بلا نداء تنسيق)
     lastEditSummary:row[13]||"",
-    notes:row[15]||"", overCapacity:_isOverCap_(row[16]), overCapacityType:row[17]||""
+    notes:row[15]||"", overCapacity:_isOverCap_(row[16]), overCapacityType:row[17]||"",
+    // V3.94 — للتصميم الجديد على الموبايل: نوع التأكيد ومسؤول الحجز وآخر ميعاد للأوبشن
+    confType:String(row[18]||""), manager:String(row[19]||""),
+    optionIso:(function(v){ if(v===""||v==null) return ""; var d=v instanceof Date?v:new Date(v); return isNaN(d.getTime())?"":_fmtDateMemo_(d,tz,"yyyy-MM-dd"); })(row[20])
   };
   if (ctx.canViewFinance) { obj.salePrice=_isCancelledStatus_(row[4])?0:row[9]; obj.bookingValue=_isCancelledStatus_(row[4])?0:row[10]; }
   return obj;
@@ -3090,6 +3189,15 @@ function getBookingForEdit(bookingId) { _apiGuard_();
   } catch(e) { _logError_(_fn, e); throw e; }
 }
 
+// V3.95 — بيانات الحجز للتعديل بصلاحيات صارمة: صلاحية تعديل الحجوزات + الفندق ضمن المسموح، وبلا سعر البيع لمن لا يملك
+// صلاحية الجانب المالي (كانت تُرجع أي حجز لأي مستخدم مسجَّل، ومعها السعر)
+function _bookingForEditChecked_(bookingId, currentUser) {
+  _requirePermission_(currentUser, "bookings", "canEdit");
+  var b = getBookingForEdit(bookingId);
+  _requireHotelAccess_(currentUser, _buildContractHotelMap_()[b.contractId]);
+  if (!_canViewFinance_(currentUser)) { delete b.salePrice; b.priceHidden = true; }
+  return b;
+}
 // يجلب كل تفاصيل حجز واحد بصيغة مناسبة لعرضها في نافذة "عرض الحجز"
 // ⚠️ محمية بالكامل: تتطلب صلاحية عرض الحجوزات + تصفية حسب الفنادق المسموح بها + تصفية الجزء المالي حسب صلاحية availability_finance
 function getBookingFullDetails(bookingId, currentUser) { _apiGuard_();
@@ -3154,6 +3262,11 @@ function saveBooking(b, currentUser) { _apiGuard_();
   var checkIn=new Date(b.checkIn), checkOut=new Date(b.checkOut);
   // v3.5 — _toNumber_ يعالج الأرقام العربية/الفارسية من لوحات مفاتيح الموبايل قبل التحقق
   var roomCount=_toNumber_(b.roomCount), salePrice=_toNumber_(b.salePrice);
+  // V3.95 — من لا يرى الجانب المالي لا يُغيّر سعر حجز قائم (السعر لا يصله أصلاً): يبقى السعر المسجَّل
+  if (b.editId && !_canViewFinance_(currentUser)) {
+    var _bd = _getSheetValues_("Bookings_Master");
+    for (var _bi = 1; _bi < _bd.length; _bi++) if (String(_bd[_bi][0]) === String(b.editId)) { salePrice = parseFloat(_bd[_bi][9]) || 0; break; }
+  }
   var notes=String(b.notes||"").trim();
   var paymentDate = b.paymentDate ? new Date(b.paymentDate) : null;
   var forceOverCapacity=!!b.forceOverCapacity;
@@ -3474,6 +3587,84 @@ function _checkBookingAvailability_(contractId, checkInDate, checkOutDate, roomC
   return { ok: shortfallDays.length===0, shortfallDays: shortfallDays };
 }
 
+// V3.95 — المتاح في الفندق لكل ليلة من فترة (لنموذج الحجز الجديد على الموبايل): نفس قاعدة فحص الحفظ
+function getPeriodAvailability(contractId, checkInIso, checkOutIso, excludeBookingId, currentUser) { _apiGuard_();
+  var _fn = "[getPeriodAvailability]";
+  try {
+    _requirePermission_(currentUser, "bookings", "canView");
+    var hotel = _buildContractHotelMap_()[String(contractId || "")];
+    if (!hotel) throw new Error("التعاقد غير موجود.");
+    _requireHotelAccess_(currentUser, hotel);
+    var ci = new Date(checkInIso + "T00:00:00"), co = new Date(checkOutIso + "T00:00:00");
+    if (isNaN(ci.getTime()) || isNaN(co.getTime()) || co <= ci) return { nights: [], min: null };
+    if ((co - ci) / 86400000 > 120) throw new Error("الفترة طويلة جداً.");
+    var big = 1000000, r = _checkBookingAvailability_(String(contractId), ci, co, big, excludeBookingId || null, false,
+      { bookingsData: _getSheetValues_("Bookings_Master"), contractsData: _getSheetValues_("Contracts_Master") });
+    var nights = (r.shortfallDays || []).map(function(d) { return { date: d.date, available: d.available }; });
+    var min = null; nights.forEach(function(n) { if (min === null || n.available < min) min = n.available; });
+    return { hotel: hotel, nights: nights, min: min };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+// V3.98 — أساس التوافر لحسابه على الجهاز (الدفعة 2: كل نداء للخادم بياخد 2.5–3 ث ذهاب وإياب مهما كان الخادم سريع).
+// بيرجع سعة التعاقدات وغرف كل حجز غير ملغي (بالفنادق المسموحة بس، ومن غير أسماء ولا أسعار)، والجهاز بيحسب أي فترة فوراً
+// بنفس قاعدة _checkBookingAvailability_ (المتاح = غرف التعاقدات اللي بتغطي الليلة − مجموع غرف الحجوزات غير الملغاة، والشراء بالسالب).
+// الحفظ نفسه لسه بيتحقق في الخادم، فأي اختلاف بسيط مستحيل يعدّي.
+function getAvailabilityBasis(currentUser) { _apiGuard_();
+  var _fn = "[getAvailabilityBasis]";
+  try {
+    _requirePermission_(currentUser, "availability", "canView");
+    var allowed = _getUserAllowedHotels_(currentUser), tz = _tz_(), cData = _getSheetValues_("Contracts_Master"), cHotel = {}, contracts = [];
+    var iso = function(v) { var d = _dateOnly_(v instanceof Date ? v : new Date(v)); return isNaN(d.getTime()) ? "" : _fmtDate_(d, tz, "yyyy-MM-dd"); };
+    for (var i = 1; i < cData.length; i++) {
+      var c = cData[i]; if (!c[0] || c[12] === true) continue;
+      var hn = String(c[1] || ""); if (!hn || (allowed && !allowed[hn])) continue;
+      cHotel[String(c[0])] = hn;
+      var s0 = iso(c[3]), e0 = iso(c[4]); if (s0 && e0) contracts.push([hn, s0, e0, parseFloat(c[6]) || 0, String(c[0])]);
+    }
+    var bData = _getSheetValues_("Bookings_Master"), cut = _dateOnly_(new Date()); cut = new Date(cut.getFullYear(), cut.getMonth(), cut.getDate() - 62);
+    var books = [];
+    for (var j = 1; j < bData.length; j++) {
+      var b = bData[j]; if (!b[0] || b[14] === true || b[4] === "ملغي") continue;
+      var h = cHotel[String(b[1])]; if (!h) continue;
+      var co = b[7] instanceof Date ? b[7] : new Date(b[7]); if (isNaN(co.getTime()) || co < cut) continue;
+      var ci0 = iso(b[6]), co0 = iso(b[7]); if (!ci0 || !co0) continue;
+      books.push([h, ci0, co0, parseFloat(b[5]) || 0, String(b[0])]);
+    }
+    return { at: new Date().getTime(), fromIso: _fmtDate_(cut, tz, "yyyy-MM-dd"), contracts: contracts, books: books };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+// V3.96 — توافر كل الفنادق المسموحة ليلة بليلة لفترة (للتوافر على الموبايل بأربع طرق): نفس قاعدة فحص الحفظ —
+// السعة = غرف كل تعاقد يغطي الليلة، والمحجوز = كل حجز غير ملغي (الشراء بالسالب يزيد المتاح). المتاح = السعة − المحجوز.
+function getNightlyAvailability(fromIso, nights, currentUser) { _apiGuard_();
+  var _fn = "[getNightlyAvailability]";
+  try {
+    _requirePermission_(currentUser, "availability", "canView");
+    nights = Math.max(1, Math.min(70, parseInt(nights, 10) || 11));
+    var start = new Date(String(fromIso || "") + "T00:00:00"); if (isNaN(start.getTime())) throw new Error("تاريخ البداية غير صحيح.");
+    start = _dateOnly_(start);
+    var allowed = _getUserAllowedHotels_(currentUser), hotels = {}, cData = _getSheetValues_("Contracts_Master"), cHotel = {};
+    for (var i = 1; i < cData.length; i++) {
+      var c = cData[i]; if (!c[0] || c[12] === true) continue;
+      var hn = String(c[1] || ""); if (!hn || (allowed && !allowed[hn])) continue;
+      cHotel[String(c[0])] = hn;
+      (hotels[hn] = hotels[hn] || { contracts: [], cap: [], booked: [], bought: [] }).contracts.push({ startDate: _dateOnly_(c[3] instanceof Date ? c[3] : new Date(c[3])), endDate: _dateOnly_(c[4] instanceof Date ? c[4] : new Date(c[4])), roomCount: parseFloat(c[6]) || 0 });
+    }
+    var days = []; for (var d = 0; d < nights; d++) days.push(new Date(start.getFullYear(), start.getMonth(), start.getDate() + d));
+    Object.keys(hotels).forEach(function(h) { var H = hotels[h]; days.forEach(function(day, k) { var cap = 0; H.contracts.forEach(function(ct) { if (_contractCoversNight_(ct, day)) cap += ct.roomCount; }); H.cap[k] = cap; H.booked[k] = 0; H.bought[k] = 0; }); });
+    var bData = _getSheetValues_("Bookings_Master"), endT = days[days.length - 1].getTime();
+    for (var j = 1; j < bData.length; j++) {
+      var b = bData[j]; if (!b[0] || b[14] === true || b[4] === "ملغي") continue;
+      var hn2 = cHotel[String(b[1])]; if (!hn2) continue;
+      var ci = _dateOnly_(b[6] instanceof Date ? b[6] : new Date(b[6])), co = _dateOnly_(b[7] instanceof Date ? b[7] : new Date(b[7]));
+      if (co <= start || ci.getTime() > endT) continue;
+      var rc = parseFloat(b[5]) || 0, H2 = hotels[hn2];
+      days.forEach(function(day, k) { if (day >= ci && day < co) { if (rc >= 0) H2.booked[k] += rc; else H2.bought[k] += -rc; } });
+    }
+    var tz = _tz_();
+    return { fromIso: _fmtDate_(start, tz, "yyyy-MM-dd"), nights: nights,
+      hotels: Object.keys(hotels).sort().map(function(h) { var H = hotels[h]; return { hotel: h, cap: H.cap, booked: H.booked, bought: H.bought, avail: H.cap.map(function(c, k) { return c + H.bought[k] - H.booked[k]; }) }; }) };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
 // ─── تنبيهات: حجوزات "أوفر" أصبح لها الآن إمكانية كافية ───
 function getOverCapacityNotifications(currentUser) { _apiGuard_();
   var _fn="[getOverCapacityNotifications]"; _logInfo_(_fn, "START | "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80));
@@ -3800,7 +3991,7 @@ function clearOverCapacityFlag(bookingId, currentUser) { _apiGuard_();
   var _fn="[clearOverCapacityFlag]"; _logInfo_(_fn, "START | "+"bookingId:"+String(JSON.stringify(bookingId)||"").slice(0, 80)+", "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80));
   try {
   _invalidateSheetCache_("Bookings_Master"); // ضمان قراءة حديثة بعد أي كتابة ضمن نفس التنفيذ
-  _requirePermission_(currentUser,"bookings","canEdit");
+  _requirePermission_(currentUser,"bookings","canEdit"); _requireBookingAccess_(currentUser, bookingId);
   var sheet=_getOrCreateSheet_("Bookings_Master");
   var data=sheet.getDataRange().getValues();
   for (var i=1; i<data.length; i++) {
@@ -3832,7 +4023,7 @@ function manuallyClearOverCapacityFlag(bookingId, currentUser) { _apiGuard_();
   var _fn="[manuallyClearOverCapacityFlag]"; _logInfo_(_fn, "START | "+"bookingId:"+String(JSON.stringify(bookingId)||"").slice(0, 80)+", "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80));
   try {
   _invalidateSheetCache_("Bookings_Master"); // ضمان قراءة حديثة بعد أي كتابة ضمن نفس التنفيذ
-  _requirePermission_(currentUser,"bookings","canEdit");
+  _requirePermission_(currentUser,"bookings","canEdit"); _requireBookingAccess_(currentUser, bookingId);
   var sheet=_getOrCreateSheet_("Bookings_Master");
   var data=sheet.getDataRange().getValues();
   for (var i=1; i<data.length; i++) {
@@ -4742,6 +4933,7 @@ function addToWaitlist(w, currentUser) { _apiGuard_();
   var checkIn=new Date(w.checkIn), checkOut=new Date(w.checkOut);
   var roomCount=parseFloat(w.roomCount)||0, salePrice=parseFloat(w.salePrice)||0;
   if (!contractId) throw new Error("يرجى اختيار الفندق.");
+  _requireContractAccess_(currentUser, contractId);
   if (!clientName) throw new Error("اسم العميل مطلوب.");
   if (isNaN(checkIn.getTime())||isNaN(checkOut.getTime())||checkOut<=checkIn) throw new Error("تواريخ غير صحيحة.");
   if (!(roomCount>0) || Math.floor(roomCount)!==roomCount || roomCount>5000) throw new Error("عدد الغرف يجب أن يكون رقماً صحيحاً أكبر من صفر."); // V3.65
@@ -4799,7 +4991,7 @@ function getWaitlist(currentUser) { _apiGuard_();
 function cancelWaitlistEntry(waitlistId, currentUser) { _apiGuard_();
   var _fn="[cancelWaitlistEntry]"; _logInfo_(_fn, "START | "+"waitlistId:"+String(JSON.stringify(waitlistId)||"").slice(0, 80)+", "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80));
   try {
-  _requirePermission_(currentUser, "waitlist", "canDelete");
+  _requirePermission_(currentUser, "waitlist", "canDelete"); _requireRowContractAccess_(currentUser, "Waitlist_Master", 0, waitlistId, 1);
   var sheet=_getOrCreateSheet_("Waitlist_Master");
   var data=sheet.getDataRange().getValues();
   for (var i=1; i<data.length; i++) {
@@ -4814,7 +5006,7 @@ function cancelWaitlistEntry(waitlistId, currentUser) { _apiGuard_();
 }
 
 // يُحوّل طلب انتظار إلى حجز فعلي (بعد التأكد من توفر السعة) - يستدعي نفس مسار حفظ الحجز العادي
-function convertWaitlistToBooking(waitlistId, currentUser) { _apiGuard_();
+function convertWaitlistToBooking(waitlistId, currentUser) { _apiGuard_(); _requireRowContractAccess_(currentUser, "Waitlist_Master", 0, waitlistId, 1);
   var _fn="[convertWaitlistToBooking]"; _logInfo_(_fn, "START | "+"waitlistId:"+String(JSON.stringify(waitlistId)||"").slice(0, 80)+", "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80));
   try {
   return _withLock_(function() {
@@ -4962,7 +5154,7 @@ function checkWaitlistAvailabilityAndNotify(force) { _apiGuard_();
 function getWaitlistEntryDetails(waitlistId, currentUser) { _apiGuard_();
   var _fn="[getWaitlistEntryDetails]"; _logInfo_(_fn, "START | "+"waitlistId:"+String(JSON.stringify(waitlistId)||"").slice(0, 80)+", "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80));
   try {
-  _requirePermission_(currentUser, "waitlist", "canView");
+  _requirePermission_(currentUser, "waitlist", "canView"); _requireRowContractAccess_(currentUser, "Waitlist_Master", 0, waitlistId, 1);
   var data = _getOrCreateSheet_("Waitlist_Master").getDataRange().getValues();
   var hotelMap = _buildContractHotelMap_(), collMap = _buildCollectionAccountMap_();
   var tz = _tz_();
@@ -4992,6 +5184,7 @@ function editWaitlistEntry(obj, currentUser) { _apiGuard_();
   var sheet = _getOrCreateSheet_("Waitlist_Master");
   var data = sheet.getDataRange().getValues();
   var waitlistId = String(obj.waitlistId||"").trim();
+  _requireRowContractAccess_(currentUser, "Waitlist_Master", 0, waitlistId, 1); if (obj.contractId) _requireContractAccess_(currentUser, obj.contractId);
   for (var i=1; i<data.length; i++) {
     if (String(data[i][0]) !== waitlistId) continue;
     var changes = [];
@@ -5424,6 +5617,7 @@ function saveBookingConfirmation(bookingId, confType, manager, clientOptionDate,
   // تعديل الحجوزات العامة؛ هكذا يمكن منح مستخدم إصدار التأكيدات فقط دون صلاحية تعديل الحجوزات
   _requirePermission_(currentUser, "bookings", "canView");
   _requirePermission_(currentUser, "booking_confirmation", "canView");
+  _requireBookingAccess_(currentUser, bookingId);
   var sheet = _getOrCreateSheet_("Bookings_Master");
   var data = sheet.getDataRange().getValues();
   for (var i=1; i<data.length; i++) {
@@ -5814,7 +6008,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V3.92";
+var APP_VERSION = "V3.99";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
@@ -6026,6 +6220,7 @@ function getGlobalAuditLogPage(filters, page, pageSize, currentUser) { _apiGuard
   var tz; try { tz = _tz_(); } catch(e) { tz = "Asia/Riyadh"; }
   // خرائط تصفية الفنادق
   // v3.9 — الخريطة تُبنى الآن أيضاً عند تفعيل فلتر الفندق الصريح (وليس فقط لتقييد صلاحيات غير المدير)
+  var _finOk = !currentUser || _canViewFinance_(currentUser); // V3.99
   var fHotel = String(filters.hotel||"").trim();
   var allowed = null, recordHotelMap = null;
   try {
@@ -6097,9 +6292,10 @@ function getGlobalAuditLogPage(filters, page, pageSize, currentUser) { _apiGuard
   var out = pageRows.map(function(row) {
     var ts = "";
     try { if (row[1]) ts = _fmtDate_(new Date(row[1]), tz, "dd/MM/yyyy HH:mm"); } catch(e){ ts=String(row[1]||""); }
-    return { logId: String(row[0]||""), timestamp: ts, screen: String(row[2]||""), actionType: String(row[3]||""),
+    var _ent = { logId: String(row[0]||""), timestamp: ts, screen: String(row[2]||""), actionType: String(row[3]||""),
              recordId: String(row[4]||""), fieldChanged: String(row[5]||""), oldValue: String(row[6]||""),
              newValue: String(row[7]||""), summary: String(row[8]||""), user: String(row[9]||"") };
+    return _finOk ? _ent : _auditMaskFin_(_ent);
   });
   return { rows: out, total: total, page: page, pageSize: pageSize, totalPages: Math.max(1, Math.ceil(total/pageSize)) };
   } catch(e) { _logError_(_fn, e); throw e; }
@@ -6279,7 +6475,7 @@ function getBookingModalBootstrap(currentUser, editId) { _apiGuard_();
     contracts: getActiveContractsForDropdown(currentUser),
     accounts: _getCollectionAccountsCached_(),
     clientNames: _getDistinctClientNamesCached_(),
-    booking: editId ? getBookingForEdit(editId) : null
+    booking: editId ? _bookingForEditChecked_(editId, currentUser) : null
   };
   if (editId) out.nusuk = _nusukForBookingIfAllowed_(editId, currentUser); // V3.76 — كانت نداءً ثانياً من النموذج (~2.6 ث)
   return out;
@@ -6287,12 +6483,18 @@ function getBookingModalBootstrap(currentUser, editId) { _apiGuard_();
 }
 
 // تُجمّع بيانات فتح نموذج التعاقد (أسماء الفنادق + بيانات التعاقد عند التعديل) — كانت نداءين
+// V3.99 — كانت تُرجع بيانات التعاقد (أسعار الشراء) لأي مستخدم بأي معرّف، بلا صلاحية ولا فندق
+function _contractForEditChecked_(contractId, currentUser) {
+  _requirePermission_(currentUser, "contracts", "canEdit");
+  _requireContractAccess_(currentUser, contractId);
+  return getContractForEdit(contractId);
+}
 function getContractModalBootstrap(currentUser, editId) { _apiGuard_();
   var _fn="[getContractModalBootstrap]"; _logInfo_(_fn, "START | "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80)+", "+"editId:"+String(JSON.stringify(editId)||"").slice(0, 80));
   try {
   return {
     hotelNames: getDistinctHotelNames(currentUser), // لا يُخزَّن هنا لأنه مُصفّى حسب المستخدم
-    contract: editId ? getContractForEdit(editId) : null
+    contract: editId ? _contractForEditChecked_(editId, currentUser) : null
   };
   } catch(e) { _logError_(_fn, e); throw e; }
 }
@@ -7147,12 +7349,27 @@ function _perfLogPush_(items) {
   try {
     if (!items) return 0;
     if (!Array.isArray(items)) items = [items];
+    items = items.filter(_perfLogKeep_); // V3.93 — سجل التنفيذ بالعينة (الإجماليات في Perf تبقى كاملة)
     if (!items.length) return 0;
     var pend = _perfPending_();
     items.forEach(function(it) { pend.logs.push(it); });
     if (__PERF_HOLD === 0 && __PERF_DEPTH === 0) return _perfFlushPending_().logged;
     return items.length;
   } catch (e) { return 0; }
+}
+// V3.93 — عيّنة سجل التنفيذ: كل فشل، وكل نداء بطيء (≥ 1.5 ث)، وكل كتابة، وغير ذلك (قراءات ونبضات سريعة ناجحة) 1 من 5.
+// إجماليات الأداء (عدد/متوسط/أقصى لكل دالة) في شيت Perf لا تتأثر: تُحسب من كل نداء.
+var _PERF_LOG_SAMPLE = 5;
+var _PERF_LOG_READ_RE = /^(bg:|cache:|screen:)?(get|poll|ping|list|search|count|check|load|is|has|preview|validate|flush|mark|suggest|globalSearch|doGet)/;
+function _perfLogKeep_(it) {
+  try {
+    if (!it || it.ok === false || it.err) return true;
+    var kind = String(it.kind || "");
+    if (kind !== "exec" && kind !== "network") return true;
+    if ((Number(it.ms) || 0) >= 1500) return true;
+    if (!_PERF_LOG_READ_RE.test(String(it.name || ""))) return true;
+    return Math.random() * _PERF_LOG_SAMPLE < 1;
+  } catch (e) { return true; }
 }
 function _perfIso_(t) {
   var d = (typeof t === "number") ? new Date(t) : new Date(String(t || ""));
@@ -7235,18 +7452,29 @@ function _perfPruneLog_(props) {
     var lastP = Number(props.getProperty("PERF_LOG_PRUNED_AT")) || 0;
     if (Date.now() - lastP < 3600 * 1000) return 0;
     props.setProperty("PERF_LOG_PRUNED_AT", String(Date.now()));
-    var sh = _getSS_().getSheetByName("PerfLog"); if (!sh) return 0;
+    return _perfPruneOld_("PerfLog") + _perfPruneOld_("PerfSlow") + _perfPruneOld_("Perf"); // V3.93 — كل شيتات القياس
+  } catch (e) { return -1; }
+}
+// V3.93 — مدة الاحتفاظ بصفوف القياس (كانت Perf وPerfSlow تتراكم بلا حد: ~12 ألف صف ثقيلة على الملف)
+var _PERF_KEEP_DAYS = { PerfLog: 5, PerfSlow: 21, Perf: 45 };
+function _perfPruneOld_(name) {
+  try {
+    var sh = _getSS_().getSheetByName(name); if (!sh) return 0;
     var last = sh.getLastRow(); if (last < 2) return 0;
-    var col = sh.getRange(2, 1, last - 1, 1).getValues(), cutoff = Date.now() - 7 * 24 * 3600 * 1000, n = 0;
+    var col = sh.getRange(2, 1, last - 1, 1).getValues(), cutoff = Date.now() - _PERF_KEEP_DAYS[name] * 24 * 3600 * 1000, n = 0;
+    var cutYmd = _fmtDate_(new Date(cutoff), _tz_(), "yyyyMMdd");
     for (var i = 0; i < col.length; i++) {
-      var d = col[i][0] instanceof Date ? col[i][0] : new Date(col[i][0]);
-      if (!isNaN(d.getTime()) && d.getTime() < cutoff) n++; else break;
+      var v = col[i][0], old;
+      if (v instanceof Date) old = v.getTime() < cutoff;
+      else if (/^\d{8}$/.test(String(v))) old = String(v) < cutYmd; // Perf: اليوم yyyyMMdd
+      else { var d = new Date(v); old = !isNaN(d.getTime()) && d.getTime() < cutoff; }
+      if (old) n++; else break; // الصفوف مُلحَقة زمنياً
     }
     if (n <= 0) return 0;
-    if (n >= last - 1 && sh.getMaxRows() <= last) sh.insertRowsAfter(last, 1); // لا يُسمح بحذف كل الصفوف غير المجمَّدة
+    if (n >= last - 1 && sh.getMaxRows() <= last) sh.insertRowsAfter(last, 1);
     sh.deleteRows(2, n);
     return n;
-  } catch (e) { return -1; }
+  } catch (e) { return 0; }
 }
 
 // يقرأ آخر صفوف PerfLog (من الأسفل، بحد أقصى 6000 صف) ويُطبّق الفلاتر — للتقرير ولشاشة السجل
@@ -7897,7 +8125,7 @@ function getBookingsForNusukSelector(hotelName, currentUser) { _apiGuard_();
 function getNusukAgreementsForBooking(bookingId, currentUser) { _apiGuard_();
   var _fn="[getNusukAgreementsForBooking]"; _logInfo_(_fn, "START | "+"bookingId:"+String(JSON.stringify(bookingId)||"").slice(0, 80)+", "+"currentUser:"+String(JSON.stringify(currentUser)||"").slice(0, 80));
   try {
-  _requirePermission_(currentUser,"nusuk","canView");
+  _requirePermission_(currentUser,"nusuk","canView"); _requireBookingAccess_(currentUser, bookingId);
   return _nusukAgreementsForBooking_(bookingId);
   } catch(e) { _logError_(_fn, e); throw e; }
 }
@@ -8052,6 +8280,7 @@ function deleteNusukAgreement(agreementId, currentUser) { _apiGuard_();
   var data=sheet.getDataRange().getValues();
   for (var i=1; i<data.length; i++) {
     if (String(data[i][0])!==String(agreementId)) continue;
+    _requireHotelAccess_(currentUser, String(data[i][1] || "")); _requireBookingAccess_(currentUser, data[i][2]);
     if (data[i][12]===true) throw new Error("الاتفاقية محذوفة مسبقاً.");
     sheet.getRange(i+1, 13).setValue(true); // Is_Deleted (العمود 13)
     logAudit("نسك","حذف اتفاقية",agreementId,"","","",
@@ -8074,6 +8303,7 @@ function getNusukAgreementDetails(agreementId, currentUser) { _apiGuard_();
   for (var i=1; i<data.length; i++) {
     if (String(data[i][0])===String(agreementId) && data[i][12]!==true) {
       var row=data[i];
+      _requireHotelAccess_(currentUser, String(row[1] || "")); _requireBookingAccess_(currentUser, row[2]);
       var ci=row[5] instanceof Date?row[5]:new Date(row[5]);
       var co=row[6] instanceof Date?row[6]:new Date(row[6]);
       var ca=row[10] instanceof Date?row[10]:new Date(row[10]);
@@ -8894,6 +9124,7 @@ function deleteAccountPayment(paymentId, currentUser) { _apiGuard_();
   var data = sheet.getDataRange().getValues();
   for (var i=1; i<data.length; i++) {
     if (String(data[i][0]) === String(paymentId)) {
+      if (String(data[i][11] || "").trim()) _requireHotelAccess_(currentUser, String(data[i][11]).trim());
       sheet.getRange(i+1, 11).setValue(true);
       var linkedReceiptId = String(data[i][12]||"").trim();
       var cascaded = false;
@@ -9504,6 +9735,32 @@ function _rmDueFor_(hotel, bmap, today) {
 function _rmHotelsWithRooming_() {
   var h = {}; [_RM_ROOMS, _RM_ASG].forEach(function(n) { var d = _rmSheetRows_(n); for (var i = 1; i < d.length; i++) if (d[i][0] && d[i][n === _RM_ROOMS ? 12 : 14] !== true && d[i][n === _RM_ROOMS ? 1 : 2]) h[String(d[i][n === _RM_ROOMS ? 1 : 2])] = 1; });
   return Object.keys(h);
+}
+// V3.97 — قائمة التسكين للتصميم الجديد: حجوزات الفنادق المسموحة في الفترة وحالة تسكين كل حجز (نفس شيتات التسكين)
+function getRoomingList(fromIso, days, currentUser) { _apiGuard_();
+  var _fn = "[getRoomingList]";
+  try {
+    _requirePermission_(currentUser, "rooming", "canView");
+    days = Math.max(1, Math.min(62, parseInt(days, 10) || 14));
+    var from = _rmDate_(fromIso); if (!from) throw new Error("تاريخ البداية غير صحيح.");
+    var to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
+    var allowed = _getUserAllowedHotels_(currentUser), bmap = _rmBookingsMap_(), asg = _rmActiveAsg_(null, bmap), by = {};
+    asg.forEach(function(a) { if (a.kind === "lend") return; var x = by[a.bookingId] = by[a.bookingId] || { n: 0, nos: [], pax: 0, inn: 0, ext: 0 }; x.n++; x.nos.push(a.roomNo); x.pax += a.pax; if (a.status === "in") x.inn++; if (a.kind === "ext") x.ext++; });
+    var roomsBy = {}, d = _rmSheetRows_(_RM_ROOMS);
+    for (var i = 1; i < d.length; i++) if (d[i][0] && d[i][12] !== true) roomsBy[String(d[i][1])] = (roomsBy[String(d[i][1])] || 0) + 1;
+    var hotels = {}, rows = [];
+    Object.keys(bmap).forEach(function(k) {
+      var b = bmap[k]; if (!b.live || !(b.rooms > 0) || !b.hotel || (allowed && !allowed[b.hotel])) return;
+      if (!(b.co > from && b.ci < to)) return;
+      if (!hotels[b.hotel]) { var st = _rmSettings_(b.hotel); hotels[b.hotel] = { hotel: b.hotel, rooms: roomsBy[b.hotel] || 0, policy: st.policy, statuses: st.statuses, avg: st.avg }; }
+      var x = by[b.bookingId] || { n: 0, nos: [], pax: 0, inn: 0, ext: 0 };
+      x.nos.sort(_rmNatCmp_);
+      rows.push({ bookingId: b.bookingId, hotel: b.hotel, client: b.client, status: b.status, rooms: b.rooms, assigned: x.n, roomNos: x.nos, pax: x.pax, checkedIn: x.inn,
+        ciIso: _rmIso_(b.ci), coIso: _rmIso_(b.co), nights: b.nights, due: hotels[b.hotel].policy !== "off" && hotels[b.hotel].statuses.indexOf(b.status) > -1 });
+    });
+    rows.sort(function(a, b) { return a.ciIso < b.ciIso ? -1 : a.ciIso > b.ciIso ? 1 : _rmNatCmp_(a.bookingId, b.bookingId); });
+    return { fromIso: _rmIso_(from), days: days, todayIso: _rmIso_(_dateOnly_(new Date())), hotels: Object.keys(hotels).sort().map(function(h) { return hotels[h]; }), rows: rows };
+  } catch (e) { _logError_(_fn, e); throw e; }
 }
 function getRoomingDue(currentUser) { _apiGuard_();
   var _fn = "[getRoomingDue]";

@@ -153,6 +153,8 @@ button { cursor:pointer; }
 .login-logo img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
 
 .login-field { text-align:right; margin-bottom:14px; }
+.login-remember { display:flex; align-items:center; gap:8px; font-size:9pt; color:var(--clr-text-sub); margin:-4px 0 12px; cursor:pointer; min-height:36px; } /* V3.93 */
+.login-remember input { width:20px; height:20px; accent-color:var(--clr-primary-dark); }
 .login-field label { display:block; font-size:8.5pt; color:var(--clr-text-sub); margin-bottom:5px; font-weight:600; }
 .login-field input { width:100%; padding:11px 14px; border:1.5px solid var(--clr-border); border-radius:var(--radius-md); font-size:10pt; outline:none; transition:var(--transition); }
 .login-field input:focus { border-color: var(--clr-primary-light); }
@@ -554,6 +556,254 @@ body.m-view table.data-table tbody tr.hs-total td { background:#f9e3a0 !importan
 .rm-note.warn { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; }
 .rm-note.info { background:#eef6ff; border:1px solid #bfdbfe; color:#1e3a8a; }
 .rm-unas { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+/* ══════════ V3.94 — التصميم الجديد للموبايل (تجريبي) ══════════ */
+#nm_root { --nm-bg:#eef3ef; --nm-card:#fff; --nm-soft:#edf2ee; --nm-ink:#142019; --nm-mut:#55695c; --nm-line:#d6e0d9; --nm-sec:#1a3d2b; --nm-secM:#255c3a; --nm-secL:#e6f0e9; --nm-gold:#c9a84c;
+  --nm-ok:#15803d; --nm-okS:#dcfce7; --nm-wa:#b45309; --nm-waS:#fef3c7; --nm-bad:#b91c1c; --nm-badS:#fee2e2; --nm-inf:#0369a1; --nm-infS:#e0f2fe; --nm-nsk:#0f766e; --nm-nskS:#ccfbf1;
+  position:fixed; inset:0; z-index:850; background:var(--nm-bg); color:var(--nm-ink); display:none; flex-direction:column; font-size:16px; line-height:1.55; font-family:'Cairo',Tahoma,sans-serif; }
+:root[data-theme="dark"] #nm_root { --nm-bg:#0b130f; --nm-card:#13201a; --nm-soft:#1a2a22; --nm-ink:#e7efe9; --nm-mut:#9db0a4; --nm-line:#29392f; --nm-secL:#16291f; --nm-okS:#143022; --nm-waS:#33270f; --nm-badS:#3a1818; --nm-infS:#10293a; --nm-nskS:#0f2e2b; --nm-ok:#5fd08f; --nm-wa:#f0b45a; --nm-bad:#ff8a80; --nm-inf:#6cc4f2; --nm-nsk:#5fd3c6; }
+body.nm-on #nm_root { display:flex; }
+body.nm-on #Main_Application, body.nm-on #m-tabbar, body.nm-on #top-header, body.nm-on #app-sidebar, body.nm-on #main_app_footer, body.nm-on #rm_due_banner { display:none !important; }
+#nm_root *, #nm_chooser * { box-sizing:border-box; }
+#nm_root button, #nm_root input, #nm_root select, #nm_root textarea { font:inherit; }
+:where(#nm_root) :is(button, input, select, textarea) { color:inherit; } /* V3.96 — اللون بتخصيص منخفض: كان يغلب ألوان الأزرار الأساسية (نص غامق على خلفية غامقة) */
+#nm_root button { cursor:pointer; }
+.nm-top { flex:none; background:var(--nm-sec); color:#fff; padding:calc(env(safe-area-inset-top) + 10px) 14px 12px; display:flex; align-items:center; gap:8px; }
+.nm-top h2 { font-size:20px; font-weight:800; flex:1; margin:0; }
+.nm-beta { font-size:11px; font-weight:900; background:var(--nm-gold); color:#1a2416; border-radius:6px; padding:0 6px; vertical-align:middle; }
+.nm-ib { width:42px; height:42px; border-radius:12px; border:0; background:rgba(255,255,255,.14); color:#fff; display:grid; place-items:center; position:relative; font-size:18px; }
+.nm-ib .nm-dot { position:absolute; top:4px; inset-inline-end:4px; background:#dc2626; color:#fff; font-size:10px; border-radius:99px; min-width:16px; height:16px; line-height:16px; text-align:center; }
+.nm-main { flex:1; overflow-y:auto; overscroll-behavior:contain; padding:0 0 110px; position:relative; -webkit-overflow-scrolling:touch; }
+.nm-nav { position:absolute; inset-inline:0; bottom:0; background:var(--nm-card); border-top:1px solid var(--nm-line); display:grid; grid-auto-flow:column; grid-auto-columns:1fr; padding:6px 4px calc(env(safe-area-inset-bottom) + 8px); z-index:5; }
+.nm-bn { border:0; background:none; display:flex; flex-direction:column; align-items:center; gap:1px; font-size:12px; font-weight:700; color:var(--nm-mut); min-height:54px; justify-content:center; border-radius:12px; position:relative; isolation:isolate; }
+.nm-bn .ic { font-size:20px; line-height:1.1; }
+.nm-bn[aria-current="page"] { color:var(--nm-sec); }
+:root[data-theme="dark"] .nm-bn[aria-current="page"] { color:var(--nm-gold); }
+.nm-bn[aria-current="page"]::before { content:""; position:absolute; top:3px; width:48px; height:30px; border-radius:99px; background:var(--nm-secL); z-index:-1; }
+.nm-fab { position:absolute; inset-inline-start:14px; bottom:calc(env(safe-area-inset-bottom) + 86px); z-index:6; border:0; background:var(--nm-gold); color:#1a2416; height:54px; border-radius:18px; padding:0 18px; display:flex; align-items:center; gap:6px; font-weight:900; font-size:15.5px; box-shadow:0 8px 20px rgba(120,90,20,.35); }
+.nm-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:0 14px 14px; background:var(--nm-sec); border-radius:0 0 22px 22px; }
+.nm-kp { border:0; background:rgba(255,255,255,.12); color:#fff; border-radius:14px; padding:7px 4px; text-align:center; line-height:1.2; }
+.nm-kp b { display:block; font-size:22px; font-weight:900; } .nm-kp span { font-size:11.5px; opacity:.9; }
+.nm-kp[aria-pressed="true"] { background:#fff; color:var(--nm-sec); }
+.nm-sticky { position:sticky; top:0; z-index:3; background:var(--nm-bg); padding:10px 14px 6px; }
+.nm-row { display:flex; align-items:center; gap:8px; } .nm-grow { flex:1; min-width:0; }
+.nm-srch { display:flex; align-items:center; gap:8px; background:var(--nm-card); border:1px solid var(--nm-line); border-radius:14px; padding:0 12px; height:48px; }
+.nm-srch input { border:0; background:none; outline:0; width:100%; font-size:16px; height:46px; }
+.nm-fbtn { flex:none; height:48px; border-radius:14px; border:1px solid var(--nm-line); background:var(--nm-card); display:flex; align-items:center; gap:4px; padding:0 12px; font-weight:700; font-size:14px; }
+.nm-fbtn i { font-style:normal; background:var(--nm-sec); color:#fff; border-radius:99px; font-size:11px; min-width:18px; height:18px; line-height:18px; text-align:center; }
+.nm-chips { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:8px 0 2px; }
+.nm-chips::-webkit-scrollbar { display:none; }
+.nm-chips.wrap { flex-wrap:wrap; }
+.nm-chip { flex:none; border:1px solid var(--nm-line); background:var(--nm-card); border-radius:99px; min-height:38px; padding:0 13px; font-size:13.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; }
+.nm-chip[aria-pressed="true"] { background:var(--nm-sec); border-color:var(--nm-sec); color:#fff; }
+.nm-chip small { font-size:11.5px; opacity:.75; }
+.nm-gh { position:sticky; top:112px; z-index:2; background:var(--nm-bg); font-size:13px; font-weight:800; color:var(--nm-mut); padding:8px 16px 4px; display:flex; justify-content:space-between; }
+.nm-st { font-size:12px; font-weight:800; border-radius:99px; padding:1px 9px; white-space:nowrap; display:inline-block; }
+.nm-st.tent { background:var(--nm-waS); color:var(--nm-wa); } .nm-st.wait { background:var(--nm-infS); color:var(--nm-inf); } .nm-st.ok { background:var(--nm-okS); color:var(--nm-ok); }
+.nm-st.nsk { background:var(--nm-nskS); color:var(--nm-nsk); } .nm-st.can { background:var(--nm-badS); color:var(--nm-bad); } .nm-st.in { background:var(--nm-sec); color:#fff; } .nm-st.buy { background:#fae8ff; color:#86198f; }
+.nm-sw { position:relative; margin:0 12px 10px; border-radius:18px; overflow:hidden; background:var(--nm-soft); }
+.nm-swa { position:absolute; inset-block:0; left:0; display:flex; }
+.nm-swa button { border:0; width:76px; color:#fff; font-size:12.5px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+.nm-swa button .ic { font-size:18px; }
+.nm-bk { position:relative; background:var(--nm-card); border:1px solid var(--nm-line); border-radius:18px; padding:11px 13px; touch-action:pan-y; transition:transform .2s; cursor:pointer; }
+.nm-bk.drag { transition:none; }
+.nm-bk .k { font-size:12.5px; color:var(--nm-mut); font-weight:700; }
+.nm-bk .c { font-size:16.5px; font-weight:800; line-height:1.3; overflow-wrap:anywhere; }
+.nm-bk .h { font-size:14px; color:var(--nm-mut); margin-top:2px; }
+.nm-dates { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:8px; font-size:14px; font-weight:700; background:var(--nm-soft); border-radius:12px; padding:6px 10px; font-variant-numeric:tabular-nums; }
+.nm-dates .n { margin-inline-start:auto; font-size:12.5px; color:var(--nm-mut); }
+.nm-money { display:flex; justify-content:space-between; margin-top:8px; font-size:13.5px; } .nm-money b { font-size:15px; }
+.nm-flags { display:flex; gap:5px; flex-wrap:wrap; margin-top:7px; }
+.nm-fl { font-size:11.5px; font-weight:800; border-radius:6px; padding:0 7px; background:var(--nm-soft); color:var(--nm-mut); }
+.nm-fl.r { background:var(--nm-badS); color:var(--nm-bad); } .nm-fl.y { background:var(--nm-waS); color:var(--nm-wa); } .nm-fl.g { background:var(--nm-okS); color:var(--nm-ok); }
+.nm-more { position:absolute; top:6px; inset-inline-end:6px; width:44px; height:44px; border:0; border-radius:10px; background:none; color:var(--nm-mut); font-size:22px; line-height:1; }
+.nm-box { margin:0 12px 10px; background:var(--nm-card); border:1px solid var(--nm-line); border-radius:18px; padding:12px 13px; }
+.nm-box h4 { font-size:16px; font-weight:800; margin:0; }
+.nm-empty { text-align:center; padding:36px 20px; color:var(--nm-mut); }
+.nm-sub { color:var(--nm-mut); font-size:13.5px; }
+.nm-loadmore { display:block; margin:4px auto 16px; }
+.nm-scrim { position:absolute; inset:0; background:rgba(5,20,12,.45); opacity:0; pointer-events:none; transition:opacity .2s; z-index:20; }
+.nm-scrim.on { opacity:1; pointer-events:auto; }
+.nm-sheet { position:absolute; inset-inline:0; bottom:0; z-index:21; background:var(--nm-card); border-radius:24px 24px 0 0; max-height:88%; display:flex; flex-direction:column; transform:translateY(105%); transition:transform .25s ease; }
+.nm-sheet.on { transform:none; }
+.nm-grab { width:42px; height:5px; border-radius:9px; background:var(--nm-line); margin:8px auto 0; flex:none; }
+.nm-shh { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--nm-line); flex:none; }
+.nm-shh h4 { flex:1; font-size:18px; font-weight:800; margin:0; overflow-wrap:anywhere; }
+.nm-x { width:44px; height:44px; border-radius:12px; border:0; background:var(--nm-soft); display:grid; place-items:center; font-size:18px; flex:none; }
+.nm-shb { flex:1; overflow-y:auto; padding:14px; overscroll-behavior:contain; }
+.nm-shf { flex:none; border-top:1px solid var(--nm-line); padding:10px 14px calc(env(safe-area-inset-bottom) + 14px); display:flex; gap:10px; align-items:center; background:var(--nm-card); }
+.nm-btn { border:0; border-radius:14px; min-height:48px; padding:0 16px; font-weight:800; font-size:15.5px; background:var(--nm-soft); }
+.nm-btn.p { background:var(--nm-sec); color:#fff; flex:1; } .nm-btn.g { background:var(--nm-gold); color:#1a2416; flex:1; } .nm-btn.d { color:var(--nm-bad); }
+.nm-lb { display:flex; justify-content:space-between; font-size:14px; font-weight:800; margin-bottom:6px; }
+.nm-fg { margin-bottom:14px; }
+.nm-inp { width:100%; height:50px; border:1.5px solid var(--nm-line); border-radius:14px; background:var(--nm-card); padding:0 12px; font-size:16px; outline:0; }
+.nm-two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.nm-sg { display:flex; background:var(--nm-soft); border-radius:14px; padding:4px; gap:4px; }
+.nm-sg button { flex:1; border:0; background:none; border-radius:10px; min-height:44px; font-weight:700; font-size:14.5px; color:var(--nm-mut); }
+.nm-sg button[aria-pressed="true"] { background:var(--nm-card); color:var(--nm-sec); box-shadow:0 1px 3px rgba(0,0,0,.15); }
+.nm-kv { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 12px; margin:0; font-size:14.5px; }
+.nm-kv dt { color:var(--nm-mut); } .nm-kv dd { margin:0; font-weight:800; overflow-wrap:anywhere; }
+.nm-acts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:14px; }
+.nm-act { border:1px solid var(--nm-line); background:var(--nm-card); border-radius:14px; min-height:66px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:12.5px; font-weight:800; padding:4px; }
+.nm-act .ic { font-size:20px; } .nm-act.d { color:var(--nm-bad); }
+.nm-bigm { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:10px; }
+.nm-bigm div { background:var(--nm-soft); border-radius:12px; padding:6px 8px; text-align:center; } .nm-bigm span { display:block; font-size:12px; color:var(--nm-mut); } .nm-bigm b { font-size:16px; font-variant-numeric:tabular-nums; }
+.nm-menu button { display:flex; width:100%; align-items:center; gap:10px; border:0; background:none; border-bottom:1px solid var(--nm-line); padding:0 10px; min-height:56px; font-weight:700; font-size:16px; text-align:start; }
+.nm-menu button:last-child { border-bottom:0; } .nm-menu button.d { color:var(--nm-bad); }
+.nm-warn { background:var(--nm-badS); color:var(--nm-bad); border-radius:12px; padding:8px 12px; font-size:13.5px; font-weight:700; margin-bottom:8px; }
+.nm-back { position:fixed; inset-inline-start:12px; bottom:calc(env(safe-area-inset-bottom) + 76px); z-index:845; display:none; border:0; border-radius:14px; min-height:46px; padding:0 14px; font-weight:900; font-size:14px; background:var(--nm-gold, #c9a84c); color:#1a2416; box-shadow:0 8px 20px rgba(0,0,0,.25); font-family:'Cairo',Tahoma,sans-serif; }
+body.nm-old-tmp .nm-back { display:block; }
+#nm_chooser { position:fixed; inset:0; z-index:1900; background:linear-gradient(160deg,#1a3d2b 0%,#0f2419 100%); color:#fff; display:none; flex-direction:column; padding:calc(env(safe-area-inset-top) + 48px) 20px calc(env(safe-area-inset-bottom) + 22px); font-family:'Cairo',Tahoma,sans-serif; overflow-y:auto; }
+#nm_chooser.on { display:flex; }
+#nm_chooser .lg { width:64px; height:64px; border-radius:18px; background:#c9a84c; color:#1a2416; display:grid; place-items:center; font-weight:900; font-size:22px; }
+#nm_chooser h3 { font-size:25px; font-weight:900; margin:14px 0 4px; line-height:1.25; }
+#nm_chooser p { margin:0 0 18px; opacity:.85; font-size:15px; }
+.nm-chc { display:flex; gap:12px; align-items:flex-start; text-align:start; width:100%; border:2px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; border-radius:18px; padding:14px; margin-bottom:10px; font-family:inherit; }
+.nm-chc[aria-pressed="true"] { border-color:#c9a84c; background:rgba(255,255,255,.16); }
+.nm-chc .rd { width:22px; height:22px; border-radius:50%; border:2px solid #fff; flex:none; margin-top:3px; display:grid; place-items:center; }
+.nm-chc[aria-pressed="true"] .rd::after { content:""; width:10px; height:10px; border-radius:50%; background:#c9a84c; }
+.nm-chc b { font-size:17px; display:block; } .nm-chc span { font-size:13.5px; opacity:.85; }
+#nm_chooser .go { margin-top:auto; border:0; border-radius:16px; min-height:54px; font-size:17px; font-weight:900; background:#c9a84c; color:#1a2416; font-family:inherit; }
+@media (prefers-reduced-motion:reduce) { #nm_root *, #nm_root { transition:none !important; } }
+
+/* V3.95 — نموذج الحجز على خطوات (التصميم الجديد) */
+.nm-sheet.full { top:0; max-height:none; border-radius:0; }
+.nm-sheet.full .nm-shh { background:var(--nm-sec); color:#fff; border:0; padding-top:calc(env(safe-area-inset-top) + 12px); }
+.nm-sheet.full .nm-shh .nm-x { background:rgba(255,255,255,.15); color:#fff; }
+.nm-sheet.full .nm-shh .nm-sub { color:#d6e8dc; }
+.nm-steps { display:flex; gap:4px; padding:4px 14px 0; background:var(--nm-sec); flex:none; }
+.nm-stp { flex:1; border:0; background:none; color:rgba(255,255,255,.7); font-size:11.5px; font-weight:700; padding:0 0 10px; text-align:center; position:relative; }
+.nm-stp::after { content:""; position:absolute; bottom:0; inset-inline:0; height:4px; border-radius:9px; background:rgba(255,255,255,.25); }
+.nm-stp b { display:block; font-size:13.5px; }
+.nm-stp.on { color:#fff; } .nm-stp.on::after { background:var(--nm-gold); } .nm-stp.done::after { background:#9fe3b6; } .nm-stp.err::after { background:#ff9b8f; }
+.nm-fg.bad .nm-inp { border-color:var(--nm-bad); background:var(--nm-badS); }
+.nm-err { color:var(--nm-bad); font-size:13px; font-weight:700; margin-top:4px; display:none; } .nm-fg.bad .nm-err { display:block; }
+.nm-sugg { border:1px solid var(--nm-line); border-radius:14px; margin-top:4px; overflow:hidden; background:var(--nm-card); }
+.nm-sugg button { display:flex; width:100%; border:0; background:none; text-align:start; padding:10px 12px; border-bottom:1px solid var(--nm-line); font-size:15px; gap:8px; align-items:center; min-height:46px; }
+.nm-sugg button:last-child { border-bottom:0; } .nm-sugg .nw { color:var(--nm-ok); font-weight:800; }
+.nm-note { border-radius:12px; padding:8px 12px; font-size:13.5px; font-weight:700; margin-top:6px; }
+.nm-note.w { background:var(--nm-waS); color:var(--nm-wa); } .nm-note.b { background:var(--nm-badS); color:var(--nm-bad); } .nm-note.g { background:var(--nm-okS); color:var(--nm-ok); }
+.nm-qd { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+.nm-qd button { border:1px solid var(--nm-line); background:var(--nm-card); border-radius:99px; min-height:38px; padding:0 12px; font-size:13px; font-weight:700; }
+.nm-qd button[aria-pressed="true"] { background:var(--nm-sec); color:#fff; border-color:var(--nm-sec); }
+.nm-nts { display:flex; align-items:center; justify-content:center; gap:8px; background:var(--nm-secL); color:var(--nm-sec); border-radius:14px; padding:8px; font-weight:800; margin-top:8px; flex-wrap:wrap; text-align:center; }
+:root[data-theme="dark"] .nm-nts { color:var(--nm-gold); }
+.nm-hc { display:block; width:100%; text-align:start; border:1.5px solid var(--nm-line); border-radius:16px; padding:10px 12px; margin-bottom:8px; background:var(--nm-card); }
+.nm-hc[aria-pressed="true"] { border-color:var(--nm-secM); background:linear-gradient(var(--nm-secL), var(--nm-card) 70%); }
+.nm-hc b { font-size:16px; }
+.nm-stp2 { display:flex; align-items:center; border:1.5px solid var(--nm-line); border-radius:12px; overflow:hidden; background:var(--nm-card); flex:none; }
+.nm-stp2 button { width:48px; height:48px; border:0; background:var(--nm-soft); font-size:22px; font-weight:700; }
+.nm-stp2 input { width:64px; height:48px; border:0; text-align:center; font-size:19px; font-weight:900; background:none; outline:0; }
+.nm-tots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:10px; }
+.nm-tt { background:var(--nm-soft); border-radius:12px; padding:6px; text-align:center; line-height:1.25; }
+.nm-tt span { font-size:11.5px; color:var(--nm-mut); display:block; } .nm-tt b { font-size:16px; font-variant-numeric:tabular-nums; }
+.nm-chk { list-style:none; margin:0; padding:0; } .nm-chk li { display:flex; gap:8px; align-items:center; padding:5px 0; font-size:14.5px; font-weight:700; }
+.nm-chk li::before { content:"✓"; width:22px; height:22px; flex:none; border-radius:50%; background:var(--nm-okS); color:var(--nm-ok); display:grid; place-items:center; font-size:13px; }
+.nm-chk li.no::before { content:"!"; background:var(--nm-badS); color:var(--nm-bad); } .nm-chk li.soft::before { content:"!"; background:var(--nm-waS); color:var(--nm-wa); }
+.nm-sum { background:var(--nm-soft); border-radius:16px; padding:10px 12px; }
+.nm-rv { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:0 10px; font-size:14.5px; align-items:center; margin:8px 0 0; }
+.nm-rv dt { color:var(--nm-mut); padding:6px 0; border-bottom:1px solid var(--nm-line); } .nm-rv dd { margin:0; font-weight:800; padding:6px 0; border-bottom:1px solid var(--nm-line); overflow-wrap:anywhere; }
+.nm-rv .jg { border:0; background:none; color:var(--nm-secM); font-size:13px; font-weight:800; padding:6px 0; border-bottom:1px solid var(--nm-line); min-height:40px; }
+.nm-tot small { display:block; font-size:12px; color:var(--nm-mut); line-height:1.2; } .nm-tot b { font-size:19px; font-weight:900; font-variant-numeric:tabular-nums; }
+.nm-btn.ok { background:#15803d; color:#fff; flex:1; }
+.nm-btn:disabled { opacity:.6; }
+.nm-reason { position:absolute; inset-inline:14px; bottom:96px; z-index:30; background:var(--nm-card); border:1px solid var(--nm-line); border-radius:16px; padding:12px 14px; box-shadow:0 10px 30px rgba(0,0,0,.25); font-size:14px; display:none; }
+.nm-reason.on { display:block; }
+.nm-reason ul { margin:6px 0 10px; padding-inline-start:18px; max-height:30vh; overflow-y:auto; }
+.nm-dhint { font-size:12px; color:var(--nm-mut); margin-top:3px; min-height:16px; }
+
+/* V3.96 — التوافر بأربع طرق (التصميم الجديد) */
+.nm-per { display:flex; align-items:center; gap:6px; }
+.nm-per .nm-ib2 { width:44px; height:44px; flex:none; border:1px solid var(--nm-line); background:var(--nm-card); border-radius:12px; font-size:18px; font-weight:800; }
+.nm-per .pl { flex:1; min-width:0; border:1px solid var(--nm-line); background:var(--nm-card); border-radius:12px; min-height:44px; font-weight:800; font-size:14px; text-align:center; padding:4px 6px; line-height:1.25; }
+.nm-per .pl small { display:block; font-size:11.5px; color:var(--nm-mut); font-weight:700; }
+.nm-avsg { margin-top:8px; } .nm-avsg button { min-height:40px; font-size:13.5px; }
+.nm-hb { margin:0 12px 10px; background:var(--nm-card); border:1px solid var(--nm-line); border-radius:18px; padding:10px 12px 8px; }
+.nm-hb h4 { margin:0; font-size:16px; font-weight:800; display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+.nm-hb h4 small { font-size:12.5px; color:var(--nm-mut); font-weight:700; }
+.nm-bars { display:flex; gap:3px; overflow-x:auto; scrollbar-width:none; margin-top:4px; padding-top:4px; }
+.nm-bars::-webkit-scrollbar { display:none; }
+.nm-bar { flex:1 0 34px; min-width:34px; border:0; padding:0; background:none; display:flex; flex-direction:column; align-items:center; }
+.nm-bar .ba { height:110px; width:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; border-bottom:1px solid var(--nm-line); }
+.nm-bar small { font-size:10px; color:var(--nm-mut); line-height:1.25; padding-top:3px; white-space:nowrap; } .nm-bar.we small { color:var(--nm-sec); font-weight:800; }
+.nm-bar i { display:block; width:100%; border-radius:6px 6px 0 0; background:var(--nm-ok); min-height:3px; }
+.nm-bar b { font-size:11.5px; font-weight:900; font-variant-numeric:tabular-nums; margin-bottom:2px; }
+.nm-bar.lo i { background:#d97706; } .nm-bar.no i { background:var(--nm-bad); } .nm-bar.no b { color:var(--nm-bad); }
+.nm-bar.ng i { background:repeating-linear-gradient(45deg,var(--nm-bad) 0 4px,#f7b4ab 4px 8px); }
+.nm-bdays { display:flex; gap:3px; overflow:hidden; } .nm-bdays span { flex:1 0 30px; min-width:30px; text-align:center; font-size:10px; color:var(--nm-mut); line-height:1.25; padding-top:3px; }
+.nm-bdays span.we { color:var(--nm-sec); font-weight:800; }
+.nm-lg { display:flex; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--nm-mut); padding:0 14px 8px; }
+.nm-lg i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-inline-end:4px; vertical-align:-1px; }
+.nm-sm { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:8px; }
+.nm-sm div { background:var(--nm-soft); border-radius:12px; padding:6px 4px; text-align:center; line-height:1.2; }
+.nm-sm span { display:block; font-size:11px; color:var(--nm-mut); } .nm-sm b { font-size:17px; font-variant-numeric:tabular-nums; }
+.nm-occ { height:8px; border-radius:9px; background:var(--nm-soft); overflow:hidden; margin-top:8px; } .nm-occ i { display:block; height:100%; background:var(--nm-sec); border-radius:9px; }
+.nm-gw { overflow:auto; margin:0 12px 10px; border:1px solid var(--nm-line); border-radius:16px; background:var(--nm-card); max-height:calc(100vh - 290px); }
+.nm-gt { border-collapse:separate; border-spacing:0; font-size:13px; font-variant-numeric:tabular-nums; }
+.nm-gt th, .nm-gt td { padding:0; text-align:center; border-bottom:1px solid var(--nm-line); }
+.nm-gt thead th { position:sticky; top:0; background:var(--nm-card); z-index:2; font-size:10.5px; color:var(--nm-mut); padding:5px 2px; min-width:44px; line-height:1.2; }
+.nm-gt thead th.we { color:var(--nm-sec); }
+.nm-gt .hn { position:sticky; right:0; background:var(--nm-card); z-index:1; text-align:start; padding:0 10px; font-weight:800; min-width:96px; max-width:120px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-inline-start:1px solid var(--nm-line); }
+.nm-gt thead .hn { z-index:3; }
+.nm-gt td button { width:44px; height:42px; border:0; font-weight:900; font-size:14px; background:var(--nm-okS); color:var(--nm-ok); }
+.nm-gt td button.lo { background:var(--nm-waS); color:var(--nm-wa); } .nm-gt td button.no { background:var(--nm-badS); color:var(--nm-bad); } .nm-gt td button.z { background:var(--nm-soft); color:var(--nm-mut); }
+.nm-gap { display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--nm-line); }
+.nm-gap:last-child { border-bottom:0; }
+.nm-gap .gn { width:46px; height:46px; border-radius:12px; display:grid; place-items:center; font-size:18px; font-weight:900; flex:none; background:var(--nm-okS); color:var(--nm-ok); }
+.nm-gap .gn.no { background:var(--nm-badS); color:var(--nm-bad); }
+.nm-gap .nm-btn { min-height:40px; padding:0 14px; font-size:13.5px; flex:none; }
+.nm-gh2 { font-size:13px; font-weight:800; color:var(--nm-mut); padding:12px 16px 6px; display:flex; justify-content:space-between; }
+
+/* V3.97 — التسكين على 3 خطوات (التصميم الجديد) */
+.nm-rmc { margin:0 12px 8px; background:var(--nm-card); border:1px solid var(--nm-line); border-radius:18px; padding:11px 13px; display:block; width:calc(100% - 24px); text-align:start; }
+.nm-rmc .k { font-size:12.5px; color:var(--nm-mut); font-weight:800; } .nm-rmc .c { font-size:16.5px; font-weight:800; }
+.nm-prog { height:7px; border-radius:9px; background:var(--nm-soft); overflow:hidden; margin:8px 0 4px; } .nm-prog i { display:block; height:100%; border-radius:9px; background:var(--nm-ok); }
+.nm-prog.part i { background:#d97706; }
+.nm-rno { display:flex; gap:4px; flex-wrap:wrap; margin-top:6px; } .nm-rno span { background:var(--nm-secL); color:var(--nm-sec); border-radius:8px; padding:1px 7px; font-size:12.5px; font-weight:800; font-variant-numeric:tabular-nums; }
+:root[data-theme="dark"] .nm-rno span { color:var(--nm-gold); }
+.nm-rmst { font-size:12.5px; font-weight:800; border-radius:99px; padding:2px 9px; flex:none; }
+.nm-rmst.no { background:var(--nm-badS); color:var(--nm-bad); } .nm-rmst.pt { background:var(--nm-waS); color:var(--nm-wa); } .nm-rmst.ok { background:var(--nm-okS); color:var(--nm-ok); } .nm-rmst.in { background:var(--nm-secL); color:var(--nm-sec); }
+.nm-flow { display:flex; gap:6px; align-items:center; font-size:12px; color:var(--nm-mut); font-weight:700; padding:6px 2px 0; }
+.nm-flow b { background:var(--nm-sec); color:#fff; border-radius:50%; width:18px; height:18px; display:inline-grid; place-items:center; font-size:11px; }
+.nm-tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(68px,1fr)); gap:6px; }
+.nm-tile { border:1.5px solid var(--nm-line); background:var(--nm-card); border-radius:14px; min-height:64px; padding:4px 2px; text-align:center; line-height:1.2; position:relative; }
+.nm-tile b { display:block; font-size:17px; font-variant-numeric:tabular-nums; } .nm-tile small { font-size:11px; color:var(--nm-mut); }
+.nm-tile[aria-pressed="true"] { border-color:var(--nm-secM); background:var(--nm-secL); }
+.nm-tile[aria-pressed="true"]::after { content:attr(data-pax); position:absolute; top:-7px; inset-inline-start:-5px; background:var(--nm-sec); color:#fff; border-radius:99px; min-width:20px; height:20px; font-size:11.5px; font-weight:900; display:grid; place-items:center; padding:0 4px; }
+.nm-tile:disabled { opacity:.45; }
+.nm-selr { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--nm-line); }
+.nm-selr:last-child { border-bottom:0; }
+.nm-selr .no { min-width:52px; height:40px; border-radius:10px; background:var(--nm-secL); color:var(--nm-sec); display:grid; place-items:center; font-weight:900; font-variant-numeric:tabular-nums; }
+.nm-stp2.sm button { width:40px; height:40px; font-size:19px; } .nm-stp2.sm input, .nm-stp2.sm span { width:44px; height:40px; display:grid; place-items:center; font-size:16px; font-weight:900; }
+
+/* ══════════ V3.99 — الدفعة 3: راحة الشكل الحالي على الموبايل ══════════ */
+/* مصفوفة الصلاحيات كانت بتوسّع الصفحة كلها (523 على شاشة 390) فالشريط السفلي يطلع برا: تتسحب جوه إطارها بس */
+body.m-view #permsRefWrap { overflow-x:auto !important; max-width:100%; }
+body.m-view #permsRefWrap table { width:max-content !important; min-width:100%; }
+body.m-view .screen > div, body.m-view .modal-body { min-width:0; }
+body.m-view .screen { overflow-x:clip; }
+/* صفوف الحقول في النوافذ والنماذج المضمَّنة: حقلين جنب بعض بحد أقصى، والتالت ينزل سطر (كان 3 مضغوطين والتاريخ مقصوص) */
+body.m-view .modal-body .form-row { flex-wrap:wrap !important; }
+body.m-view .modal-body .form-row > .form-group { flex:1 1 calc(50% - 4px) !important; min-width:0 !important; }
+body.m-view .modal-body .form-row > .form-group[style*="min-width"] { min-width:0 !important; }
+body.m-view .modal-body .form-row > .form-group:only-child, body.m-view .modal-body .form-row > .form-group[style*="flex:1;"] { flex-basis:100% !important; }
+/* الخط الصغير جداً (7–8pt ≈ 9–10 بكسل) بقى أقل حاجة 12 بكسل */
+body.m-view .screen [style*="font-size:6"], body.m-view .screen [style*="font-size:7"], body.m-view .screen [style*="font-size: 7"],
+body.m-view .modal-box [style*="font-size:6"], body.m-view .modal-box [style*="font-size:7"], body.m-view .modal-box [style*="font-size: 7"] { font-size:12px !important; }
+body.m-view .screen [style*="font-size:8pt"], body.m-view .modal-box [style*="font-size:8pt"] { font-size:12.5px !important; }
+body.m-view .hijri-hint, body.m-view .screen small { font-size:11.5px !important; }
+body.m-view .dash-upcoming-days, body.m-view .fig-label, body.m-view .bk-stat-label, body.m-view .bk-tot-l, body.m-view .pm-pill, body.m-view .pm-username, body.m-view .pm-status-active,
+body.m-view .mav-free, body.m-view .mav-free span, body.m-view .city-badge, body.m-view .ctype-badge, body.m-view .dash-kpi-tab, body.m-view .dash-lowocc-badge, body.m-view .rm-seg button, body.m-view .rm-note a, body.m-view .filter-chip, body.m-view .status-badge,
+body.m-view .screen td, body.m-view .screen th, body.m-view #Dashboard_Screen b { font-size:12px !important; }
+body.m-view .rm-seg button { min-height:38px; }
+/* أهداف اللمس: الأزرار والحقول 40 بكسل على الأقل */
+body.m-view .screen button.btn-secondary, body.m-view .screen button.btn-primary, body.m-view .screen button.btn-primary-dark, body.m-view .screen button.btn-danger,
+body.m-view .modal-box button.btn-secondary, body.m-view .modal-box button.btn-primary, body.m-view .modal-box button.btn-primary-dark { min-height:40px; }
+body.m-view .screen select, body.m-view .screen input[type=text], body.m-view .screen input[type=number], body.m-view .screen input[type=search] { min-height:40px; font-size:16px; }
+body.m-view .modal-box input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]), body.m-view .modal-box select, body.m-view .modal-box textarea { font-size:16px; } /* أقل من 16 بيخلي الآيفون يكبّر الصفحة */
+body.m-view input[type=checkbox], body.m-view input[type=radio] { min-width:20px; min-height:20px; }
+body.m-view label[style*="display:flex"] { line-height:1.55 !important; height:auto !important; }
+body.m-view .modal-box .custom-date-field input[type=text] { padding-left:4px !important; padding-right:6px !important; min-width:0; } /* التاريخ كان مقصوص (3/12 بدل 23/12) */
+body.m-view .modal-box .custom-date-field .dp-cal-btn { flex:0 0 36px; width:36px; padding:0; }
 /* V3.90 — الدفعة متعددة الأطراف */
 .pay-split-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0; }
 .pay-split-row select, .pay-split-row input { min-height:34px; font-size:8pt; }
@@ -1270,7 +1520,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
 <!-- ══════════════ شاشة تسجيل الدخول ══════════════ -->
 <div id="Login_Screen">
   <div class="login-card">
-    <div class="login-logo"><img src="https://sayed-h2003.github.io/Hotels-Managment/icon-512.png" alt="شعار النظام" onerror="this.parentElement.innerHTML='🏨'"></div>
+    <div class="login-logo"><img src="https://sayed-h2003.github.io/Hotels-Managment/icon-192.png" alt="شعار النظام" onerror="this.parentElement.innerHTML='🏨'"></div>
     <h1>ادارة الفنادق</h1>
     <p class="sub">تسجيل الدخول للمتابعة</p>
     <div class="login-version-badge" id="login_app_version"></div>
@@ -1282,6 +1532,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
       <label>كلمة المرور</label>
       <input type="password" id="login_password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
     </div>
+    <label class="login-remember"><input type="checkbox" id="login_remember" checked> تذكرني على هذا الجهاز</label>
 <button class="login-btn" onclick="doLogin()">دخول</button>
     <div class="login-error" id="login_error"></div>
   </div>
@@ -1323,7 +1574,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
 <!-- ══════════════ القائمة الجانبية ══════════════ -->
 <nav id="app-sidebar" style="display:none;">
   <div class="sb-logo-area">
-    <div class="sb-icon"><img src="https://sayed-h2003.github.io/Hotels-Managment/icon-512.png" alt="شعار النظام" onerror="this.parentElement.innerHTML='🏨'"></div>
+    <div class="sb-icon"><img src="https://sayed-h2003.github.io/Hotels-Managment/icon-192.png" alt="شعار النظام" onerror="this.parentElement.innerHTML='🏨'"></div>
     <span class="sb-name">ادارة حجوزات الفنادق</span>
     <span class="sb-ver">شارت التعاقدات والحجوزات</span>
     <span class="sb-app-version" id="sb_app_version"></span>
@@ -1400,8 +1651,10 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
         <div class="user-dropdown-header" id="user_dropdown_header">المستخدم</div>
         <div class="user-dropdown-item" onclick="openHomeScreenModal();closeUserDropdown()">🏠 الشاشة الرئيسية</div>
         <div class="user-dropdown-item" id="m_view_switch" onclick="_mCycleViewMode();closeUserDropdown()">📱 عرض الموبايل</div>
+        <div class="user-dropdown-item" onclick="closeUserDropdown();nmSetUi('new')">✨ التصميم الجديد للموبايل (تجريبي)</div>
         <div class="user-dropdown-item" onclick="openChangePasswordModal();closeUserDropdown()">🔑 تغيير كلمة المرور</div>
         <div class="user-dropdown-item" onclick="testBrowserNotification();closeUserDropdown()">🔔 اختبار إشعارات المتصفح</div>
+        <div class="user-dropdown-item" onclick="closeUserDropdown();logoutAllMyDevices()">📵 خروج من كل أجهزتي</div>
         <div class="user-dropdown-item danger" onclick="doLogout()">🚪 تسجيل خروج</div>
       </div>
     </div>
@@ -1410,6 +1663,8 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
 
 <!-- ══════════════ التطبيق الرئيسي ══════════════ -->
 <datalist id="paySplitClients"></datalist>
+<div id="nm_root" dir="rtl"></div><div id="nm_chooser" dir="rtl" role="dialog" aria-label="اختيار طريقة العرض"></div>
+<button type="button" class="nm-back" data-nmbacknew>↩ التصميم الجديد</button>
 <div id="Main_Application" style="display:none;">
   <div class="page-content">
     <div id="rm_due_banner" style="display:none;" onclick="rmOpenDue()"></div>
@@ -2000,7 +2255,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
           <span style="font-weight:800;font-size:9pt;">📊 مصفوفة الصلاحيات المرجعية (كل المستخدمين)</span>
           <button onclick="loadPermsReferenceMatrix()" style="background:none;border:1px solid rgba(255,255,255,.4);border-radius:6px;color:#fff;font-size:7.5pt;padding:4px 10px;cursor:pointer;">🔄 تحديث</button>
         </div>
-        <div style="overflow-x:auto;max-height:60vh;">
+        <div id="permsRefWrap" style="overflow-x:auto;max-height:60vh;">
           <table id="permsRefMatrixTable" style="width:100%;border-collapse:collapse;font-size:7.3pt;white-space:nowrap;">
             <thead id="permsRefMatrixHead"></thead>
             <tbody id="permsRefMatrixBody">
@@ -2287,7 +2542,8 @@ function _flushPerfBuffer_() {
     google.script.run.flushClientPerfMetrics(batch, (typeof sessionUser !== 'undefined' && sessionUser) ? sessionUser.username : '', extra);
   } catch(e) {}
 }
-setInterval(_flushPerfBuffer_, 180000); // كل 3 دقائق - إضافة لعتبة الـ25 نداءً وحدث beforeunload أدناه
+setInterval(function() { if (!document.hidden) _flushPerfBuffer_(); }, 180000); // كل 3 دقائق والتبويب ظاهر (V3.93: لا نداءات في الخلفية)
+document.addEventListener('visibilitychange', function() { if (document.hidden) { try { _flushPerfBuffer_(); } catch (e) {} try { _sesTouch_(true); _ccPersistNow_(); } catch (e2) {} } }); // دفعة أخيرة عند الخروج للخلفية
 window.addEventListener('beforeunload', _flushPerfBuffer_);
 
 // زمن الإقلاع: من لحظة الضغط على "دخول" حتى اكتمال تجهيز الواجهة الرئيسية بعد النداء المجمّع
@@ -2474,12 +2730,13 @@ function _ccStore_(fn, args, value) {
   if (!key) return;
   var json = null; try { json = JSON.stringify(value); } catch(e) {}
   _cc.data[key] = { at: Date.now(), value: json != null ? JSON.parse(json) : value, json: json };
+  if (_CC_SWR_FNS[fn]) _ccPersistSoon_(); // V3.93
 }
 // V3.57 — نسخة قديمة (تجاوزت مدتها الطازجة) لدالة شاشة: تُعرض فوراً ريثما يصل الجديد
 function _ccLookupStale_(fn, args) {
   if (!_CC_SWR_FNS[fn]) return null;
   var key = _ccKey_(fn, args), e = key && _cc.data[key];
-  return (e && Date.now() - e.at < _CC_STALE_MAX_MS) ? { value: _ccClone_(e.value), json: e.json } : null;
+  return (e && Date.now() - e.at < (e.dev ? _SES_MAX_MS : _CC_STALE_MAX_MS)) ? { value: _ccClone_(e.value), json: e.json } : null; // V3.93 — من الجهاز: حتى 24 ساعة (يُحدَّث فوراً)
 }
 // تغيير من مستخدم آخر: بيانات الشاشات تصبح "قديمة قابلة للعرض" (تُعرض ثم تُحدَّث)، والبقية تُحذف
 function _ccOnRemoteChange_() {
@@ -2546,8 +2803,9 @@ function _authFailCheck_(err) {
     if (typeof sessionUser === 'undefined' || !sessionUser || _authKicked) return true;
     _authKicked = true;
     sessionUser.token = null; // لا نداء خروج للخادم: الجلسة منتهية أصلاً
+    _sesClear_(); // V3.93
     try { showToast('انتهت الجلسة — سجّل الدخول من جديد.', 'warning'); } catch (e1) {}
-    doLogout();
+    doLogout({ keepDevice: true, noServer: true });
   } catch (e2) {}
   return true;
 }
@@ -2579,7 +2837,7 @@ function _ccRecordHit_(fn) {
                 try { if (result && typeof result === 'object' && result._nq) { delete result._nq; _nqFlushSoon_(); } } catch(e) {}
                 try { _recordServerCallTiming_(ctx.fnName, performance.now() - ctx.t0, true, { reqBytes: ctx.reqBytes, result: result, bg: ctx.bg0 || document.hidden || ctx.epoch0 !== _perfHiddenEpoch }); } catch(e) {}
                 if (ctx.ccArgs) { try { if (ctx.ccGen === _cc.gen) _ccStore_(ctx.fnName, ctx.ccArgs, result); } catch(e) {} } // لا يُخزَّن رد قراءة سبقتها كتابة أثناء طيرانها
-                else if (ctx.fnName && ctx.fnName !== 'saveUserPreference' && !_CC_NONWRITE_RE.test(ctx.fnName)) { _ccInvalidateWrite_(ctx.fnName); _pfSchedule_(2500); } // قراءة جرت أثناء الكتابة قد تحمل بيانات قديمة؛ ثم تُجدَّد الشاشات بالخلفية
+                else if (ctx.fnName && ctx.fnName !== 'saveUserPreference' && !_CC_NONWRITE_RE.test(ctx.fnName)) { _ccInvalidateWrite_(ctx.fnName); _pfSchedule_(2500); try { nmRefreshSoon(); } catch (eNm) {} } // قراءة جرت أثناء الكتابة قد تحمل بيانات قديمة؛ ثم تُجدَّد الشاشات بالخلفية
                 if (ctx.swrJson != null) { _swrBusy_(-1); var _same = false; try { _same = JSON.stringify(result) === ctx.swrJson; } catch(e) {} if (_same) return; } // V3.57 — نفس المعروض: لا إعادة رسم
                 if (typeof fn === 'function') fn(result);
               }]);
@@ -2620,7 +2878,7 @@ function _ccRecordHit_(fn) {
                 try { target = Reflect.apply(Reflect.get(obj, 'withFailureHandler', obj), obj, [function(err) { if (ctx.writeKey) delete _inflightWrites[ctx.writeKey]; _authFailCheck_(err); }]); } catch(e) { target = obj; }
               }
               var tok = (typeof sessionUser !== 'undefined' && sessionUser && sessionUser.token) || null;
-              if (tok && ctx.fnName !== 'loginUser') return Reflect.apply(Reflect.get(target, 'api', target), target, [tok, ctx.fnName].concat(args));
+              if (tok && ctx.fnName !== 'loginUser' && ctx.fnName !== 'resumeSession') return Reflect.apply(Reflect.get(target, 'api', target), target, [tok, ctx.fnName].concat(args));
               return Reflect.apply(Reflect.get(target, ctx.fnName, target), target, args);
             };
             // V3.61 — حارس الإرسال المزدوج: نفس نداء الكتابة بنفس الوسائط وهو ما زال في الطريق يُتجاهل (ضغطتان على "حفظ"
@@ -2718,6 +2976,7 @@ function doLogin() {
       // نُبقي الزر بحالة التحميل حتى تنتهي enterApp()
       _authKicked = false;
       sessionUser = res;
+      _sesSave_(res); _snapSave_(res); // V3.93 — قبل enterApp (يحذف الإقلاع من الكائن)
       enterApp();
       // إعادة الزر لحالته الطبيعية دائماً بعد نجاح الدخول (احتياطاً لأي عودة مستقبلية لشاشة الدخول)
       _resetLoginButton();
@@ -2729,6 +2988,1221 @@ function doLogin() {
     })
     .loginUser(username, password, _loginBootOpts_(username));
 }
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V3.94 — التصميم الجديد للموبايل (تجريبي) جنب التصميم الحالي
+// • أول فتح على الموبايل: المستخدم يختار الجديد أو الحالي (يتحفظ على الجهاز، ويتغير من «المزيد» أو قائمة المستخدم).
+// • الكمبيوتر ما يتأثرش. نفس البيانات ونفس الصلاحيات: اللي مش من صلاحية المستخدم ما يظهرلوش أصلاً، والخادم يتحقق من كل عملية.
+// • الشاشات اللي لسه ما اتعملتش بالشكل الجديد بتفتح بالشكل الحالي ومعاها زرار «↩ التصميم الجديد».
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+var _NM_LS = 'ha_ui_v1';
+var NM = { pref: null, scr: 'B', q: '', qf: 'all', kp: '', adv: { hotel: '', st: [], sort: 'ci', from: '', to: '' }, rows: null, limit: 120, pick: 'new', drag: null, moved: false };
+function _nmPrefRead_() { try { var v = localStorage.getItem(_NM_LS); return (v === 'new' || v === 'old') ? v : null; } catch (e) { return null; } }
+function _nmPrefSave_(v) { NM.pref = v; try { localStorage.setItem(_NM_LS, v); } catch (e) {} }
+function _nmE_(s) { return escapeHtml(s == null ? '' : String(s)); }
+function _nmA_(s) { return escapeHtmlAttr(s == null ? '' : String(s)); }
+function _nmToday_() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function _nmAdd_(iso, n) { var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function _nmDiff_(a, b) { var p = a.split('-'), q = b.split('-'); return Math.round((new Date(+q[0], +q[1] - 1, +q[2]) - new Date(+p[0], +p[1] - 1, +p[2])) / 864e5); }
+var _NM_DN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+function _nmDm_(iso) { return iso ? (+iso.slice(8) + '/' + +iso.slice(5, 7)) : '—'; }
+function _nmDfull_(iso) { if (!iso) return '—'; var p = iso.split('-'); return _NM_DN[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] + ' ' + _nmDm_(iso); }
+function _nmDmy_(iso) { return iso ? iso.slice(8) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; }
+function _nmN_(n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US'); }
+// ── الصلاحيات (نفس صلاحيات البرنامج) ──
+function _nmCan_(k) {
+  try {
+    switch (k) {
+      case 'B': return _permCan('bookings', 'canView');
+      case 'V': return _permCan('availability', 'canView');
+      case 'R': return _permCan('rooming', 'canView');
+      case 'add': return _permCan('bookings', 'canAdd');
+      case 'edit': return _bkCanEdit();
+      case 'del': return _bkCanDelete();
+      case 'sale': return _bkCanViewFinance();
+      case 'confirm': return _permCan('booking_confirmation', 'canView');
+      case 'room': return _permCan('rooming', 'canView');
+      case 'hist': return !!(typeof _canViewAuditFor === 'function' && _canViewAuditFor('bookings'));
+    }
+  } catch (e) {}
+  return false;
+}
+// ── التفعيل ──
+function nmActive() { return document.body.classList.contains('nm-on'); }
+function nmAfterLogin() {
+  NM.pref = _nmPrefRead_();
+  if (!_mIsOn()) { nmHide(); return; }
+  if (!NM.pref) { nmShowChooser(); return; }
+  if (NM.pref === 'new') { nmShow(); _nmWarm_(); } else nmHide();
+}
+function nmShowChooser() {
+  var c = document.getElementById('nm_chooser'); if (!c) return;
+  NM.pick = NM.pref || 'new';
+  var o = [['new', 'التصميم الجديد', 'تجريبي', 'كروت وخطوات وشريط تحت، معمول للموبايل. نفس البيانات ونفس الصلاحيات.'], ['old', 'التصميم الحالي', '', 'نفس الشكل اللي متعوّد عليه في البرنامج دلوقتي.']];
+  c.innerHTML = '<div class="lg">HM</div><h3>أهلاً بيك في برنامج الفنادق على الموبايل</h3><p>تحب تشتغل بأنهي شكل؟ تقدر تغيّر في أي وقت من «المزيد ← طريقة العرض».</p>'
+    + o.map(function(x) { return '<button type="button" class="nm-chc" data-nmpick="' + x[0] + '" aria-pressed="' + (NM.pick === x[0]) + '"><span class="rd"></span><div><b>' + x[1] + (x[2] ? ' <span class="nm-beta">' + x[2] + '</span>' : '') + '</b><span>' + x[3] + '</span></div></button>'; }).join('')
+    + '<button type="button" class="go" data-nmgo>ابدأ</button>';
+  c.classList.add('on');
+}
+function nmShow() {
+  if (!sessionUser) return;
+  document.body.classList.remove('nm-old-tmp');
+  document.body.classList.add('nm-on');
+  if (!_nmCan_(NM.scr)) NM.scr = ['B', 'M'].filter(_nmCan_)[0] || 'M';
+  nmRender();
+  nmLoadBookings();
+}
+function nmHide() { document.body.classList.remove('nm-on'); document.body.classList.remove('nm-old-tmp'); nmCloseSheet(); }
+function nmSetUi(v) {
+  _nmPrefSave_(v);
+  if (v === 'new' && !_mIsOn()) { try { _mViewPref = 'mobile'; localStorage.setItem('ha_view_mode', 'mobile'); _mApplyViewMode_(); } catch (e) {} }
+  if (v === 'new') { nmShow(); showToast('اتفتح التصميم الجديد (تجريبي).', 'success'); }
+  else { nmHide(); showToast('اتفتح التصميم الحالي.', 'info'); }
+}
+// شاشة لسه بالشكل الحالي: تفتح في البرنامج الحالي مع زرار الرجوع للجديد
+function nmOpenOld(screenId) {
+  document.body.classList.remove('nm-on'); document.body.classList.add('nm-old-tmp');
+  try { switchScreen(screenId); } catch (e) {}
+}
+function nmBackToNew() { nmShow(); }
+// ── البيانات ──
+function nmLoadBookings() {
+  if (!_nmCan_('B')) return;
+  var gen = NM.patchGen || 0; // قراءة بدأت قبل حفظ ظهر على الشاشة ما تمسحش اللي اتحفظ
+  google.script.run.withSuccessHandler(function(d) {
+    if ((NM.patchGen || 0) !== gen || NM.pending > 0) { setTimeout(nmLoadBookings, 400); return; } // V3.98 — حفظ في الخلفية لسه ما خلصش
+    NM.rows = (d && d.rows) || [];
+    if (nmActive() && NM.scr === 'B') nmRenderMain();
+  }).withFailureHandler(function() { if (NM.rows == null) { NM.rows = []; if (nmActive()) nmRenderMain(); } }).getBookingsAll(sessionUser.username);
+}
+function _nmLive_(b) { return b.status !== 'ملغي' && b.status !== 'لاغي'; }
+function _nmCounts_(b) { return _nmLive_(b) && b.status !== 'انتظار'; }
+function _nmIsBuy_(b) { return Number(b.roomCount) < 0; }
+function _nmInNow_(b, T) { return _nmCounts_(b) && b.checkInIso <= T && T < b.checkOutIso; }
+function _nmQf_(k, b) {
+  var T = _nmToday_(), d = _nmDiff_(T, b.checkInIso || T), live = _nmLive_(b);
+  switch (k) {
+    case 'arrT': return b.checkInIso === T && live && !_nmIsBuy_(b);
+    case 'arrM': return b.checkInIso === _nmAdd_(T, 1) && live && !_nmIsBuy_(b);
+    case 'd3': return d >= 0 && d <= 3 && live && !_nmIsBuy_(b);
+    case 'in': return _nmInNow_(b, T) && !_nmIsBuy_(b);
+    case 'depT': return b.checkOutIso === T && live && !_nmIsBuy_(b);
+    case 'tent': return b.status === 'مبدئي';
+    case 'wait': return b.status === 'انتظار';
+    case 'opt': return b.status === 'مبدئي' && !!b.optionIso && b.optionIso >= T;
+    case 'over': return !!b.overCapacity && live;
+    case 'buy': return _nmIsBuy_(b) && live;
+    case 'can': return !live;
+    default: return true;
+  }
+}
+var _NM_QF = [['all', 'الكل'], ['arrT', 'وصول اليوم'], ['arrM', 'وصول بكرة'], ['d3', 'خلال 3 أيام'], ['in', 'نزلاء حالياً'], ['tent', 'مبدئي'], ['wait', 'انتظار'], ['over', 'أوفر'], ['buy', 'شراء'], ['can', 'ملغاة']];
+var _NM_STS = ['مبدئي', 'انتظار', 'مؤكد', 'مؤكد نسك', 'ملغي'];
+function _nmFiltered_() {
+  var q = NM.q.trim().toLowerCase(), A = NM.adv, rows = NM.rows || [];
+  var r = rows.filter(function(b) {
+    if (!_nmQf_(NM.qf, b)) return false;
+    if (NM.kp && !_nmQf_(NM.kp, b)) return false;
+    if (NM.qf === 'all' && !NM.kp && !q && !A.st.length && !_nmLive_(b)) return false; // الملغاة لها شريحتها
+    if (q && [b.bookingId, b.clientName, b.hotelName, b.collectionAccount, b.manager, _nmDmy_(b.checkInIso)].join(' ').toLowerCase().indexOf(q) === -1) return false;
+    if (A.hotel && b.hotelName !== A.hotel) return false;
+    if (A.st.length && A.st.indexOf(b.status) === -1) return false;
+    if (A.from && b.checkInIso < A.from) return false;
+    if (A.to && b.checkInIso > A.to) return false;
+    if (A.night && !(b.checkInIso <= A.night && A.night < b.checkOutIso)) return false; // V3.96 — نازلين ليلة معينة (من التوافر)
+    return true;
+  });
+  r.sort(function(a, b) {
+    if (A.sort === 'id') return (b.createdTs || 0) - (a.createdTs || 0);
+    if (A.sort === 'sale') return (Number(b.bookingValue) || 0) - (Number(a.bookingValue) || 0);
+    return a.checkInIso < b.checkInIso ? -1 : a.checkInIso > b.checkInIso ? 1 : String(a.bookingId).localeCompare(String(b.bookingId), undefined, { numeric: true });
+  });
+  return r;
+}
+var _NM_GO = ['وصول النهارده', 'نزلاء حالياً', 'وصول بكرة', 'خلال الأسبوع', 'بعد كده', 'خرجوا', 'ملغاة'];
+function _nmGrp_(b) {
+  var T = _nmToday_(), d = _nmDiff_(T, b.checkInIso);
+  if (!_nmLive_(b)) return 'ملغاة';
+  if (d === 0) return 'وصول النهارده';
+  if (b.checkInIso < T && T < b.checkOutIso) return 'نزلاء حالياً';
+  if (d === 1) return 'وصول بكرة';
+  if (d > 0 && d <= 7) return 'خلال الأسبوع';
+  if (d > 7) return 'بعد كده';
+  return 'خرجوا';
+}
+function _nmStCls_(s) { return { 'مبدئي': 'tent', 'انتظار': 'wait', 'مؤكد': 'ok', 'مؤكد نسك': 'nsk', 'ملغي': 'can', 'لاغي': 'can' }[s] || 'tent'; }
+function _nmPill_(b) {
+  var T = _nmToday_();
+  if (_nmIsBuy_(b)) return '<span class="nm-st buy">شراء</span>';
+  if (b.checkInIso === T && _nmCounts_(b)) return '<span class="nm-st in">وصول اليوم</span>';
+  if (_nmInNow_(b, T)) return '<span class="nm-st in">نزلاء حالياً</span>';
+  return '<span class="nm-st ' + _nmStCls_(b.status) + '">' + _nmE_(b.status) + '</span>';
+}
+// ── إجراءات الحجز (كل واحد بصلاحيته) ──
+function _nmActs_(b) {
+  var live = _nmLive_(b), conf = b.status === 'مؤكد' || b.status === 'مؤكد نسك', a = [];
+  if (_nmCan_('edit') && live) a.push(['e', '✏️', 'تعديل', '#475569']);
+  if (_nmCan_('confirm') && live && !_nmIsBuy_(b)) a.push(['c', '📄', 'تأكيد الحجز', '#15803d']);
+  if (_nmCan_('room') && conf && Number(b.roomCount) > 0) a.push(['r', '🛏', 'تسكين', '#1a3d2b']);
+  a.push(['s', '💬', 'واتساب', '#0f766e']);
+  if (_nmCan_('hist')) a.push(['h', '🕓', 'السجل', '#6b7280']);
+  if (_nmCan_('del')) a.push(['d', '🗑', 'حذف', '#b91c1c']);
+  return a;
+}
+function _nmSwActs_(b) { return _nmActs_(b).filter(function(x) { return x[0] === 'c' || x[0] === 'r' || x[0] === 's'; }).slice(0, 3); }
+function nmDoAct(a, id) {
+  var b = (NM.rows || []).filter(function(x) { return String(x.bookingId) === String(id); })[0]; if (!b) return;
+  if (b._pending) { showToast('الحجز لسه بيتحفظ، ثواني.', 'info'); return; } // V3.98
+  var ok = _nmActs_(b).some(function(x) { return x[0] === a; }); if (!ok) return;
+  nmCloseSheet();
+  if (a === 'e') { nmOpenForm(String(b.bookingId)); return; } // V3.95 — نموذج الخطوات
+  if (a === 'c') { printBookingConfirmation(String(b.bookingId)); return; }
+  if (a === 'r') { nmCloseSheet(); nmRmOpen(String(b.bookingId)); return; } // V3.97
+  if (a === 'h') { openAuditHistoryModal(String(b.bookingId), 'bookings'); return; }
+  if (a === 'd') { deleteBookingClick(String(b.bookingId), b.clientName); return; }
+  if (a === 's') {
+    var t = 'حجز #' + b.bookingId + '\n' + b.clientName + '\n' + b.hotelName + ' — ' + Math.abs(Number(b.roomCount) || 0) + ' غرفة\nمن ' + _nmDmy_(b.checkInIso) + ' إلى ' + _nmDmy_(b.checkOutIso) + ' (' + b.nights + ' ليلة)\nالحالة: ' + b.status;
+    var url = 'https://wa.me/?text=' + encodeURIComponent(t);
+    try { window.open(url, '_blank'); } catch (e) {}
+    try { if (navigator.clipboard) navigator.clipboard.writeText(t); } catch (e2) {}
+    return;
+  }
+}
+// ── الرسم ──
+var _NM_TITLES = { B: 'الحجوزات', V: 'التوافر', R: 'التسكين', M: 'المزيد' };
+function nmRender() {
+  var root = document.getElementById('nm_root'); if (!root) return;
+  var notif = 0; try { notif = (_myNotifications || []).filter(function(n) { return !n.isRead; }).length; } catch (e) {}
+  var nav = [['B', 'الحجوزات', '🛎'], ['V', 'التوافر', '📅'], ['R', 'التسكين', '🛏'], ['M', 'المزيد', '☰']].filter(function(x) { return x[0] === 'M' || _nmCan_(x[0]); });
+  root.innerHTML = '<div class="nm-top"><h2>' + (_NM_TITLES[NM.scr] || '') + ' <span class="nm-beta">تجريبي</span></h2>'
+    + '<button type="button" class="nm-ib" data-nmsearch aria-label="بحث شامل">🔍</button>'
+    + '<button type="button" class="nm-ib" data-nmbell aria-label="التنبيهات">🔔' + (notif ? '<span class="nm-dot">' + notif + '</span>' : '') + '</button></div>'
+    + '<main class="nm-main" id="nm_main"></main>'
+    + (NM.scr === 'B' && _nmCan_('add') ? '<button type="button" class="nm-fab" data-nmnew>＋ حجز جديد</button>' : '')
+    + '<nav class="nm-nav" aria-label="الأقسام">' + nav.map(function(x) { return '<button type="button" class="nm-bn" data-nmbn="' + x[0] + '"' + (NM.scr === x[0] ? ' aria-current="page"' : '') + '><span class="ic">' + x[2] + '</span>' + x[1] + '</button>'; }).join('') + '</nav>'
+    + '<div class="nm-scrim" id="nm_scrim"></div><section class="nm-sheet" id="nm_sheet" role="dialog" aria-modal="true"></section>';
+  nmRenderMain();
+}
+function nmRenderMain() {
+  var m = document.getElementById('nm_main'); if (!m) return;
+  var st = m.scrollTop;
+  m.innerHTML = NM.scr === 'B' ? _nmScrB_() : NM.scr === 'V' ? _nmScrV_() : NM.scr === 'R' ? _nmScrR_() : _nmScrM_();
+  m.scrollTop = st;
+  _nmBindSwipe_();
+}
+function _nmScrB_() {
+  if (NM.rows == null) return '<div class="nm-empty">جاري تحميل الحجوزات...</div>';
+  var rows = NM.rows, k = [['arrT', 'وصول اليوم'], ['depT', 'مغادرة اليوم'], ['in', 'نزلاء حالياً'], ['opt', 'أوبشن مفتوح']];
+  var kp = '<div class="nm-kpis">' + k.map(function(x) { return '<button type="button" class="nm-kp" data-nmkp="' + x[0] + '" aria-pressed="' + (NM.kp === x[0]) + '"><b>' + rows.filter(function(b) { return _nmQf_(x[0], b); }).length + '</b><span>' + x[1] + '</span></button>'; }).join('') + '</div>';
+  var adv = _nmAdvCount_();
+  var bar = '<div class="nm-sticky"><div class="nm-row"><label class="nm-srch nm-grow">🔍<input id="nm_q" type="search" placeholder="رقم الحجز أو العميل أو الفندق" value="' + _nmA_(NM.q) + '" autocomplete="off" aria-label="بحث"></label><button type="button" class="nm-fbtn" data-nmflt>⚙ فلاتر' + (adv ? '<i>' + adv + '</i>' : '') + '</button></div>'
+    + '<div class="nm-chips">' + _NM_QF.map(function(x) { return '<button type="button" class="nm-chip" data-nmqf="' + x[0] + '" aria-pressed="' + (NM.qf === x[0]) + '">' + x[1] + (x[0] !== 'all' ? ' <small>' + rows.filter(function(b) { return _nmQf_(x[0], b); }).length + '</small>' : '') + '</button>'; }).join('') + '</div></div>';
+  return kp + bar + '<div id="nm_list">' + _nmListBody_() + '</div>';
+}
+function _nmAdvCount_() { var A = NM.adv; return (A.night ? 1 : 0) + (A.hotel ? 1 : 0) + (A.st.length ? 1 : 0) + (A.sort !== 'ci' ? 1 : 0) + (A.from || A.to ? 1 : 0); }
+function _nmListBody_() {
+  var list = _nmFiltered_();
+  if (!list.length) return '<div class="nm-empty"><h4 style="font-size:17px;color:var(--nm-ink);margin:0 0 6px;">مفيش حجوزات بالبحث ده</h4><p style="margin:0 0 10px;">جرّب تشيل فلتر أو تكتب اسم تاني</p><button type="button" class="nm-btn" data-nmclr>مسح الفلاتر</button></div>';
+  var shown = list.slice(0, NM.limit), g = {};
+  shown.forEach(function(b) { var k = _nmGrp_(b); (g[k] = g[k] || []).push(b); });
+  var total = {}; list.forEach(function(b) { var k = _nmGrp_(b); total[k] = (total[k] || 0) + 1; });
+  return _NM_GO.filter(function(k) { return g[k]; }).map(function(k) { return '<div class="nm-gh"><span>' + k + '</span><span>' + total[k] + '</span></div>' + g[k].map(_nmCard_).join(''); }).join('')
+    + (list.length > shown.length ? '<button type="button" class="nm-btn nm-loadmore" data-nmmore>اعرض ' + Math.min(120, list.length - shown.length) + ' كمان (من ' + (list.length - shown.length) + ')</button>' : '');
+}
+function _nmCard_(b) {
+  var sw = _nmSwActs_(b), money = '', fin = _nmCan_('sale');
+  if (fin && _nmLive_(b) && b.status !== 'انتظار' && b.bookingValue != null) money = '<div class="nm-money"><span>' + (_nmIsBuy_(b) ? 'قيمة الشراء' : 'قيمة الحجز') + ' <b>' + _nmN_(Math.abs(b.bookingValue)) + '</b> ر.س</span><span class="nm-sub">' + _nmN_(b.salePrice) + ' لليلة</span></div>';
+  var fl = [b._pending ? '<span class="nm-fl y">⏳ جاري الحفظ</span>' : '', b.status === 'مبدئي' && b.optionIso ? '<span class="nm-fl y">أوبشن ' + _nmDm_(b.optionIso) + '</span>' : '', b.overCapacity && _nmLive_(b) ? '<span class="nm-fl r">أوفر</span>' : '', b.confType ? '<span class="nm-fl">' + (/^Tent/i.test(b.confType) ? 'تأكيد مبدئي' : 'تأكيد نهائي') + '</span>' : '', b.collectionAccount ? '<span class="nm-fl">' + _nmE_(b.collectionAccount) + '</span>' : ''].join('');
+  var hasMenu = _nmActs_(b).length > 0;
+  return '<div class="nm-sw">' + (sw.length ? '<div class="nm-swa">' + sw.map(function(x) { return '<button type="button" style="background:' + x[3] + '" data-nmsa="' + x[0] + '" data-nmk="' + _nmA_(b.bookingId) + '"><span class="ic">' + x[1] + '</span>' + x[2] + '</button>'; }).join('') + '</div>' : '')
+    + '<div class="nm-bk" data-nmopen="' + _nmA_(b.bookingId) + '"' + (sw.length ? ' data-nmswipe' : '') + '>' + (hasMenu ? '<button type="button" class="nm-more" data-nmmenu="' + _nmA_(b.bookingId) + '" aria-label="إجراءات الحجز ' + _nmA_(b.bookingId) + '">⋯</button>' : '')
+    + '<div class="nm-row" style="padding-inline-end:38px;align-items:flex-start;"><div class="nm-grow"><div class="k">#' + _nmE_(b.bookingId) + (b.manager ? ' · ' + _nmE_(b.manager) : '') + '</div><div class="c">' + _nmE_(b.clientName) + '</div></div>' + _nmPill_(b) + '</div>'
+    + '<div class="h">' + _nmE_(b.hotelName) + ' · ' + Math.abs(Number(b.roomCount) || 0) + ' غرفة</div>'
+    + '<div class="nm-dates"><span>' + _nmDfull_(b.checkInIso) + '</span><span>←</span><span>' + _nmDfull_(b.checkOutIso) + '</span><span class="n">' + _nmE_(b.nights) + ' ليلة</span></div>'
+    + money + (fl ? '<div class="nm-flags">' + fl + '</div>' : '') + '</div></div>';
+}
+function _nmScrM_() {
+  var items = [];
+  var add = function(sid, label) { try { if (_getAllowedHomeScreens().indexOf(sid) > -1 && document.getElementById(sid)) items.push([sid, label]); } catch (e) {} };
+  add('Availability_Screen', '📅 التوافر (الشاشة الكاملة)'); add('Rooming_Screen', '🛏 التسكين (الشاشة الكاملة: الغرف والإعدادات والرف)'); add('Contracts_Screen', '📄 العقود والأقساط'); add('Waitlist_Screen', '📋 قائمة الانتظار'); add('Nusuk_Screen', '🌙 نسك');
+  add('Accounts_Screen', '💰 الحسابات'); add('FinancialReport_Screen', '📊 التقرير المالي'); add('Dashboard_Screen', '📈 لوحة المعلومات'); add('AuditLog_Screen', '🕓 سجل التعديلات');
+  if ((sessionUser.role || '').toLowerCase() === 'admin') { add('Permissions_Screen', '🔐 الصلاحيات'); add('Settings_Screen', '⚙️ الإعدادات'); }
+  return '<div class="nm-box" style="margin-top:12px;"><h4>طريقة العرض</h4><p class="nm-sub" style="margin:2px 0 8px;">بتتحفظ على الجهاز ده بس.</p><div class="nm-sg"><button type="button" data-nmui="new" aria-pressed="true">الجديد التجريبي</button><button type="button" data-nmui="old" aria-pressed="false">التصميم الحالي</button></div></div>'
+    + '<div class="nm-box"><p class="nm-sub" style="margin:0 0 6px;">الشاشات دي لسه بالشكل الحالي، وبتاخد الشكل الجديد في الدفعات الجاية:</p><div class="nm-menu">' + items.map(function(x) { return '<button type="button" data-nmold="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'
+    + '<div class="nm-box"><div class="nm-menu"><button type="button" data-nmuser="pw">🔑 تغيير كلمة المرور</button><button type="button" data-nmuser="all">📵 خروج من كل أجهزتي</button><button type="button" class="d" data-nmuser="out">🚪 تسجيل خروج</button></div>'
+    + '<p class="nm-sub" style="margin:8px 0 0;">' + _nmE_(sessionUser.fullName || sessionUser.username) + ' · ' + _nmE_(typeof CLIENT_APP_VERSION !== 'undefined' ? CLIENT_APP_VERSION : '') + '</p></div>';
+}
+// ── النوافذ السفلية ──
+function nmOpenSheet(html) { var s = document.getElementById('nm_sheet'), sc = document.getElementById('nm_scrim'); if (!s) return; s.innerHTML = html; s.classList.add('on'); sc.classList.add('on'); }
+function nmCloseSheet() { var s = document.getElementById('nm_sheet'), sc = document.getElementById('nm_scrim'); if (s) s.classList.remove('on'); if (sc) sc.classList.remove('on'); }
+function _nmShHead_(title, sub) { return '<div class="nm-grab"></div><div class="nm-shh"><div class="nm-grow">' + (sub ? '<div class="nm-sub" style="font-weight:800;">' + sub + '</div>' : '') + '<h4>' + title + '</h4></div><button type="button" class="nm-x" data-nmclose aria-label="إغلاق">✕</button></div>'; }
+function nmFilterSheet() {
+  var A = NM.adv, hs = [];
+  (NM.rows || []).forEach(function(b) { if (b.hotelName && hs.indexOf(b.hotelName) === -1) hs.push(b.hotelName); });
+  hs.sort();
+  nmOpenSheet(_nmShHead_('الفلاتر والترتيب') + '<div class="nm-shb">'
+    + (hs.length > 1 ? '<div class="nm-fg"><span class="nm-lb">الفندق</span><div class="nm-chips wrap">' + [''].concat(hs).map(function(h) { return '<button type="button" class="nm-chip" data-nmahot="' + _nmA_(h) + '" aria-pressed="' + (A.hotel === h) + '">' + (h ? _nmE_(h) : 'الكل') + '</button>'; }).join('') + '</div></div>' : '')
+    + '<div class="nm-fg"><span class="nm-lb">الحالة <span class="nm-sub">اختار أكتر من واحدة</span></span><div class="nm-chips wrap">' + _NM_STS.map(function(s) { return '<button type="button" class="nm-chip" data-nmast="' + s + '" aria-pressed="' + (A.st.indexOf(s) > -1) + '">' + s + '</button>'; }).join('') + '</div></div>'
+    + '<div class="nm-two"><div class="nm-fg"><span class="nm-lb">الدخول من</span><input type="date" class="nm-inp" id="nm_afrom" value="' + _nmA_(A.from) + '"></div><div class="nm-fg"><span class="nm-lb">الدخول إلى</span><input type="date" class="nm-inp" id="nm_ato" value="' + _nmA_(A.to) + '"></div></div>'
+    + '<div class="nm-fg"><span class="nm-lb">الترتيب</span><div class="nm-sg">' + [['ci', 'الدخول الأقرب'], ['id', 'الأحدث']].concat(_nmCan_('sale') ? [['sale', 'الأكبر قيمة']] : []).map(function(x) { return '<button type="button" data-nmaso="' + x[0] + '" aria-pressed="' + (A.sort === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div></div>'
+    + '<div class="nm-shf"><button type="button" class="nm-btn" data-nmareset>مسح</button><button type="button" class="nm-btn p" data-nmclose>اعرض ' + _nmFiltered_().length + ' حجز</button></div>');
+}
+function nmDetail(id) {
+  var b = (NM.rows || []).filter(function(x) { return String(x.bookingId) === String(id); })[0]; if (!b) return;
+  if (b._pending) { showToast('الحجز لسه بيتحفظ، ثواني.', 'info'); return; } // V3.98
+  var fin = _nmCan_('sale');
+  var kv = '<dt>الفندق</dt><dd>' + _nmE_(b.hotelContractLabel || b.hotelName) + '</dd>'
+    + '<dt>الدخول</dt><dd>' + _nmDfull_(b.checkInIso) + ' · ' + _nmDmy_(b.checkInIso) + '</dd><dt>الخروج</dt><dd>' + _nmDfull_(b.checkOutIso) + ' · ' + _nmDmy_(b.checkOutIso) + '</dd>'
+    + '<dt>الغرف</dt><dd>' + Math.abs(Number(b.roomCount) || 0) + ' غرفة · ' + _nmE_(b.nights) + ' ليلة</dd>'
+    + (b.collectionAccount ? '<dt>حساب التحصيل</dt><dd>' + _nmE_(b.collectionAccount) + '</dd>' : '')
+    + (b.manager ? '<dt>مسؤول الحجز</dt><dd>' + _nmE_(b.manager) + '</dd>' : '')
+    + (b.confType ? '<dt>نوع التأكيد</dt><dd>' + (/^Tent/i.test(b.confType) ? 'مبدئي (Tentative)' : 'نهائي (Definite)') + '</dd>' : '')
+    + (b.optionIso ? '<dt>الأوبشن</dt><dd>' + _nmDmy_(b.optionIso) + '</dd>' : '')
+    + (b.notes ? '<dt>ملاحظات</dt><dd>' + _nmE_(b.notes) + '</dd>' : '')
+    + (b.lastEditSummary && _nmCan_('hist') ? '<dt>آخر تعديل</dt><dd style="font-weight:600;">' + _nmE_(_translateUsernamesInText(b.lastEditSummary)) + '</dd>' : '');
+  var money = fin && b.bookingValue != null && _nmLive_(b) ? '<div class="nm-bigm"><div><span>سعر الليلة</span><b>' + _nmN_(b.salePrice) + '</b></div><div><span>' + (_nmIsBuy_(b) ? 'قيمة الشراء' : 'قيمة الحجز') + '</span><b style="color:var(--nm-ok)">' + _nmN_(Math.abs(b.bookingValue)) + '</b></div></div>' : '';
+  var acts = _nmActs_(b).map(function(x) { return '<button type="button" class="nm-act' + (x[0] === 'd' ? ' d' : '') + '" data-nmsa="' + x[0] + '" data-nmk="' + _nmA_(b.bookingId) + '"><span class="ic">' + x[1] + '</span>' + x[2] + '</button>'; }).join('');
+  nmOpenSheet(_nmShHead_(_nmE_(b.clientName), '#' + _nmE_(b.bookingId) + ' · ' + _nmE_(b.hotelName)) + '<div class="nm-shb">'
+    + (b.overCapacity && _nmLive_(b) ? '<div class="nm-warn">الحجز ده مسجّل أوفر: عدّى سعة العقد في ليلة أو أكتر</div>' : '')
+    + '<div class="nm-row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px;">' + _nmPill_(b) + '</div><dl class="nm-kv">' + kv + '</dl>' + money
+    + (acts ? '<div class="nm-acts">' + acts + '</div>' : '') + '</div>');
+}
+function nmNotifSheet() {
+  var L = []; try { L = (_myNotifications || []).slice(0, 40); } catch (e) {}
+  nmOpenSheet(_nmShHead_('🔔 التنبيهات') + '<div class="nm-shb" style="padding:4px 8px 14px;"><div class="nm-menu">'
+    + (L.length ? L.map(function(n) { return '<button type="button" data-nmnotif="' + _nmA_(n.notificationId) + '" style="' + (n.isRead ? '' : 'font-weight:900;') + 'min-height:62px;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;"><span>' + (n.isRead ? '' : '● ') + _nmE_(n.message) + '</span><span class="nm-sub" style="font-weight:600;">' + _nmE_(n.createdAt || '') + '</span></button>'; }).join('') : '<p class="nm-sub" style="padding:14px;">مفيش تنبيهات.</p>')
+    + '</div></div>');
+}
+function nmMenu(id) {
+  var b = (NM.rows || []).filter(function(x) { return String(x.bookingId) === String(id); })[0]; if (!b) return;
+  nmOpenSheet(_nmShHead_('#' + _nmE_(b.bookingId) + ' · ' + _nmE_(b.clientName)) + '<div class="nm-shb" style="padding:4px 8px 14px;"><div class="nm-menu">'
+    + _nmActs_(b).map(function(x) { return '<button type="button"' + (x[0] === 'd' ? ' class="d"' : '') + ' data-nmsa="' + x[0] + '" data-nmk="' + _nmA_(b.bookingId) + '"><span>' + x[1] + '</span>' + x[2] + '</button>'; }).join('') + '</div></div>');
+}
+// ── سحب الكارت يمين للإجراءات ──
+function _nmBindSwipe_() {
+  Array.prototype.forEach.call(document.querySelectorAll('#nm_root .nm-bk[data-nmswipe]'), function(el) {
+    el.onpointerdown = function(e) { if (e.target.closest('.nm-more')) return; NM.drag = { el: el, x: e.clientX, y: e.clientY, base: el._open ? (el.previousElementSibling ? el.previousElementSibling.offsetWidth : 0) : 0, dx: 0 }; NM.moved = false; el.classList.add('drag'); };
+    el.onpointermove = function(e) {
+      var d = NM.drag; if (!d || d.el !== el) return;
+      var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!NM.moved && Math.abs(dy) > Math.abs(dx)) return;
+      if (Math.abs(dx) > 6) { NM.moved = true; try { el.setPointerCapture(e.pointerId); } catch (x) {} }
+      var w = (el.previousElementSibling && el.previousElementSibling.offsetWidth) || 228;
+      d.dx = Math.max(0, Math.min(w, d.base + dx)); el.style.transform = 'translateX(' + d.dx + 'px)';
+    };
+    el.onpointerup = el.onpointercancel = function() {
+      var d = NM.drag; if (!d || d.el !== el) return;
+      var w = (el.previousElementSibling && el.previousElementSibling.offsetWidth) || 228; el.classList.remove('drag');
+      var open = NM.moved ? d.dx > w * 0.4 : el._open;
+      Array.prototype.forEach.call(document.querySelectorAll('#nm_root .nm-bk'), function(o) { if (o !== el) { o.style.transform = ''; o._open = false; } });
+      el._open = open; el.style.transform = open ? 'translateX(' + w + 'px)' : ''; NM.drag = null;
+    };
+  });
+}
+// ── الأحداث ──
+document.addEventListener('click', function(e) {
+  var ch = e.target.closest && e.target.closest('#nm_chooser [data-nmpick], #nm_chooser [data-nmgo]');
+  if (ch) {
+    if (ch.hasAttribute('data-nmpick')) { NM.pick = ch.getAttribute('data-nmpick'); Array.prototype.forEach.call(document.querySelectorAll('#nm_chooser .nm-chc'), function(b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-nmpick') === NM.pick)); }); return; }
+    document.getElementById('nm_chooser').classList.remove('on'); nmSetUi(NM.pick); return;
+  }
+  if (e.target.closest && e.target.closest('[data-nmbacknew]')) { nmBackToNew(); return; }
+  var root = document.getElementById('nm_root'); if (!root || !root.contains(e.target)) return;
+  if (e.target.id === 'nm_scrim') { if (!NMF && !NMR) nmCloseSheet(); return; }
+  var t = e.target.closest('button,[data-nmopen]'); if (!t) return;
+  var d = t.dataset;
+  if (NM.moved && t.closest('.nm-bk') && !t.closest('.nm-more')) { NM.moved = false; return; }
+  if (d.nmbn) {
+    if (d.nmbn === 'V') { NM.scr = 'V'; nmRender(); nmAvLoad(); return; } // V3.96
+    if (d.nmbn === 'R') { NM.scr = 'R'; nmRender(); nmRmLoad(); return; } // V3.97
+    NM.scr = d.nmbn; NM.kp = ''; nmRender(); var mm = document.getElementById('nm_main'); if (mm) mm.scrollTop = 0; return;
+  }
+  if ('nmsearch' in d) { if (NM.scr !== 'B' && _nmCan_('B')) { NM.scr = 'B'; nmRender(); } var qi = document.getElementById('nm_q'); if (qi) { qi.focus(); qi.scrollIntoView({ block: 'center' }); } return; }
+  if ('nmbell' in d) { nmNotifSheet(); return; }
+  if (d.nmnotif) { nmCloseSheet(); try { openNotifDetail(d.nmnotif); } catch (x) {} return; }
+  if ('nmnew' in d) { if (_nmCan_('add')) nmOpenForm(); return; } // V3.95
+  if (d.nmkp) { NM.kp = NM.kp === d.nmkp ? '' : d.nmkp; NM.limit = 120; nmRenderMain(); return; }
+  if (d.nmqf) { NM.qf = d.nmqf; NM.limit = 120; nmRenderMain(); return; }
+  if ('nmmore' in d) { NM.limit += 120; var l = document.getElementById('nm_list'); if (l) { l.innerHTML = _nmListBody_(); _nmBindSwipe_(); } return; }
+  if ('nmflt' in d) { nmFilterSheet(); return; }
+  if ('nmclr' in d) { NM.q = ''; NM.qf = 'all'; NM.kp = ''; NM.adv = { hotel: '', st: [], sort: 'ci', from: '', to: '' }; nmRenderMain(); return; }
+  if (d.nmahot !== undefined) { NM.adv.hotel = d.nmahot; nmFilterSheet(); nmRenderMain(); return; }
+  if (d.nmast) { var a = NM.adv.st, i = a.indexOf(d.nmast); if (i > -1) a.splice(i, 1); else a.push(d.nmast); nmFilterSheet(); nmRenderMain(); return; }
+  if (d.nmaso) { NM.adv.sort = d.nmaso; nmFilterSheet(); nmRenderMain(); return; }
+  if ('nmareset' in d) { NM.adv = { hotel: '', st: [], sort: 'ci', from: '', to: '' }; nmFilterSheet(); nmRenderMain(); return; }
+  if ('nmclose' in d) { nmCloseSheet(); return; }
+  if (d.nmmenu) { nmMenu(d.nmmenu); return; }
+  if (d.nmsa) { nmDoAct(d.nmsa, d.nmk); return; }
+  if (d.nmopen && !e.target.closest('.nm-more')) { nmDetail(d.nmopen); return; }
+  if (d.nmui) { nmSetUi(d.nmui); return; }
+  if (d.nmold) { nmOpenOld(d.nmold); return; }
+  if (d.nmuser === 'pw') { try { openChangePasswordModal(); } catch (x) {} return; }
+  if (d.nmuser === 'all') { logoutAllMyDevices(); return; }
+  if (d.nmuser === 'out') { doLogout(); return; }
+});
+document.addEventListener('input', function(e) {
+  if (e.target && e.target.id === 'nm_q') { NM.q = e.target.value; NM.limit = 120; var l = document.getElementById('nm_list'); if (l) { l.innerHTML = _nmListBody_(); _nmBindSwipe_(); } }
+});
+document.addEventListener('change', function(e) {
+  if (!e.target) return;
+  if (e.target.id === 'nm_afrom') { NM.adv.from = e.target.value; nmFilterSheet(); nmRenderMain(); }
+  if (e.target.id === 'nm_ato') { NM.adv.to = e.target.value; nmFilterSheet(); nmRenderMain(); }
+});
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V3.95 — الحجز الجديد/التعديل على 4 خطوات (التصميم الجديد للموبايل): العميل ← الإقامة ← الغرف والسعر ← المراجعة
+// نفس الحقول ونفس الحفظ والتحقق في الخادم (saveBooking): السعة/الأوفر/قائمة الانتظار، والسعر بصلاحية المالية فقط.
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+var NMF = null, _NMF_STEPS = ['العميل', 'الإقامة', 'الغرف والسعر', 'المراجعة'];
+function _nmfNorm_(s) { return String(s || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/^ال/, '').replace(/\s+/g, '').toLowerCase(); }
+function _nmfTopNights_() {
+  var f = {}; (NM.rows || []).forEach(function(b) { if (b.status === 'ملغي' || Number(b.roomCount) < 0) return; var n = Number(b.nights) || 0; if (n > 0 && n <= 60) f[n] = (f[n] || 0) + 1; });
+  var r = Object.keys(f).map(function(n) { return [+n, f[n]]; }).sort(function(a, b) { return b[1] - a[1] || a[0] - b[0]; }).slice(0, 4).sort(function(a, b) { return a[0] - b[0]; });
+  return r.length ? r : [[3, 0], [5, 0], [7, 0], [11, 0]];
+}
+function nmOpenForm(editId, pre) {
+  if (editId ? !_nmCan_('edit') : !_nmCan_('add')) return;
+  var T = _nmToday_();
+  NMF = { edit: editId || '', step: 0, err: {}, boot: null, avail: null, availKey: '', saving: false, mode: 'n', buy: false,
+    F: { contractId: '', clientName: '', acc: '', status: 'مبدئي', ci: _nmAdd_(T, 3), co: _nmAdd_(T, 3 + _nmfTopNights_()[0][0]), rooms: 1, price: '', notes: '', pay: '', priceHidden: !_nmCan_('sale') } };
+  if (pre) Object.keys(pre).forEach(function(k) { NMF.F[k] = pre[k]; });
+  var me = NMF;
+  // V3.98 — من غير انتظار: القوائم من الجهاز، والتعديل من بيانات الحجز اللي في القائمة
+  var row = editId ? (NM.rows || []).filter(function(x) { return String(x.bookingId) === String(editId); })[0] : null;
+  var local = row && row.contractId && !row._pending ? { contractId: row.contractId, clientName: row.clientName, collectionAccountId: row.collectionAccountId, status: row.status, checkIn: row.checkInIso, checkOut: row.checkOutIso,
+    roomCount: row.roomCount, salePrice: row.salePrice, priceHidden: !_nmCan_('sale'), notes: row.notes, paymentDateIso: row.paymentDateIso } : null;
+  if (NM.boot === undefined || NM.boot === null) NM.boot = _nmLsGet_('ha_nmboot_v1_', 7 * 24 * 3600 * 1000);
+  if (NM.boot && (!editId || local)) {
+    _nmfOpenSheet_(); _nmfApplyBoot_(NM.boot.d, local);
+    nmBootLoad(false, function(d) { if (NMF === me) { NMF.boot = Object.assign({}, d, { booking: null }); _nmfRender_(); } }); // تحديث القوائم بالخلفية
+    return;
+  }
+  _nmfOpenSheet_();
+  google.script.run.withSuccessHandler(function(boot) {
+    if (NMF !== me) return;
+    if (boot && !editId) { NM.boot = { got: Date.now(), d: Object.assign({}, boot, { booking: null }) }; _nmLsSet_('ha_nmboot_v1_', NM.boot); }
+    _nmfApplyBoot_(boot || {}, boot && boot.booking);
+  }).withFailureHandler(function(e) { showToast((e && e.message) || String(e), 'error'); nmCloseForm(); })
+    .getBookingModalBootstrap(sessionUser.username, editId || null);
+}
+function _nmfApplyBoot_(boot, b) {
+  NMF.boot = Object.assign({}, boot, { booking: null });
+  var F = NMF.F;
+  if (b) {
+    F.contractId = String(b.contractId); F.clientName = b.clientName; F.acc = String(b.collectionAccountId || ''); F.status = b.status;
+    F.ci = b.checkIn; F.co = b.checkOut; F.rooms = Math.abs(Number(b.roomCount) || 1); NMF.buy = Number(b.roomCount) < 0;
+    F.price = b.priceHidden ? '' : (parseFloat(b.salePrice) > 0 ? String(b.salePrice) : ''); F.priceHidden = !!b.priceHidden || !_nmCan_('sale');
+    F.notes = b.notes || ''; F.pay = b.paymentDateIso || '';
+  } else {
+    var cs = boot.contracts || []; if (!F.contractId && cs.length === 1) F.contractId = String(cs[0].contractId);
+    if (!F.contractId && F.hotelName) { var ch = cs.filter(function(c) { return c.hotelName === F.hotelName; })[0]; if (ch) F.contractId = String(ch.contractId); } // V3.96 — من التوافر
+    var acc = boot.accounts || []; if (!F.acc && acc.length === 1) F.acc = String(acc[0].id);
+  }
+  _nmfRender_(); _nmfAvail_();
+}
+function _nmfOpenSheet_() { var s = document.getElementById('nm_sheet'); if (!s) return; s.classList.add('full'); nmOpenSheet('<div class="nm-shh"><h4>' + (NMF.edit ? 'تعديل الحجز #' + _nmE_(NMF.edit) : 'حجز جديد') + '</h4></div><div class="nm-shb"><div class="nm-empty">جاري التحميل...</div></div>'); }
+function nmCloseForm() { NMF = null; var s = document.getElementById('nm_sheet'); if (s) s.classList.remove('full'); var r = document.getElementById('nm_reason'); if (r) r.remove(); nmCloseSheet(); }
+function _nmfContract_() { var F = NMF.F; return ((NMF.boot && NMF.boot.contracts) || []).filter(function(c) { return String(c.contractId) === String(F.contractId); })[0] || null; }
+function _nmfNights_() { var F = NMF.F; return F.ci && F.co ? _nmDiff_(F.ci, F.co) : 0; }
+function _nmfNightly_() { var v = parseFloat(_latinDigits_(NMF.F.price)); if (isNaN(v)) return null; return NMF.mode === 'p' ? Math.round(v / Math.max(1, _nmfNights_()) * 100) / 100 : v; }
+function _nmfTot_() { var n = Math.max(0, _nmfNights_()), r = (NMF.buy ? -1 : 1) * (parseInt(NMF.F.rooms, 10) || 0), p = _nmfNightly_() || 0; return { n: n, r: r, value: Math.round(n * r * p * 100) / 100 }; }
+function _nmfAccName_(id) { var a = ((NMF.boot && NMF.boot.accounts) || []).filter(function(x) { return String(x.id) === String(id); })[0]; return a ? a.name : ''; }
+function _nmfValidate_() {
+  var F = NMF.F, e = {};
+  if (!String(F.clientName || '').trim()) { e.c = 1; e.s0 = 1; }
+  if (!F.acc) { e.acc = 1; e.s0 = 1; }
+  if (!F.contractId) { e.h = 1; e.s1 = 1; }
+  if (!(_nmfNights_() > 0)) { e.d = 1; e.s1 = 1; }
+  if (!(parseInt(F.rooms, 10) > 0)) { e.r = 1; e.s2 = 1; }
+  return e;
+}
+// ── الخطوات ──
+function _nmfG0_() {
+  var F = NMF.F, names = (NMF.boot && NMF.boot.clientNames) || [], v = String(F.clientName || ''), sg = '';
+  if (v && !NMF.edit && names.indexOf(v) === -1) {
+    var k = _nmfNorm_(v), m = names.filter(function(x) { var nx = _nmfNorm_(x); return nx.indexOf(k) > -1 || (k.length > 3 && k.indexOf(nx) > -1); }).slice(0, 5);
+    sg = '<div class="nm-sugg">' + m.map(function(x) { return '<button type="button" data-nmfpick="' + _nmA_(x) + '">👤 ' + _nmE_(x) + '</button>'; }).join('') + '<button type="button" class="nw" data-nmfnewc>＋ «' + _nmE_(v) + '» عميل جديد</button></div>' + (m.length ? '<div class="nm-note w">فيه أسماء قريبة مسجّلة، اختار منها بدل ما الاسم يتكرر</div>' : '');
+  }
+  var accs = (NMF.boot && NMF.boot.accounts) || [];
+  return '<div class="nm-fg' + (NMF.err.c ? ' bad' : '') + '"><label class="nm-lb" for="nmf_c">العميل *</label><input class="nm-inp" id="nmf_c" data-nmff="clientName" value="' + _nmA_(v) + '" placeholder="ابحث بالاسم أو اكتب اسم جديد" autocomplete="off"><div class="nm-err">اكتب اسم العميل</div><div id="nmf_sg">' + sg + '</div></div>'
+    + '<div class="nm-fg' + (NMF.err.acc ? ' bad' : '') + '"><span class="nm-lb">حساب التحصيل *</span>' + (accs.length <= 4
+      ? '<div class="nm-sg" style="flex-wrap:wrap;">' + accs.map(function(a) { return '<button type="button" data-nmfacc="' + _nmA_(a.id) + '" aria-pressed="' + (String(F.acc) === String(a.id)) + '">' + _nmE_(a.name) + '</button>'; }).join('') + '</div>'
+      : '<select class="nm-inp" id="nmf_acc"><option value="">— اختار —</option>' + accs.map(function(a) { return '<option value="' + _nmA_(a.id) + '"' + (String(F.acc) === String(a.id) ? ' selected' : '') + '>' + _nmE_(a.name) + '</option>'; }).join('') + '</select>')
+    + '<div class="nm-err">اختار حساب التحصيل</div></div>';
+}
+function _nmfG1_() {
+  var F = NMF.F, cs = (NMF.boot && NMF.boot.contracts) || [], n = _nmfNights_(), av = NMF.avail;
+  var strip = '';
+  if (av && av.key === NMF.availKey && av.min != null) strip = '<div class="nm-note ' + (av.min <= 0 ? 'b' : av.min <= 3 ? 'w' : 'g') + '">متاح ' + av.min + ' غرفة طول الفترة في ' + _nmE_(av.hotel || '') + '</div>';
+  else if (F.contractId && n > 0) strip = '<div class="nm-dhint">جاري حساب المتاح...</div>';
+  return '<div class="nm-fg' + (NMF.err.h ? ' bad' : '') + '"><span class="nm-lb">الفندق والتعاقد *</span>'
+    + (cs.length ? cs.map(function(c) { var on = String(F.contractId) === String(c.contractId); return '<button type="button" class="nm-hc" data-nmfh="' + _nmA_(c.contractId) + '" aria-pressed="' + on + '"><b>' + _nmE_(c.hotelName || c.label) + '</b><div class="nm-sub">' + _nmE_(c.label) + '</div></button>'; }).join('') : '<p class="nm-sub">مفيش تعاقدات متاحة لك.</p>')
+    + '<div class="nm-err">اختار الفندق</div></div>'
+    + '<div class="nm-two"><div class="nm-fg' + (NMF.err.d ? ' bad' : '') + '"><label class="nm-lb" for="nmf_ci">الدخول *</label><input type="date" class="nm-inp" id="nmf_ci" value="' + _nmA_(F.ci) + '"><div class="nm-dhint">' + _nmDfull_(F.ci) + '</div></div>'
+    + '<div class="nm-fg' + (NMF.err.d ? ' bad' : '') + '"><label class="nm-lb" for="nmf_co">الخروج *</label><input type="date" class="nm-inp" id="nmf_co" value="' + _nmA_(F.co) + '"><div class="nm-dhint">' + _nmDfull_(F.co) + '</div><div class="nm-err">الخروج لازم بعد الدخول</div></div></div>'
+    + '<span class="nm-sub">أكتر عدد ليالي متكرر في الحجوزات</span><div class="nm-qd">' + _nmfTopNights_().map(function(x) { return '<button type="button" data-nmfnn="' + x[0] + '" aria-pressed="' + (n === x[0]) + '">' + x[0] + ' ليلة' + (x[1] ? ' <small style="opacity:.7">×' + x[1] + '</small>' : '') + '</button>'; }).join('') + '</div>'
+    + '<div class="nm-nts">' + (n > 0 ? _nmDfull_(F.ci) + ' ← ' + _nmDfull_(F.co) + ' · <b>' + n + ' ليلة</b>' : 'اختار التواريخ') + '</div>' + strip;
+}
+function _nmfG2_() {
+  var F = NMF.F, t = _nmfTot_(), av = NMF.avail, rooms = parseInt(F.rooms, 10) || 0, fin = !F.priceHidden;
+  var over = !NMF.buy && av && av.key === NMF.availKey && av.min != null && rooms > av.min;
+  return '<div class="nm-fg' + (NMF.err.r ? ' bad' : '') + '"><div class="nm-row"><div class="nm-grow"><b style="font-size:16px;">عدد الغرف</b><div class="nm-sub">' + (av && av.key === NMF.availKey && av.min != null ? 'متاح ' + av.min + ' طول الفترة' : '') + '</div></div>'
+    + '<div class="nm-stp2"><button type="button" data-nmfrm="-1" aria-label="أقل">−</button><input id="nmf_r" inputmode="numeric" value="' + rooms + '" aria-label="عدد الغرف"><button type="button" data-nmfrm="1" aria-label="أكتر">+</button></div></div><div class="nm-err">حط عدد الغرف</div></div>'
+    + '<label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;margin:-4px 0 12px;min-height:40px;"><input type="checkbox" id="nmf_buy" ' + (NMF.buy ? 'checked' : '') + ' style="width:20px;height:20px;"> شراء غرف من المورد (تتسجل بالسالب)</label>'
+    + (fin ? '<div class="nm-sg" style="margin-bottom:10px;"><button type="button" data-nmfpm="n" aria-pressed="' + (NMF.mode === 'n') + '">سعر البيع لليلة</button><button type="button" data-nmfpm="p" aria-pressed="' + (NMF.mode === 'p') + '">للفترة كلها</button></div>'
+      + '<div class="nm-fg"><label class="nm-lb" for="nmf_p">' + (NMF.mode === 'p' ? 'سعر الفترة كلها للغرفة' : 'سعر الليلة للغرفة') + ' (ر.س)</label><input class="nm-inp" id="nmf_p" inputmode="decimal" dir="ltr" value="' + _nmA_(F.price) + '" placeholder="0"><div class="nm-dhint" id="nmf_ph">' + (NMF.mode === 'p' && _nmfNightly_() != null ? '= ' + _nmN_(_nmfNightly_()) + ' لليلة' : '') + '</div></div>'
+      : '<p class="nm-sub">السعر مش ظاهر لأنه مش من صلاحيتك' + (NMF.edit ? '، والسعر المسجّل بيفضل زي ما هو.' : '.') + '</p>')
+    + '<div id="nmf_over">' + _nmfOverHtml_() + '</div>'
+    + '<div class="nm-tots" id="nmf_tots">' + _nmfTotsHtml_(t) + '</div>';
+}
+function _nmfOverHtml_() {
+  var av = NMF.avail, rooms = parseInt(NMF.F.rooms, 10) || 0;
+  var over = !NMF.buy && av && av.key === NMF.availKey && av.min != null && rooms > av.min;
+  return over ? '<div class="nm-note b">عدد الغرف أكتر من المتاح (' + av.min + '). لو كمّلت هيتسجل «أوفر» أو تختار قائمة الانتظار.</div>' : '';
+}
+function _nmfTotsHtml_(t) { return '<div class="nm-tt"><span>الليالي</span><b>' + (t.n || '—') + '</b></div><div class="nm-tt"><span>الغرف</span><b>' + t.r + '</b></div>' + (!NMF.F.priceHidden ? '<div class="nm-tt"><span>القيمة</span><b style="color:' + (t.value < 0 ? 'var(--nm-bad)' : 'var(--nm-ok)') + '">' + _nmN_(t.value) + '</b></div>' : '<div class="nm-tt"><span>غرفة/ليلة</span><b>' + (t.n * Math.abs(t.r)) + '</b></div>'); }
+function _nmfChecks_() {
+  var F = NMF.F, t = _nmfTot_(), av = NMF.avail, rooms = parseInt(F.rooms, 10) || 0, names = (NMF.boot && NMF.boot.clientNames) || [];
+  var over = !NMF.buy && av && av.key === NMF.availKey && av.min != null && rooms > av.min;
+  return [[F.clientName ? 'ok' : 'no', F.clientName ? 'العميل: ' + _nmE_(F.clientName) + (names.indexOf(F.clientName) === -1 && !NMF.edit ? ' (اسم جديد)' : '') : 'العميل ناقص'],
+    [F.acc ? 'ok' : 'no', F.acc ? 'حساب التحصيل: ' + _nmE_(_nmfAccName_(F.acc)) : 'حساب التحصيل ناقص'],
+    [t.n > 0 && F.contractId ? 'ok' : 'no', t.n > 0 ? t.n + ' ليلة من ' + _nmDm_(F.ci) + ' لـ ' + _nmDm_(F.co) : 'التواريخ ناقصة أو غلط'],
+    [rooms > 0 ? 'ok' : 'no', rooms > 0 ? Math.abs(t.r) + ' غرفة' + (NMF.buy ? ' (شراء)' : '') : 'مفيش غرف'],
+    [over && F.status !== 'انتظار' ? 'soft' : 'ok', over ? (F.status === 'انتظار' ? 'هيتسجل انتظار' : 'هيعدّي السعة: هيتسأل أوفر ولا انتظار') : 'السعة كفاية حسب آخر حساب'],
+    [F.priceHidden || _nmfNightly_() > 0 ? 'ok' : 'soft', F.priceHidden ? 'السعر بصلاحية المالية' : (_nmfNightly_() > 0 ? 'سعر البيع ' + _nmN_(_nmfNightly_()) + ' لليلة' : 'من غير سعر بيع')]];
+}
+function _nmfG3_() {
+  var F = NMF.F, c = _nmfContract_(), t = _nmfTot_(), sts = ['مبدئي', 'انتظار', 'مؤكد', 'مؤكد نسك'].concat(NMF.edit ? ['ملغي'] : []);
+  var row = function(l, v, st) { return '<dt>' + l + '</dt><dd>' + (v ? _nmE_(v) : '—') + '</dd>' + (st != null ? '<button type="button" class="jg" data-nmfgo="' + st + '">تعديل</button>' : '<span></span>'); };
+  return '<div class="nm-fg"><span class="nm-lb">حالة الحجز</span><div class="nm-chips wrap">' + sts.map(function(s) { return '<button type="button" class="nm-chip" data-nmfst="' + s + '" aria-pressed="' + (F.status === s) + '">' + s + '</button>'; }).join('') + '</div></div>'
+    + '<div class="nm-fg"><label class="nm-lb" for="nmf_pay">ميعاد السداد <span class="nm-sub">اختياري</span></label><input type="date" class="nm-inp" id="nmf_pay" value="' + _nmA_(F.pay) + '"></div>'
+    + '<div class="nm-fg"><label class="nm-lb" for="nmf_n">ملاحظات <span class="nm-sub">اختياري</span></label><textarea class="nm-inp" id="nmf_n" data-nmff="notes" style="height:76px;padding:10px 12px;" maxlength="2000">' + _nmE_(F.notes) + '</textarea></div>'
+    + '<div class="nm-sum"><b style="font-size:15px;">قبل الحفظ</b><ul class="nm-chk">' + _nmfChecks_().map(function(x) { return '<li class="' + (x[0] === 'ok' ? '' : x[0]) + '">' + x[1] + '</li>'; }).join('') + '</ul></div>'
+    + '<dl class="nm-rv">' + row('العميل', F.clientName, 0) + row('حساب التحصيل', _nmfAccName_(F.acc), 0) + row('الفندق', c ? c.label : '', 1) + row('الدخول', F.ci ? _nmDfull_(F.ci) + ' · ' + _nmDmy_(F.ci) : '', 1) + row('الخروج', F.co ? _nmDfull_(F.co) + ' · ' + _nmDmy_(F.co) : '', 1)
+    + row('الغرف', Math.abs(t.r) + ' غرفة' + (NMF.buy ? ' (شراء)' : '') + ' · ' + t.n + ' ليلة', 2) + (!F.priceHidden ? row('القيمة', _nmN_(t.value) + ' ر.س', 2) : '') + '</dl>';
+}
+function _nmfRender_() {
+  if (!NMF) return;
+  if (NMF.F.contractId && !(NMF.avail && NMF.avail.key === [NMF.F.contractId, NMF.F.ci, NMF.F.co].join('|')) && _nmBasisOk_(NMF.F.ci)) _nmfAvail_(); // V3.98
+  var s = document.getElementById('nm_sheet'); if (!s) return;
+  var bd = document.getElementById('nmf_body'), st = bd ? bd.scrollTop : 0, t = _nmfTot_(), last = NMF.step === 3, valid = _nmfValidate_();
+  var stepOk = function(i) { return !valid['s' + i]; };
+  s.innerHTML = '<div class="nm-shh"><button type="button" class="nm-x" data-nmfclose aria-label="إغلاق">✕</button><div class="nm-grow"><h4>' + (NMF.edit ? 'تعديل الحجز #' + _nmE_(NMF.edit) : 'حجز جديد') + '</h4>' + (_nmfContract_() ? '<div class="nm-sub">' + _nmE_(_nmfContract_().hotelName || '') + '</div>' : '') + '</div></div>'
+    + '<div class="nm-steps">' + _NMF_STEPS.map(function(l, i) { return '<button type="button" class="nm-stp' + (i === NMF.step ? ' on' : '') + (i < NMF.step && stepOk(i) ? ' done' : '') + (NMF.err['s' + i] ? ' err' : '') + '" data-nmfgo="' + i + '"><b>' + (i + 1) + '</b>' + l + '</button>'; }).join('') + '</div>'
+    + '<div class="nm-shb" id="nmf_body">' + [_nmfG0_, _nmfG1_, _nmfG2_, _nmfG3_][NMF.step]() + '</div>'
+    + '<div class="nm-shf">' + (!NMF.F.priceHidden ? '<div class="nm-tot"><small>القيمة</small><b id="nmf_tot">' + _nmN_(t.value) + '</b></div>' : '<div class="nm-tot"><small>الغرف · الليالي</small><b id="nmf_tot">' + Math.abs(t.r) + ' · ' + (t.n || 0) + '</b></div>')
+    + (NMF.step > 0 ? '<button type="button" class="nm-btn" data-nmfprev>رجوع</button>' : '')
+    + (last ? '<button type="button" class="nm-btn ok" id="nmf_save" data-nmfsave' + (NMF.saving ? ' disabled' : '') + '>' + (NMF.saving ? 'جاري الحفظ...' : (NMF.edit ? 'حفظ التعديل' : 'تسجيل الحجز')) + '</button>' : '<button type="button" class="nm-btn p" data-nmfnext>التالي</button>') + '</div>';
+  var b2 = document.getElementById('nmf_body'); if (b2) b2.scrollTop = st;
+}
+function _nmfLive_() {
+  if (!NMF) return;
+  var t = _nmfTot_(), el = document.getElementById('nmf_tot');
+  if (el) el.textContent = !NMF.F.priceHidden ? _nmN_(t.value) : Math.abs(t.r) + ' · ' + (t.n || 0);
+  var ts = document.getElementById('nmf_tots'); if (ts) ts.innerHTML = _nmfTotsHtml_(t);
+  var ov = document.getElementById('nmf_over'); if (ov) ov.innerHTML = _nmfOverHtml_();
+  var ph = document.getElementById('nmf_ph'); if (ph) ph.textContent = NMF.mode === 'p' && _nmfNightly_() != null ? '= ' + _nmN_(_nmfNightly_()) + ' لليلة' : '';
+}
+var _nmfAvailTimer = null;
+function _nmfAvail_() {
+  if (!NMF) return;
+  var F = NMF.F, key = [F.contractId, F.ci, F.co].join('|');
+  if (!F.contractId || !(_nmfNights_() > 0)) return;
+  if (NMF.avail && NMF.avail.key === key) return;
+  NMF.availKey = key;
+  var c = _nmfContract_();
+  var loc = c ? _nmPeriodLocal_(c.hotelName, F.ci, F.co, NMF.edit) : null; // V3.98 — على الجهاز فوراً
+  if (loc) { NMF.avail = { key: key, min: loc.min, hotel: loc.hotel, nights: loc.nights }; return; }
+  if (_nmfAvailTimer) clearTimeout(_nmfAvailTimer);
+  _nmfAvailTimer = setTimeout(function() {
+    google.script.run.withSuccessHandler(function(r) {
+      if (!NMF || NMF.availKey !== key) return;
+      NMF.avail = { key: key, min: r ? r.min : null, hotel: r ? r.hotel : '' };
+      if (NMF.step === 1 || NMF.step === 2 || NMF.step === 3) _nmfRender_();
+    }).withFailureHandler(function() {}).getPeriodAvailability(F.contractId, F.ci, F.co, NMF.edit || '', sessionUser.username);
+  }, 250);
+}
+function _nmfPayload_(force) {
+  var F = NMF.F;
+  return { editId: NMF.edit || '', contractId: F.contractId, clientName: String(F.clientName || '').trim(), collectionAccountId: F.acc, status: F.status,
+    checkIn: F.ci, checkOut: F.co, roomCount: String((NMF.buy ? -1 : 1) * (parseInt(F.rooms, 10) || 0)),
+    salePrice: F.priceHidden ? '' : String(_nmfNightly_() || 0), notes: String(F.notes || '').trim(), paymentDate: F.pay || '', forceOverCapacity: !!force };
+}
+function nmfSave(force) {
+  if (!NMF || NMF.saving) return;
+  NMF.err = _nmfValidate_();
+  if (Object.keys(NMF.err).length) { NMF.step = [0, 1, 2].filter(function(i) { return NMF.err['s' + i]; })[0]; _nmfRender_(); showToast('فيه بيانات ناقصة، اتعلّمت بالأحمر.', 'warning'); return; }
+  var obj = _nmfPayload_(force), c = _nmfContract_(), rooms = Number(obj.roomCount);
+  // V3.98 — فحص السعة على الجهاز قبل الإرسال (الخادم بيعيد الفحص وقت الحفظ)
+  if (!force && rooms > 0 && obj.status !== 'ملغي' && c) {
+    var loc = _nmPeriodLocal_(c.hotelName, obj.checkIn, obj.checkOut, NMF.edit);
+    if (loc && rooms > loc.min) { _nmfOverAsk_(loc.nights.filter(function(x) { return x.available - rooms < 0; }).map(function(x) { return { date: x.date, available: x.available, needed: rooms }; }), obj); return; }
+  }
+  // الحفظ في الخلفية: الحجز يظهر فوراً «جاري الحفظ»
+  var snap = { edit: NMF.edit, F: JSON.parse(JSON.stringify(NMF.F)), mode: NMF.mode, buy: NMF.buy, boot: NMF.boot };
+  var old = null, idx = -1, id = NMF.edit || ('TMP-' + (++NM.tmpN));
+  NM.rows = NM.rows || [];
+  NM.rows.forEach(function(x, i) { if (String(x.bookingId) === String(NMF.edit)) { idx = i; old = x; } });
+  var n = _nmDiff_(obj.checkIn, obj.checkOut), price = obj.salePrice === '' ? null : Number(obj.salePrice), cancelled = obj.status === 'ملغي';
+  var row = Object.assign({}, old || { createdTs: Date.now(), createdBy: sessionUser.username }, {
+    bookingId: id, contractId: obj.contractId, hotelName: c ? c.hotelName : (old ? old.hotelName : ''), hotelContractLabel: c ? c.label : (old ? old.hotelContractLabel : ''), clientName: obj.clientName,
+    collectionAccountId: obj.collectionAccountId, collectionAccount: _nmfAccName_(obj.collectionAccountId), status: obj.status, roomCount: rooms,
+    checkInIso: obj.checkIn, checkOutIso: obj.checkOut, nights: n, notes: obj.notes, paymentDateIso: obj.paymentDate, _pending: true, overCapacity: force ? true : !!(old && old.overCapacity) });
+  if (price != null && _nmCan_('sale')) { row.salePrice = cancelled ? 0 : price; row.bookingValue = cancelled ? 0 : Math.round(rooms * n * price * 100) / 100; }
+  if (idx > -1) NM.rows[idx] = row; else NM.rows.unshift(row);
+  NM.pending++; _nmOvlSet_(id, row.hotelName, obj.checkIn, obj.checkOut, rooms, obj.status);
+  var wasEdit = !!NMF.edit;
+  nmCloseForm(); nmRenderMain();
+  var undo = function() {
+    var j = -1; NM.rows.forEach(function(x, i) { if (String(x.bookingId) === String(id)) j = i; });
+    if (j > -1) { if (old) NM.rows[j] = old; else NM.rows.splice(j, 1); }
+    delete NM.ovl[id]; NM.av.cache = {}; if (nmActive()) nmRenderMain();
+  };
+  var reopen = function() { // يرجع النموذج زي ما كان على المراجعة
+    if (NMF) return false;
+    NMF = { edit: snap.edit, step: 3, err: {}, boot: snap.boot, avail: null, availKey: '', saving: false, mode: snap.mode, buy: snap.buy, F: snap.F };
+    _nmfOpenSheet_(); _nmfRender_(); return true;
+  };
+  google.script.run.withSuccessHandler(function(res) {
+    NM.pending--;
+    if (res && res.needsOverCapacityConfirm) { undo(); if (reopen()) _nmfOverAsk_(res.shortfallDays || [], obj); else showToast('حجز ' + obj.clientName + ' ما اتحفظش: السعة مش كفاية.', 'warning'); return; }
+    var rid = (res && res.bookingId) || id, j = -1;
+    NM.rows.forEach(function(x, i) { if (String(x.bookingId) === String(id)) j = i; });
+    NM.patchGen = (NM.patchGen || 0) + 1;
+    if (res && res.row) { if (j > -1) NM.rows[j] = res.row; else NM.rows.unshift(res.row); } else if (j > -1) { NM.rows[j]._pending = false; NM.rows[j].bookingId = rid; }
+    var o = NM.ovl[id]; if (o) { delete NM.ovl[id]; if (o.v) o.v[4] = String(rid); o.settled = Date.now(); NM.ovl[rid] = o; }
+    if (nmActive()) nmRenderMain();
+    nmRefreshSoon(); nmBasisLoad(true);
+    try { invalidateScreenCache('Availability_Screen'); invalidateScreenCache('FinancialReport_Screen'); } catch (e) {}
+    showToast((wasEdit ? 'اتحفظ التعديل على #' : 'اتسجل الحجز #') + rid + (res && res.overCapacity ? ' (أوفر)' : '') + '.', 'success');
+  }).withFailureHandler(function(e) {
+    NM.pending--; undo();
+    var msg = (e && e.message) || String(e);
+    if (reopen()) showToast(msg, 'error'); else showToast('الحجز ما اتحفظش: ' + msg, 'error');
+  }).saveBooking(obj, sessionUser.username);
+}
+function _nmfOverAsk_(days, obj) {
+  var host = document.getElementById('nm_root'), old = document.getElementById('nm_reason'); if (old) old.remove();
+  var d = document.createElement('div'); d.id = 'nm_reason'; d.className = 'nm-reason on'; d.setAttribute('role', 'alertdialog');
+  d.innerHTML = '<b>السعة مش كفاية في ' + days.length + ' ليلة</b><ul>' + days.slice(0, 8).map(function(x) { return '<li>' + _nmE_(x.date) + ': المتاح ' + x.available + ' والمطلوب ' + x.needed + '</li>'; }).join('') + (days.length > 8 ? '<li>…</li>' : '') + '</ul>'
+    + '<div class="nm-row" style="flex-wrap:wrap;"><button type="button" class="nm-btn" data-nmrclose style="flex:1;">رجوع</button>' + (!obj.editId ? '<button type="button" class="nm-btn" data-nmrwait style="flex:1;">قائمة الانتظار</button>' : '') + '<button type="button" class="nm-btn ok" data-nmrforce style="flex:1;">سجّل أوفر</button></div>';
+  host.appendChild(d);
+}
+// الأحداث
+document.addEventListener('click', function(e) {
+  if (!NMF) return;
+  var t = e.target.closest && e.target.closest('#nm_root button'); if (!t) return;
+  var d = t.dataset;
+  if ('nmfclose' in d) { nmCloseForm(); return; }
+  if (d.nmfgo !== undefined) { NMF.step = +d.nmfgo; _nmfRender_(); return; }
+  if ('nmfnext' in d) { var v = _nmfValidate_(), k = 's' + NMF.step; if (v[k]) { NMF.err = v; _nmfRender_(); showToast(NMF.step === 0 ? 'اكتب العميل واختار حساب التحصيل.' : NMF.step === 1 ? 'اختار الفندق وراجع التواريخ.' : 'حط عدد الغرف.', 'warning'); return; } NMF.err = {}; NMF.step++; _nmfRender_(); _nmfAvail_(); return; }
+  if ('nmfprev' in d) { NMF.step--; _nmfRender_(); return; }
+  if ('nmfsave' in d) { nmfSave(false); return; }
+  if (d.nmfpick) { NMF.F.clientName = d.nmfpick; NMF.err = {}; _nmfRender_(); return; }
+  if ('nmfnewc' in d) { var sg = document.getElementById('nmf_sg'); if (sg) sg.innerHTML = '<div class="nm-note g">هيتسجل كعميل جديد مع الحجز</div>'; return; }
+  if (d.nmfacc) { NMF.F.acc = d.nmfacc; NMF.err = {}; _nmfRender_(); return; }
+  if (d.nmfh) { NMF.F.contractId = d.nmfh; NMF.avail = null; NMF.err = {}; _nmfRender_(); _nmfAvail_(); return; }
+  if (d.nmfnn) { NMF.F.co = _nmAdd_(NMF.F.ci, +d.nmfnn); NMF.avail = null; _nmfRender_(); _nmfAvail_(); return; }
+  if (d.nmfrm) { NMF.F.rooms = Math.max(1, (parseInt(NMF.F.rooms, 10) || 0) + (+d.nmfrm)); NMF.err = {}; _nmfRender_(); return; }
+  if (d.nmfpm) { var n = Math.max(1, _nmfNights_()), v2 = parseFloat(_latinDigits_(NMF.F.price)); if (!isNaN(v2)) NMF.F.price = String(d.nmfpm === 'p' && NMF.mode === 'n' ? Math.round(v2 * n * 100) / 100 : d.nmfpm === 'n' && NMF.mode === 'p' ? Math.round(v2 / n * 100) / 100 : v2); NMF.mode = d.nmfpm; _nmfRender_(); return; }
+  if (d.nmfst) { NMF.F.status = d.nmfst; _nmfRender_(); return; }
+  if ('nmrclose' in d) { var r = document.getElementById('nm_reason'); if (r) r.remove(); return; }
+  if ('nmrforce' in d) { var r2 = document.getElementById('nm_reason'); if (r2) r2.remove(); nmfSave(true); return; }
+  if ('nmrwait' in d) {
+    var r3 = document.getElementById('nm_reason'); if (r3) r3.remove();
+    var obj = _nmfPayload_(false);
+    google.script.run.withSuccessHandler(function(res) { nmCloseForm(); showToast('اتضاف لقائمة الانتظار (رقم ' + res.waitlistId + ')، وهيوصلك تنبيه لما السعة تفضى.', 'success'); })
+      .withFailureHandler(function(er) { showToast((er && er.message) || String(er), 'error'); }).addToWaitlist(obj, sessionUser.username);
+    return;
+  }
+}, true);
+document.addEventListener('input', function(e) {
+  if (!NMF || !e.target) return;
+  var t = e.target, id = t.id;
+  if (t.dataset && t.dataset.nmff) { NMF.F[t.dataset.nmff] = t.value; if (t.dataset.nmff === 'clientName') { NMF.err = {}; var sg = document.getElementById('nmf_sg'); if (sg) { var tmp = document.createElement('div'); tmp.innerHTML = _nmfG0_(); var ns = tmp.querySelector('#nmf_sg'); sg.innerHTML = ns ? ns.innerHTML : ''; } } return; }
+  if (id === 'nmf_r') { var l = _latinDigits_(t.value).replace(/[^0-9]/g, ''); if (l !== t.value) t.value = l; NMF.F.rooms = parseInt(l, 10) || 0; _nmfLive_(); return; }
+  if (id === 'nmf_p') { var l2 = _latinDigits_(t.value).replace(/[^0-9.]/g, ''); if (l2 !== t.value) t.value = l2; NMF.F.price = l2; _nmfLive_(); return; }
+});
+document.addEventListener('change', function(e) {
+  if (!NMF || !e.target) return;
+  var id = e.target.id, v = e.target.value;
+  if (id === 'nmf_acc') { NMF.F.acc = v; NMF.err = {}; return; }
+  if (id === 'nmf_ci') { var keep = _nmfNights_(); NMF.F.ci = v; if (v) NMF.F.co = _nmAdd_(v, keep > 0 ? keep : _nmfTopNights_()[0][0]); NMF.avail = null; _nmfRender_(); _nmfAvail_(); return; } // الدخول يتغير والليالي ثابتة
+  if (id === 'nmf_co') { NMF.F.co = v; NMF.avail = null; _nmfRender_(); _nmfAvail_(); return; }
+  if (id === 'nmf_pay') { NMF.F.pay = v; return; }
+  if (id === 'nmf_buy') { NMF.buy = e.target.checked; _nmfRender_(); return; }
+});
+
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V3.96 — التوافر في التصميم الجديد: فترة (11 ليلة افتراضي) وأربع طرق عرض — رسم / ملخص / جدول / الفجوات.
+// البيانات من getNightlyAvailability (نفس قاعدة فحص الحفظ، والفنادق المسموحة للمستخدم بس).
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+NM.av = { from: '', n: 11, view: 'c', hotel: '', data: null, key: '', cache: {}, err: '' };
+var _NM_DS = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+function _nmDs_(iso) { return _NM_DS[new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8)).getDay()]; }
+var _NM_AVV = [['c', 'رسم'], ['s', 'ملخص'], ['g', 'جدول'], ['p', 'الفجوات']], _NM_AVN = [7, 11, 14, 30];
+function _nmAvDays_() { var A = NM.av, out = []; for (var i = 0; i < A.n; i++) out.push(_nmAdd_(A.from, i)); return out; }
+function _nmAvWe_(iso) { var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]).getDay(); return d === 4 || d === 5; } // الخميس والجمعة
+function _nmAvCls_(v, cap) { return cap <= 0 && v <= 0 ? 'z' : v < 0 ? 'no ng' : v === 0 ? 'no' : v <= 3 ? 'lo' : ''; }
+function nmAvLoad(force) {
+  var A = NM.av; if (!A.from) A.from = _nmToday_();
+  var key = A.from + '|' + A.n, c = A.cache[key];
+  A.key = key; A.err = '';
+  if (_nmBasisOk_(A.from)) { A.data = _nmAvLocal_(A.from, A.n); _nmAvPaint_(); nmBasisLoad(!!force); return; } // V3.98 — على الجهاز فوراً
+  nmBasisLoad();
+  if (c) { A.data = c.d; if (!force && Date.now() - c.t < 60000) { _nmAvPaint_(); return; } } else A.data = null;
+  _nmAvPaint_();
+  google.script.run.withSuccessHandler(function(d) {
+    A.cache[key] = { d: d, t: Date.now() };
+    if (A.key !== key || (A.data && A.data.local)) return;
+    A.data = d; if (NM.scr === 'V') _nmAvPaint_();
+  }).withFailureHandler(function(e) { if (A.key !== key) return; A.err = (e && e.message) || String(e); if (NM.scr === 'V') _nmAvPaint_(); })
+    .getNightlyAvailability(A.from, A.n, sessionUser.username);
+}
+function nmAvInvalidate() { NM.av.cache = {}; if (nmActive() && NM.scr === 'V') nmAvLoad(true); }
+function _nmAvPaint_() { var b = document.getElementById('nm_avb'); if (b) b.innerHTML = _nmAvBody_(); else if (NM.scr === 'V') nmRenderMain(); }
+function _nmScrV_() {
+  var A = NM.av; if (!A.from) A.from = _nmToday_();
+  var end = _nmAdd_(A.from, A.n), hs = A.data ? A.data.hotels.map(function(h) { return h.hotel; }) : [];
+  return '<div class="nm-sticky"><div class="nm-per"><button type="button" class="nm-ib2" data-nmavm="-1" aria-label="الفترة السابقة">›</button>'
+    + '<button type="button" class="pl" data-nmavper>' + _nmDfull_(A.from) + ' ← ' + _nmDfull_(end) + '<small>' + A.n + ' ليلة · غيّر الفترة</small></button>'
+    + '<button type="button" class="nm-ib2" data-nmavm="1" aria-label="الفترة الجاية">‹</button></div>'
+    + '<div class="nm-sg nm-avsg">' + _NM_AVV.map(function(v) { return '<button type="button" data-nmavv="' + v[0] + '" aria-pressed="' + (A.view === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>'
+    + (hs.length > 1 ? '<div class="nm-chips"><button type="button" class="nm-chip" data-nmavh="" aria-pressed="' + (!A.hotel) + '">كل الفنادق</button>' + hs.map(function(h) { return '<button type="button" class="nm-chip" data-nmavh="' + _nmA_(h) + '" aria-pressed="' + (A.hotel === h) + '">' + _nmE_(h) + '</button>'; }).join('') + '</div>' : '')
+    + '</div><div id="nm_avb">' + _nmAvBody_() + '</div>';
+}
+function _nmAvHotels_() { var A = NM.av; return (A.data && A.data.hotels || []).filter(function(h) { return !A.hotel || h.hotel === A.hotel; }); }
+function _nmAvBody_() {
+  var A = NM.av;
+  if (A.err && !A.data) return '<div class="nm-empty">' + _nmE_(A.err) + '<br><button type="button" class="nm-btn" data-nmavr style="margin-top:10px;">حاول تاني</button></div>';
+  if (!A.data) return '<div class="nm-empty">جاري حساب التوافر...</div>';
+  var hs = _nmAvHotels_();
+  if (!hs.length) return '<div class="nm-empty">مفيش فنادق متاحة لك في الفترة دي.</div>';
+  return { c: _nmAvChart_, s: _nmAvSum_, g: _nmAvGrid_, p: _nmAvGaps_ }[A.view](hs);
+}
+function _nmAvLegend_() { return '<div class="nm-lg"><span><i style="background:var(--nm-ok)"></i>متاح</span><span><i style="background:#d97706"></i>3 أو أقل</span><span><i style="background:var(--nm-bad)"></i>مكتمل/أوفر</span><span>الأرقام = الغرف المتاحة</span></div>'; }
+function _nmAvChart_(hs) {
+  var days = _nmAvDays_();
+  return _nmAvLegend_() + hs.map(function(h) {
+    var mx = Math.max.apply(null, h.cap.concat(h.avail).concat([1])), mn = Math.min.apply(null, h.avail);
+    return '<div class="nm-hb"><h4>' + _nmE_(h.hotel) + '<small>أقل متاح ' + mn + '</small></h4><div class="nm-bars">' + h.avail.map(function(v, k) {
+      var pct = Math.max(3, Math.round(Math.abs(v) / mx * 100));
+      return '<button type="button" class="nm-bar ' + _nmAvCls_(v, h.cap[k]) + (_nmAvWe_(days[k]) ? ' we' : '') + '" data-nmavc="' + _nmA_(h.hotel) + '|' + k + '" aria-label="' + _nmA_(_nmDfull_(days[k])) + ': متاح ' + v + '"><span class="ba"><b>' + v + '</b><i style="height:' + Math.round(pct * 0.8) + '%"></i></span><small>' + _nmDs_(days[k]) + '<br>' + _nmDm_(days[k]) + '</small></button>';
+    }).join('') + '</div></div>';
+  }).join('');
+}
+function _nmAvStats_(h) {
+  var n = h.avail.length, capN = 0, soldN = 0, freeN = 0, full = 0, mn = null, mnK = 0;
+  h.avail.forEach(function(v, k) { capN += h.cap[k] + h.bought[k]; soldN += h.booked[k]; if (v > 0) freeN += v; if (v <= 0 && (h.cap[k] + h.bought[k]) > 0) full++; if (mn === null || v < mn) { mn = v; mnK = k; } });
+  return { n: n, capN: capN, soldN: soldN, freeN: freeN, full: full, min: mn, minK: mnK, occ: capN > 0 ? Math.round(soldN / capN * 100) : 0 };
+}
+function _nmAvSum_(hs) {
+  var days = _nmAvDays_(), T = { capN: 0, soldN: 0, freeN: 0 };
+  var cards = hs.map(function(h) {
+    var s = _nmAvStats_(h); T.capN += s.capN; T.soldN += s.soldN; T.freeN += s.freeN;
+    return '<button type="button" class="nm-hb" data-nmavgo="' + _nmA_(h.hotel) + '" style="display:block;width:calc(100% - 24px);text-align:start;"><h4>' + _nmE_(h.hotel) + '<small>إشغال ' + s.occ + '%</small></h4>'
+      + '<div class="nm-occ"><i style="width:' + Math.min(100, s.occ) + '%"></i></div>'
+      + '<div class="nm-sm"><div><span>أقل متاح</span><b style="color:' + (s.min <= 0 ? 'var(--nm-bad)' : 'inherit') + '">' + s.min + '</b><span>' + _nmDm_(days[s.minK]) + '</span></div><div><span>غرفة/ليلة فاضية</span><b>' + s.freeN + '</b></div><div><span>محجوز</span><b>' + s.soldN + '</b></div><div><span>ليالي مكتملة</span><b style="color:' + (s.full ? 'var(--nm-bad)' : 'inherit') + '">' + s.full + '</b></div></div></button>';
+  }).join('');
+  var occ = T.capN > 0 ? Math.round(T.soldN / T.capN * 100) : 0;
+  return (hs.length > 1 ? '<div class="nm-box" style="margin-top:4px;"><h4>كل الفنادق في الفترة</h4><div class="nm-occ"><i style="width:' + Math.min(100, occ) + '%"></i></div><div class="nm-sm" style="grid-template-columns:repeat(3,minmax(0,1fr));"><div><span>إشغال</span><b>' + occ + '%</b></div><div><span>غرفة/ليلة فاضية</span><b>' + T.freeN + '</b></div><div><span>محجوز</span><b>' + T.soldN + '</b></div></div></div>' : '')
+    + cards + '<p class="nm-sub" style="padding:0 16px;">اضغط على فندق عشان تشوف جدوله ليلة بليلة.</p>';
+}
+function _nmAvGrid_(hs) {
+  var days = _nmAvDays_();
+  return _nmAvLegend_() + '<div class="nm-gw"><table class="nm-gt"><thead><tr><th class="hn">الفندق</th>' + days.map(function(d) { return '<th' + (_nmAvWe_(d) ? ' class="we"' : '') + '>' + _nmDs_(d) + '<br>' + _nmDm_(d) + '</th>'; }).join('') + '</tr></thead><tbody>'
+    + hs.map(function(h) { return '<tr><th class="hn" scope="row">' + _nmE_(h.hotel) + '</th>' + h.avail.map(function(v, k) { return '<td><button type="button" class="' + _nmAvCls_(v, h.cap[k]) + '" data-nmavc="' + _nmA_(h.hotel) + '|' + k + '">' + v + '</button></td>'; }).join('') + '</tr>'; }).join('')
+    + '</tbody></table></div>';
+}
+// الفجوات: فترات متتالية فيها غرف فاضية للبيع (بأقل عدد ثابت طول الفترة)، والليالي المكتملة/الأوفر
+function _nmAvRuns_(h) {
+  var runs = [], cur = null;
+  h.avail.forEach(function(v, k) {
+    if (v > 0) { if (!cur) cur = { s: k, e: k, min: v }; else { cur.e = k; cur.min = Math.min(cur.min, v); } }
+    else if (cur) { runs.push(cur); cur = null; }
+  });
+  if (cur) runs.push(cur);
+  return runs;
+}
+function _nmAvGaps_(hs) {
+  var days = _nmAvDays_(), A = NM.av, canAdd = _nmCan_('add'), free = [], bad = [];
+  hs.forEach(function(h) {
+    _nmAvRuns_(h).forEach(function(r) { free.push({ h: h.hotel, s: r.s, e: r.e, min: r.min, rn: r.min * (r.e - r.s + 1) }); });
+    h.avail.forEach(function(v, k) { if (v <= 0 && (h.cap[k] + h.bought[k] > 0 || v < 0)) bad.push({ h: h.hotel, k: k, v: v }); });
+  });
+  free.sort(function(a, b) { return b.rn - a.rn; });
+  var fr = free.map(function(g) {
+    var n = g.e - g.s + 1;
+    return '<div class="nm-gap"><div class="gn">' + g.min + '</div><div class="nm-grow"><b>' + _nmE_(g.h) + '</b><div class="nm-sub">' + _nmDfull_(days[g.s]) + ' ← ' + _nmDfull_(_nmAdd_(days[g.e], 1)) + ' · ' + n + ' ليلة · ' + g.min + ' غرفة طول الفترة</div></div>'
+      + (canAdd ? '<button type="button" class="nm-btn p" data-nmavbk="' + _nmA_(g.h) + '|' + days[g.s] + '|' + _nmAdd_(days[g.e], 1) + '|' + g.min + '">احجز</button>' : '') + '</div>';
+  }).join('');
+  var bd = bad.map(function(g) { return '<div class="nm-gap"><div class="gn no">' + g.v + '</div><div class="nm-grow"><b>' + _nmE_(g.h) + '</b><div class="nm-sub">' + _nmDfull_(days[g.k]) + (g.v < 0 ? ' · أوفر ' + (-g.v) + ' غرفة' : ' · مكتمل') + '</div></div></div>'; }).join('');
+  return '<div class="nm-gh2"><span>فترات فيها غرف فاضية للبيع</span><span>' + free.length + '</span></div><div class="nm-box">' + (fr || '<p class="nm-sub" style="margin:0;">مفيش غرف فاضية في الفترة دي.</p>') + '</div>'
+    + '<div class="nm-gh2"><span>ليالي مكتملة أو أوفر</span><span>' + bad.length + '</span></div><div class="nm-box">' + (bd || '<p class="nm-sub" style="margin:0;">مفيش ليالي مكتملة 👍</p>') + '</div>';
+}
+function nmAvCell(hotel, k) {
+  var A = NM.av, h = (A.data.hotels || []).filter(function(x) { return x.hotel === hotel; })[0]; if (!h) return;
+  var d = _nmAvDays_()[k], v = h.avail[k];
+  nmOpenSheet(_nmShHead_(_nmE_(hotel), _nmDfull_(d) + ' · ' + _nmDmy_(d)) + '<div class="nm-shb"><div class="nm-sm" style="grid-template-columns:repeat(4,minmax(0,1fr));"><div><span>التعاقد</span><b>' + h.cap[k] + '</b></div><div><span>شراء</span><b>' + h.bought[k] + '</b></div><div><span>محجوز</span><b>' + h.booked[k] + '</b></div><div><span>المتاح</span><b style="color:' + (v <= 0 ? 'var(--nm-bad)' : 'var(--nm-ok)') + '">' + v + '</b></div></div>'
+    + '<p class="nm-sub">المتاح = غرف التعاقد + الشراء − المحجوز (من غير الملغي).</p></div>'
+    + '<div class="nm-shf">' + (_nmCan_('B') ? '<button type="button" class="nm-btn" data-nmavbl="' + _nmA_(hotel) + '|' + d + '" style="flex:1;">حجوزات الليلة دي</button>' : '') + (_nmCan_('add') && v > 0 ? '<button type="button" class="nm-btn p" data-nmavbk="' + _nmA_(hotel) + '|' + d + '|' + _nmAdd_(d, 1) + '|1" style="flex:1;">حجز من الليلة دي</button>' : '') + '</div>');
+}
+function nmAvPeriodSheet() {
+  var A = NM.av;
+  nmOpenSheet(_nmShHead_('فترة التوافر') + '<div class="nm-shb"><div class="nm-fg"><label class="nm-lb" for="nm_avfrom">من ليلة</label><input type="date" class="nm-inp" id="nm_avfrom" value="' + _nmA_(A.from) + '"></div>'
+    + '<span class="nm-lb">عدد الليالي</span><div class="nm-chips wrap">' + _NM_AVN.map(function(n) { return '<button type="button" class="nm-chip" data-nmavn="' + n + '" aria-pressed="' + (A.n === n) + '">' + n + ' ليلة</button>'; }).join('') + '</div>'
+    + '<div class="nm-chips wrap" style="margin-top:6px;"><button type="button" class="nm-chip" data-nmavtoday>من النهارده</button></div></div>');
+}
+document.addEventListener('click', function(e) {
+  if (NMF) return;
+  var t = e.target.closest && e.target.closest('#nm_root button'); if (!t) return;
+  var d = t.dataset, A = NM.av;
+  if (d.nmavv) { A.view = d.nmavv; nmRenderMain(); return; }
+  if (d.nmavh !== undefined) { A.hotel = d.nmavh; nmRenderMain(); return; }
+  if (d.nmavm) { A.from = _nmAdd_(A.from, (+d.nmavm) * A.n); nmRenderMain(); nmAvLoad(); return; }
+  if ('nmavper' in d) { nmAvPeriodSheet(); return; }
+  if (d.nmavn) { A.n = +d.nmavn; nmCloseSheet(); nmRenderMain(); nmAvLoad(); return; }
+  if ('nmavtoday' in d) { A.from = _nmToday_(); nmCloseSheet(); nmRenderMain(); nmAvLoad(); return; }
+  if ('nmavr' in d) { nmAvLoad(true); return; }
+  if (d.nmavgo) { A.hotel = d.nmavgo; A.view = 'g'; nmRenderMain(); return; }
+  if (d.nmavc) { var i = d.nmavc.lastIndexOf('|'); nmAvCell(d.nmavc.slice(0, i), +d.nmavc.slice(i + 1)); return; }
+  if (d.nmavbk) { var p = d.nmavbk.split('|'); nmCloseSheet(); nmOpenForm(null, { hotelName: p[0], ci: p[1], co: p[2], rooms: Math.max(1, +p[3] || 1) }); return; }
+  if (d.nmavbl) { var q = d.nmavbl.split('|'); nmCloseSheet(); NM.scr = 'B'; NM.q = ''; NM.qf = 'all'; NM.kp = ''; NM.adv = { hotel: q[0], st: [], sort: 'ci', from: '', to: '', night: q[1] }; nmRender(); return; }
+});
+document.addEventListener('change', function(e) {
+  if (e.target && e.target.id === 'nm_avfrom' && e.target.value) { NM.av.from = e.target.value; nmCloseSheet(); nmRenderMain(); nmAvLoad(); }
+});
+
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V3.97 — التسكين في التصميم الجديد على 3 خطوات: الحجز ← الغرف ← المراجعة.
+// نفس نظام التسكين بالظبط: getRoomingList (القائمة) + suggestRooming (الغرف الفاضية والتوزيعة العادلة) + saveRoomAssignment.
+// غرف المورد وأسماء النزلاء المسجّلة بتتحفظ زي ما هي (بتتعدل من الشاشة الكاملة).
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+NM.rm = { from: '', days: 14, f: 'need', hotel: '', data: null, err: '', key: '' };
+var NMR = null, _NM_RMF = [['need', 'محتاج تسكين'], ['part', 'ناقص'], ['done', 'مسكّن'], ['all', 'الكل']];
+function _nmRmState_(r) { return r.assigned >= r.rooms ? (r.checkedIn ? 'in' : 'ok') : r.assigned > 0 ? 'pt' : 'no'; }
+function _nmRmF_(k, r) {
+  if (k === 'need') return r.assigned < r.rooms && r.due;
+  if (k === 'part') return r.assigned < r.rooms;
+  if (k === 'done') return r.assigned >= r.rooms;
+  return true;
+}
+function nmRmLoad(force) {
+  var R = NM.rm; if (!R.from) R.from = _nmToday_();
+  var key = R.from + '|' + R.days; R.key = key; R.err = '';
+  if (force || !R.data || R.data.fromIso !== R.from || R.data.days !== R.days) {
+    if (!R.data || R.data.fromIso !== R.from || R.data.days !== R.days) R.data = null;
+    _nmRmPaint_();
+    google.script.run.withSuccessHandler(function(d) { if (R.key !== key) return; R.data = d; if (NM.scr === 'R') nmRenderMain(); }) // العدّادات وفنادق الفلتر محتاجة الشريط كله
+      .withFailureHandler(function(e) { if (R.key !== key) return; R.err = (e && e.message) || String(e); if (NM.scr === 'R') _nmRmPaint_(); })
+      .getRoomingList(R.from, R.days, sessionUser.username);
+  } else _nmRmPaint_();
+}
+function _nmRmPaint_() { var b = document.getElementById('nm_rmb'); if (b) b.innerHTML = _nmRmBody_(); else if (NM.scr === 'R') nmRenderMain(); }
+function _nmScrR_() {
+  var R = NM.rm; if (!R.from) R.from = _nmToday_();
+  var hs = R.data ? R.data.hotels.map(function(h) { return h.hotel; }) : [], rows = R.data ? R.data.rows.filter(function(r) { return !R.hotel || r.hotel === R.hotel; }) : [];
+  return '<div class="nm-sticky"><div class="nm-per"><button type="button" class="nm-ib2" data-nmrmm="-1" aria-label="الفترة السابقة">›</button>'
+    + '<button type="button" class="pl" data-nmrmtoday>' + _nmDfull_(R.from) + ' ← ' + _nmDfull_(_nmAdd_(R.from, R.days)) + '<small>حجوزات نازلة في ' + R.days + ' ليلة · ارجع للنهارده</small></button>'
+    + '<button type="button" class="nm-ib2" data-nmrmm="1" aria-label="الفترة الجاية">‹</button></div>'
+    + '<div class="nm-chips">' + _NM_RMF.map(function(x) { return '<button type="button" class="nm-chip" data-nmrmf="' + x[0] + '" aria-pressed="' + (R.f === x[0]) + '">' + x[1] + (R.data ? ' <small>' + rows.filter(function(r) { return _nmRmF_(x[0], r); }).length + '</small>' : '') + '</button>'; }).join('') + '</div>'
+    + (hs.length > 1 ? '<div class="nm-chips" style="padding-top:2px;"><button type="button" class="nm-chip" data-nmrmh="" aria-pressed="' + (!R.hotel) + '">كل الفنادق</button>' + hs.map(function(h) { return '<button type="button" class="nm-chip" data-nmrmh="' + _nmA_(h) + '" aria-pressed="' + (R.hotel === h) + '">' + _nmE_(h) + '</button>'; }).join('') + '</div>' : '')
+    + '<div class="nm-flow"><b>1</b>اختار الحجز ← <b>2</b>الغرف ← <b>3</b>المراجعة والحفظ</div></div><div id="nm_rmb">' + _nmRmBody_() + '</div>';
+}
+function _nmRmBody_() {
+  var R = NM.rm;
+  if (R.err && !R.data) return '<div class="nm-empty">' + _nmE_(R.err) + '<br><button type="button" class="nm-btn" data-nmrmr style="margin-top:10px;">حاول تاني</button></div>';
+  if (!R.data) return '<div class="nm-empty">جاري تحميل الحجوزات...</div>';
+  var rows = R.data.rows.filter(function(r) { return (!R.hotel || r.hotel === R.hotel) && _nmRmF_(R.f, r); });
+  if (!rows.length) return '<div class="nm-empty">' + (R.f === 'need' ? 'مفيش حجوزات محتاجة تسكين في الفترة دي 👍' : 'مفيش حجوزات بالفلتر ده') + '</div>';
+  var g = {}, order = [], T = R.data.todayIso;
+  rows.forEach(function(r) { var k = r.ciIso < T ? 'نازلين من قبل كده' : r.ciIso === T ? 'وصول النهارده' : r.ciIso === _nmAdd_(T, 1) ? 'وصول بكرة' : 'وصول ' + _nmDfull_(r.ciIso); if (!g[k]) { g[k] = []; order.push(k); } g[k].push(r); });
+  var noRooms = R.data.hotels.filter(function(h) { return !h.rooms && (!R.hotel || h.hotel === R.hotel); }).map(function(h) { return h.hotel; });
+  return (noRooms.length ? '<div class="nm-note w" style="margin:0 12px 8px;">' + _nmE_(noRooms.join('، ')) + ': لسه ما اتعرّفتش غرفه، عرّفها من «المزيد» ← التسكين (الشاشة الكاملة).</div>' : '')
+    + order.map(function(k) { return '<div class="nm-gh"><span>' + k + '</span><span>' + g[k].length + '</span></div>' + g[k].map(_nmRmCard_).join(''); }).join('');
+}
+function _nmRmCard_(r) {
+  var st = r._pending ? 'pt' : _nmRmState_(r), lbl = r._pending ? '⏳ جاري الحفظ' : { no: 'مش مسكّن', pt: 'ناقص ' + (r.rooms - r.assigned), ok: 'مسكّن', in: 'وصل' }[st], pct = Math.min(100, Math.round(r.assigned / r.rooms * 100));
+  return '<button type="button" class="nm-rmc" data-nmrmo="' + _nmA_(r.bookingId) + '"><div class="nm-row" style="align-items:flex-start;"><div class="nm-grow"><div class="k">#' + _nmE_(r.bookingId) + ' · ' + _nmE_(r.status) + '</div><div class="c">' + _nmE_(r.client) + '</div></div><span class="nm-rmst ' + st + '">' + lbl + '</span></div>'
+    + '<div class="nm-sub">' + _nmE_(r.hotel) + ' · ' + _nmDfull_(r.ciIso) + ' ← ' + _nmDfull_(r.coIso) + ' · ' + r.nights + ' ليلة</div>'
+    + '<div class="nm-prog' + (st === 'pt' ? ' part' : '') + '"><i style="width:' + pct + '%"></i></div><div class="nm-sub" style="font-weight:800;">' + r.assigned + ' من ' + r.rooms + ' غرفة' + (r.pax ? ' · ' + r.pax + ' فرد' : '') + '</div>'
+    + (r.roomNos.length ? '<div class="nm-rno">' + r.roomNos.slice(0, 16).map(function(n) { return '<span>' + _nmE_(n) + '</span>'; }).join('') + (r.roomNos.length > 16 ? '<span>+' + (r.roomNos.length - 16) + '</span>' : '') + '</div>' : '') + '</button>';
+}
+// ── خطوات 2 و3 ──
+function nmRmOpen(id) {
+  if (!_nmCan_('R')) return;
+  var pr = NM.rm.data && NM.rm.data.rows.filter(function(r) { return r.bookingId === String(id); })[0];
+  if (pr && pr._pending) { showToast('التسكين لسه بيتحفظ، ثواني.', 'info'); return; } // V3.98
+  NMR = { id: String(id), step: 1, d: null, sel: {}, order: [], avg: 0, ref: '', notes: '', saving: false, busy: true };
+  var s = document.getElementById('nm_sheet'); if (s) s.classList.add('full');
+  _nmRmRender_();
+  _nmRmSuggest_(0, true);
+}
+function _nmRmSuggest_(avg, init) {
+  NMR.busy = true; _nmRmRender_();
+  var id = NMR.id;
+  google.script.run.withSuccessHandler(function(d) {
+    if (!NMR || NMR.id !== id) return;
+    NMR.busy = false; NMR.d = d; NMR.avg = d.avg || 0;
+    var cur = (d.current || []).filter(function(c) { return c.kind !== 'ext'; });
+    if (init) { NMR.ref = d.hotelRef || ''; NMR.notes = d.notes || ''; }
+    NMR.sel = {}; NMR.order = [];
+    (init && cur.length ? cur.map(function(c) { return { roomId: c.roomId, pax: c.pax }; }) : (d.proposal || []).map(function(p) { return { roomId: p.roomId, pax: p.pax }; }))
+      .forEach(function(x) { NMR.sel[x.roomId] = x.pax; NMR.order.push(x.roomId); });
+    _nmRmRender_();
+  }).withFailureHandler(function(e) { if (!NMR) return; NMR.busy = false; showToast((e && e.message) || String(e), 'error'); if (!NMR.d) nmRmClose(); else _nmRmRender_(); })
+    .suggestRooming({ bookingId: id }, avg, sessionUser.username);
+}
+function nmRmClose() { NMR = null; var s = document.getElementById('nm_sheet'); if (s) s.classList.remove('full'); nmCloseSheet(); }
+function _nmRmRooms_() { // الغرف القابلة للاختيار: الفاضية + الحالية للحجز
+  var d = NMR.d, m = {}, out = [];
+  (d.free || []).forEach(function(f) { m[f.roomId] = 1; out.push({ roomId: f.roomId, roomNo: f.roomNo, beds: f.beds, type: f.type, floor: f.floor }); });
+  (d.current || []).forEach(function(c) { if (c.kind !== 'ext' && !m[c.roomId]) out.push({ roomId: c.roomId, roomNo: c.roomNo, beds: c.beds, type: c.type, floor: '', busy: true }); });
+  return out.sort(function(a, b) { return String(a.roomNo).localeCompare(String(b.roomNo), undefined, { numeric: true }); });
+}
+function _nmRmExt_() { return ((NMR.d && NMR.d.current) || []).filter(function(c) { return c.kind === 'ext'; }); }
+function _nmRmNeed_() { return NMR.d ? NMR.d.rooms - _nmRmExt_().length : 0; }
+function _nmRmPax_() { var t = 0; NMR.order.forEach(function(id) { t += NMR.sel[id] || 0; }); _nmRmExt_().forEach(function(c) { t += c.pax; }); return t; }
+function _nmRmCanSave_() { var had = ((NMR.d && NMR.d.current) || []).length > 0; return _permCan('rooming', had ? 'canEdit' : 'canAdd'); }
+function _nmRmG1_() {
+  var d = NMR.d, rooms = _nmRmRooms_(), need = _nmRmNeed_(), n = NMR.order.length, byId = {};
+  rooms.forEach(function(r) { byId[r.roomId] = r; });
+  if (!d.roomsDefined) return '<div class="nm-empty">غرف «' + _nmE_(d.hotel) + '» لسه ما اتعرّفتش.<br>عرّفها الأول من الشاشة الكاملة.<br><button type="button" class="nm-btn p" data-nmrmfull style="margin-top:12px;">افتح التسكين (الشاشة الكاملة)</button></div>';
+  return '<div class="nm-box" style="margin:0 0 10px;"><div class="nm-row"><div class="nm-grow"><b style="font-size:15px;">متوسط الأفراد في الغرفة</b><div class="nm-sub">' + (d.avgSource === 'hotel' ? 'من إعدادات الفندق' : d.avgSource === 'param' ? 'إنت محدده' : 'مش متحدد: كل غرفة بأسرّتها') + '</div></div>'
+    + '<div class="nm-stp2 sm"><button type="button" data-nmrmavg="-0.5" aria-label="أقل">−</button><span id="nmr_avg">' + (NMR.avg || '—') + '</span><button type="button" data-nmrmavg="0.5" aria-label="أكتر">+</button></div></div>'
+    + '<button type="button" class="nm-btn g" data-nmrmfair style="width:100%;margin-top:8px;"' + (NMR.busy ? ' disabled' : '') + '>⚖ ' + (NMR.busy ? 'جاري الحساب...' : 'وزّع بالعدل (' + need + ' غرفة)') + '</button></div>'
+    + '<div class="nm-row" style="margin-bottom:6px;"><b class="nm-grow" style="font-size:15px;">مختار ' + n + ' من ' + need + ' غرفة · ' + _nmRmPax_() + ' فرد</b>' + (n ? '<button type="button" class="nm-btn" data-nmrmclr style="min-height:36px;font-size:13px;">مسح</button>' : '') + '</div>'
+    + (n > need ? '<div class="nm-note b">مختار أكتر من غرف الحجز</div>' : n === need && need > 0 ? '<div class="nm-sub" style="margin:-2px 0 8px;">كل غرف الحجز اتختارت. عشان تبدّل غرفة دوس عليها تشيلها الأول.</div>' : '')
+    + (rooms.length ? '<div class="nm-tiles">' + rooms.map(function(r) { var on = NMR.sel[r.roomId] != null; return '<button type="button" class="nm-tile" data-nmrmt="' + _nmA_(r.roomId) + '" aria-pressed="' + on + '"' + (on ? ' data-pax="' + NMR.sel[r.roomId] + '"' : '') + (!on && n >= need ? ' disabled' : '') + '><b>' + _nmE_(r.roomNo) + '</b><small>' + _nmE_(r.type) + (r.floor ? ' · د' + _nmE_(r.floor) : '') + '</small></button>'; }).join('') + '</div>'
+      : '<div class="nm-note b">مفيش غرف فاضية طول فترة الحجز في الفندق ده.</div>')
+    + (n ? '<div class="nm-box" style="margin:12px 0 0;"><b style="font-size:15px;">الأفراد في كل غرفة</b>' + NMR.order.map(function(id) { var r = byId[id] || { roomNo: id, beds: NMR.sel[id], type: '' }; return '<div class="nm-selr"><span class="no">' + _nmE_(r.roomNo) + '</span><div class="nm-grow nm-sub">' + _nmE_(r.type) + ' · ' + r.beds + ' سرير</div><div class="nm-stp2 sm"><button type="button" data-nmrmp="' + _nmA_(id) + '|-1" aria-label="أقل">−</button><span>' + NMR.sel[id] + '</span><button type="button" data-nmrmp="' + _nmA_(id) + '|1" aria-label="أكتر">+</button></div></div>'; }).join('') + '</div>' : '')
+    + (_nmRmExt_().length ? '<div class="nm-note g">غرف مورد مسكّنة (' + _nmRmExt_().map(function(c) { return _nmE_(c.roomNo); }).join('، ') + ') بتفضل زي ما هي.</div>' : '');
+}
+function _nmRmG2_() {
+  var d = NMR.d, rooms = _nmRmRooms_(), byId = {}, need = _nmRmNeed_(), n = NMR.order.length, can = _nmRmCanSave_();
+  rooms.forEach(function(r) { byId[r.roomId] = r; });
+  var chk = [[n > 0 && n <= need ? (n === need ? 'ok' : 'soft') : 'no', n === need ? 'كل غرف الحجز اتسكّنت (' + n + ')' : n > need ? 'مختار أكتر من غرف الحجز' : n ? 'مسكّن ' + n + ' من ' + need + ' (ينفع تكمّل بعدين)' : 'مفيش غرف مختارة'],
+    ['ok', _nmRmPax_() + ' فرد' + (NMR.avg ? ' · متوسط ' + NMR.avg : '')], [(d.guests || []).length ? 'ok' : 'soft', (d.guests || []).length ? (d.guests.length + ' اسم نزيل متسجل (بيفضل)') : 'أسماء النزلاء من الشاشة الكاملة']];
+  return '<div class="nm-sum"><b style="font-size:15px;">#' + _nmE_(d.booking.bookingId) + ' · ' + _nmE_(d.booking.client) + '</b><div class="nm-sub">' + _nmE_(d.hotel) + ' · ' + _nmDfull_(d.fromIso) + ' ← ' + _nmDfull_(d.toIso) + ' · ' + d.nights + ' ليلة</div>'
+    + '<ul class="nm-chk" style="margin-top:6px;">' + chk.map(function(x) { return '<li class="' + (x[0] === 'ok' ? '' : x[0]) + '">' + x[1] + '</li>'; }).join('') + '</ul></div>'
+    + '<div class="nm-rno" style="margin:10px 0;">' + NMR.order.map(function(id) { return '<span>' + _nmE_((byId[id] || {}).roomNo || id) + ' · ' + NMR.sel[id] + ' فرد</span>'; }).join('') + _nmRmExt_().map(function(c) { return '<span>' + _nmE_(c.roomNo) + ' (مورد) · ' + c.pax + '</span>'; }).join('') + '</div>'
+    + '<div class="nm-fg"><label class="nm-lb" for="nmr_ref">رقم حجز الفندق <span class="nm-sub">اختياري</span></label><input class="nm-inp" id="nmr_ref" dir="ltr" maxlength="60" value="' + _nmA_(NMR.ref) + '"' + (can ? '' : ' disabled') + '></div>'
+    + '<div class="nm-fg"><label class="nm-lb" for="nmr_n">ملاحظات التسكين <span class="nm-sub">اختياري</span></label><textarea class="nm-inp" id="nmr_n" maxlength="300" style="height:70px;padding:10px 12px;"' + (can ? '' : ' disabled') + '>' + _nmE_(NMR.notes) + '</textarea></div>'
+    + (!can ? '<div class="nm-note w">الحفظ مش من صلاحيتك، تقدر تشوف بس.</div>' : '')
+    + (((d.current || []).length && _permCan('rooming', 'canDelete')) ? '<button type="button" class="nm-btn d" data-nmrmdel style="width:100%;margin-top:6px;">إلغاء تسكين الحجز</button>' : '');
+}
+function _nmRmRender_() {
+  if (!NMR) return;
+  var s = document.getElementById('nm_sheet'); if (!s) return;
+  if (!s.classList.contains('on')) nmOpenSheet('');
+  var d = NMR.d, steps = ['الحجز', 'الغرف', 'المراجعة'], bd = document.getElementById('nmr_body'), st = bd ? bd.scrollTop : 0;
+  s.innerHTML = '<div class="nm-shh"><button type="button" class="nm-x" data-nmrmx aria-label="إغلاق">✕</button><div class="nm-grow"><h4>تسكين الحجز #' + _nmE_(NMR.id) + '</h4>' + (d ? '<div class="nm-sub">' + _nmE_(d.booking.client) + ' · ' + _nmE_(d.hotel) + ' · ' + d.rooms + ' غرفة</div>' : '') + '</div></div>'
+    + '<div class="nm-steps">' + steps.map(function(l, i) { return '<button type="button" class="nm-stp' + (i === NMR.step ? ' on' : '') + (i < NMR.step ? ' done' : '') + '" data-nmrmgo="' + i + '"><b>' + (i + 1) + '</b>' + l + '</button>'; }).join('') + '</div>'
+    + '<div class="nm-shb" id="nmr_body">' + (!d ? '<div class="nm-empty">جاري تجهيز الغرف الفاضية...</div>' : NMR.step === 1 ? _nmRmG1_() : _nmRmG2_()) + '</div>'
+    + (d && d.roomsDefined ? '<div class="nm-shf"><div class="nm-tot"><small>غرف · أفراد</small><b>' + NMR.order.length + '/' + _nmRmNeed_() + ' · ' + _nmRmPax_() + '</b></div>'
+      + (NMR.step === 2 ? '<button type="button" class="nm-btn" data-nmrmgo="1">رجوع</button>' + (_nmRmCanSave_() ? '<button type="button" class="nm-btn ok" data-nmrmsave' + (NMR.saving || !NMR.order.length ? ' disabled' : '') + '>' + (NMR.saving ? 'جاري الحفظ...' : 'حفظ التسكين') + '</button>' : '')
+        : '<button type="button" class="nm-btn p" data-nmrmgo="2"' + (NMR.order.length && NMR.order.length <= _nmRmNeed_() ? '' : ' disabled') + '>التالي</button>') + '</div>' : '');
+  var b2 = document.getElementById('nmr_body'); if (b2) b2.scrollTop = st;
+}
+function nmRmSave() {
+  if (!NMR || NMR.saving) return;
+  var d = NMR.d, byId = {}, rooms = NMR.order.map(function(id) { return { roomId: id, pax: NMR.sel[id] }; });
+  _nmRmRooms_().forEach(function(r) { byId[r.roomId] = r; });
+  _nmRmExt_().forEach(function(c) { rooms.push({ ext: true, roomNo: c.roomNo, beds: c.beds, purchaseId: c.purchaseId, pax: c.pax }); });
+  var payload = { rooms: rooms, hotelRef: NMR.ref, notes: NMR.notes, avg: NMR.avg, guests: (d.guests || []).map(function(g) { return { roomNo: g.roomNo, name: g.name, passport: g.passport }; }) };
+  // V3.98 — في الخلفية: القائمة تتحدث فوراً «جاري الحفظ»
+  var id = NMR.id, snap = { id: id, step: 2, d: d, sel: JSON.parse(JSON.stringify(NMR.sel)), order: NMR.order.slice(), avg: NMR.avg, ref: NMR.ref, notes: NMR.notes, saving: false, busy: false };
+  var R = NM.rm, row = R.data && R.data.rows.filter(function(r) { return r.bookingId === id; })[0], old = row ? JSON.parse(JSON.stringify(row)) : null;
+  if (row) {
+    row.roomNos = NMR.order.map(function(i) { return (byId[i] || {}).roomNo || i; }).concat(_nmRmExt_().map(function(c) { return c.roomNo; }));
+    row.assigned = row.roomNos.length; row.pax = _nmRmPax_(); row._pending = true;
+  }
+  nmRmClose(); if (nmActive() && NM.scr === 'R') nmRenderMain();
+  google.script.run.withSuccessHandler(function() {
+    if (row) row._pending = false;
+    showToast('اتحفظ تسكين الحجز #' + id + '.', 'success'); nmRmLoad(true);
+  }).withFailureHandler(function(e) {
+    if (row && old) Object.keys(old).forEach(function(k) { row[k] = old[k]; }), delete row._pending;
+    if (nmActive() && NM.scr === 'R') nmRenderMain();
+    var msg = (e && e.message) || String(e);
+    if (!NMR && !NMF) { NMR = snap; var s = document.getElementById('nm_sheet'); if (s) s.classList.add('full'); _nmRmRender_(); showToast(msg, 'error'); }
+    else showToast('تسكين #' + id + ' ما اتحفظش: ' + msg, 'error');
+  }).saveRoomAssignment(id, payload, sessionUser.username);
+}
+document.addEventListener('click', function(e) {
+  var t = e.target.closest && e.target.closest('#nm_root button'); if (!t) return;
+  var d = t.dataset, R = NM.rm;
+  if (NMR) {
+    if ('nmrmx' in d) { nmRmClose(); return; }
+    if (d.nmrmgo !== undefined) { var g = +d.nmrmgo; if (g === 0) { nmRmClose(); return; } if (g === 2 && !(NMR.order.length && NMR.order.length <= _nmRmNeed_())) { showToast('اختار غرفة واحدة على الأقل (ومش أكتر من غرف الحجز).', 'warning'); return; } NMR.step = g; _nmRmRender_(); return; }
+    if (d.nmrmavg) { NMR.avg = Math.max(0, Math.min(12, Math.round(((NMR.avg || 0) + (+d.nmrmavg)) * 10) / 10)); var a = document.getElementById('nmr_avg'); if (a) a.textContent = NMR.avg || '—'; return; }
+    if ('nmrmfair' in d) { _nmRmSuggest_(NMR.avg, false); return; }
+    if ('nmrmclr' in d) { NMR.sel = {}; NMR.order = []; _nmRmRender_(); return; }
+    if (d.nmrmt) { var id = d.nmrmt; if (NMR.sel[id] != null) { delete NMR.sel[id]; NMR.order = NMR.order.filter(function(x) { return x !== id; }); } else if (NMR.order.length < _nmRmNeed_()) { var r = _nmRmRooms_().filter(function(x) { return x.roomId === id; })[0]; var t0 = NMR.avg > 0 ? Math.min(r.beds, Math.max(1, Math.round(NMR.avg))) : r.beds; NMR.sel[id] = t0; NMR.order.push(id); } _nmRmRender_(); return; }
+    if (d.nmrmp) { var p = d.nmrmp.split('|'), rr = _nmRmRooms_().filter(function(x) { return x.roomId === p[0]; })[0], mx = rr ? rr.beds : 12; NMR.sel[p[0]] = Math.max(1, Math.min(mx, (NMR.sel[p[0]] || 1) + (+p[1]))); if ((NMR.sel[p[0]] || 0) >= mx && +p[1] > 0) showToast('الغرفة دي ' + mx + ' سرير بس.', 'info'); _nmRmRender_(); return; }
+    if ('nmrmsave' in d) { nmRmSave(); return; }
+    if ('nmrmfull' in d) { nmRmClose(); nmOpenOld('Rooming_Screen'); return; }
+    if ('nmrmdel' in d) {
+      if (!confirm('إلغاء تسكين الحجز #' + NMR.id + ' من كل غرفه؟')) return;
+      var bid = NMR.id;
+      google.script.run.withSuccessHandler(function() { nmRmClose(); showToast('اتلغى تسكين الحجز #' + bid + '.', 'success'); nmRmLoad(true); })
+        .withFailureHandler(function(er) { showToast((er && er.message) || String(er), 'error'); }).clearRoomAssignment(bid, sessionUser.username);
+      return;
+    }
+    return;
+  }
+  if (NMF) return;
+  if (d.nmrmo) { nmRmOpen(d.nmrmo); return; }
+  if (d.nmrmf) { R.f = d.nmrmf; nmRenderMain(); return; }
+  if (d.nmrmh !== undefined) { R.hotel = d.nmrmh; nmRenderMain(); return; }
+  if (d.nmrmm) { R.from = _nmAdd_(R.from, (+d.nmrmm) * R.days); nmRenderMain(); nmRmLoad(); return; }
+  if ('nmrmtoday' in d) { R.from = _nmToday_(); nmRenderMain(); nmRmLoad(); return; }
+  if ('nmrmr' in d) { nmRmLoad(true); return; }
+});
+document.addEventListener('input', function(e) {
+  if (!NMR || !e.target) return;
+  if (e.target.id === 'nmr_ref') NMR.ref = e.target.value; else if (e.target.id === 'nmr_n') NMR.notes = e.target.value;
+});
+
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V3.98 — الدفعة 2 (السرعة من الجذر): كل نداء للخادم بياخد 2.5–3 ث ذهاب وإياب حتى لو الخادم خلّص في 150 مللي
+// (تقرير الأداء 22/12). فالشاشة ما بقتش تستنى الخادم:
+//  • التوافر بيتحسب على الجهاز من «أساس التوافر» (getAvailabilityBasis) بنفس قاعدة فحص الحفظ.
+//  • نموذج الحجز بيفتح من قوائم محفوظة على الجهاز، والتعديل من بيانات الحجز اللي في القائمة.
+//  • الحفظ في الخلفية: الحجز/التسكين بيظهر فوراً «جاري الحفظ»، ولو الخادم رفض بيرجع زي ما كان والنموذج يفتح بالسبب.
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+NM.basis = null; NM.ovl = {}; NM.pending = 0; NM.tmpN = 0;
+function _nmLsU_(k) { return k + (sessionUser && sessionUser.username ? sessionUser.username : ''); }
+function _nmLsGet_(k, maxMs) { try { var o = JSON.parse(localStorage.getItem(_nmLsU_(k)) || 'null'); return o && o.got && Date.now() - o.got < maxMs ? o : null; } catch (e) { return null; } }
+function _nmLsSet_(k, o) { try { localStorage.setItem(_nmLsU_(k), JSON.stringify(o)); } catch (e) {} }
+// ── أساس التوافر ──
+function nmBasisLoad(force) {
+  if (!_nmCan_('V')) return;
+  if (!NM.basis) NM.basis = _nmLsGet_('ha_avb_v1_', 24 * 3600 * 1000);
+  if (!force && NM.basis && Date.now() - NM.basis.got < 60000) return;
+  if (NM.basisBusy) { NM.basisAgain = true; return; }
+  NM.basisBusy = true; var t0 = Date.now();
+  google.script.run.withSuccessHandler(function(d) {
+    NM.basisBusy = false;
+    if (d && d.contracts) {
+      d.got = Date.now(); NM.basis = d; _nmLsSet_('ha_avb_v1_', d);
+      Object.keys(NM.ovl).forEach(function(k) { var o = NM.ovl[k]; if (o.settled && o.settled <= t0) delete NM.ovl[k]; }); // الخادم بقى شايف الحفظ
+      NM.av.cache = {}; _nmBasisChanged_();
+    }
+    if (NM.basisAgain) { NM.basisAgain = false; nmBasisLoad(true); }
+  }).withFailureHandler(function() { NM.basisBusy = false; }).getAvailabilityBasis(sessionUser.username);
+}
+function _nmBasisOk_(fromIso) { return !!(NM.basis && NM.basis.contracts && (!fromIso || fromIso >= NM.basis.fromIso)); }
+function _nmBooks_() {
+  var out = [], seen = {};
+  (NM.basis.books || []).forEach(function(b) { var o = NM.ovl[b[4]]; if (o) { seen[b[4]] = 1; if (o.v) out.push(o.v); } else out.push(b); });
+  Object.keys(NM.ovl).forEach(function(k) { if (!seen[k] && NM.ovl[k].v) out.push(NM.ovl[k].v); });
+  return out;
+}
+// نفس قاعدة الخادم: السعة = غرف التعاقدات اللي بتغطي الليلة (البداية ≤ الليلة < النهاية)، والمحجوز = غرف كل حجز غير ملغي نازل الليلة
+function _nmAvLocal_(fromIso, n, onlyHotel, excludeId) {
+  var days = []; for (var i = 0; i < n; i++) days.push(_nmAdd_(fromIso, i));
+  var H = {};
+  NM.basis.contracts.forEach(function(c) {
+    if (onlyHotel && c[0] !== onlyHotel) return;
+    var h = H[c[0]] = H[c[0]] || { hotel: c[0], cap: days.map(function() { return 0; }), booked: days.map(function() { return 0; }), bought: days.map(function() { return 0; }) };
+    days.forEach(function(d, k) { if (c[1] <= d && d < c[2]) h.cap[k] += c[3]; });
+  });
+  _nmBooks_().forEach(function(b) {
+    var h = H[b[0]]; if (!h || (excludeId && String(b[4]) === String(excludeId))) return;
+    if (b[2] <= days[0] || b[1] > days[days.length - 1]) return;
+    days.forEach(function(d, k) { if (b[1] <= d && d < b[2]) { if (b[3] >= 0) h.booked[k] += b[3]; else h.bought[k] += -b[3]; } });
+  });
+  return { fromIso: fromIso, nights: n, local: true, hotels: Object.keys(H).sort().map(function(k) { var h = H[k]; h.avail = h.cap.map(function(c, j) { return c + h.bought[j] - h.booked[j]; }); return h; }) };
+}
+function _nmPeriodLocal_(hotel, ci, co, excludeId) {
+  var n = _nmDiff_(ci, co); if (!(n > 0) || n > 120 || !_nmBasisOk_(ci)) return null;
+  var r = _nmAvLocal_(ci, n, hotel, excludeId), h = r.hotels[0]; if (!h) return null;
+  var min = null; h.avail.forEach(function(v) { if (min === null || v < min) min = v; });
+  return { hotel: hotel, min: min, nights: h.avail.map(function(v, k) { return { date: _nmDmy_(_nmAdd_(ci, k)), available: v }; }) };
+}
+function _nmBasisChanged_() {
+  if (!nmActive()) return;
+  if (NM.scr === 'V' && NM.av.from) { NM.av.data = null; nmAvLoad(); }
+  if (NMF && NMF.F.contractId) {
+    NMF.avail = null; _nmfAvail_();
+    var ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && document.getElementById('nm_sheet').contains(ae);
+    if (!typing && NMF.step > 0) _nmfRender_(); // ما نعيدش الرسم والمستخدم بيكتب
+  }
+}
+// تعديل مؤقت للأساس لحد ما الخادم يأكد (حجز جديد/معدّل/ملغي)
+function _nmOvlSet_(id, hotel, ci, co, rooms, status) { NM.ovl[id] = { v: status === 'ملغي' || !hotel ? null : [hotel, ci, co, rooms, id] }; NM.av.cache = {}; }
+// ── قوائم نموذج الحجز محفوظة على الجهاز ──
+function nmBootLoad(force, cb) {
+  if (!_nmCan_('add') && !_nmCan_('edit')) return;
+  if (!NM.boot) NM.boot = _nmLsGet_('ha_nmboot_v1_', 7 * 24 * 3600 * 1000);
+  if (!force && NM.boot && Date.now() - NM.boot.got < 5 * 60000) { if (cb) cb(NM.boot.d); return; }
+  google.script.run.withSuccessHandler(function(d) {
+    if (!d) return; d.booking = null; NM.boot = { got: Date.now(), d: d }; _nmLsSet_('ha_nmboot_v1_', NM.boot); if (cb) cb(d);
+  }).withFailureHandler(function() {}).getBookingModalBootstrap(sessionUser.username, null);
+}
+function _nmWarm_() { try { nmBasisLoad(); nmBootLoad(); } catch (e) {} }
+
+// بعد أي حفظ/حذف حجز من النوافذ الحالية: القائمة تتحدث (البيانات من كاش الجهاز ثم الخادم)
+function nmRefreshSoon() { if (nmActive()) { setTimeout(nmLoadBookings, 600); NM.av.cache = {}; if (NM.rm) { if (NM.scr === 'R') setTimeout(function() { nmRmLoad(true); }, 600); else NM.rm.data = null; } } }
+
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+// V3.93 — الدخول محفوظ على الجهاز + فتح فوري من آخر بيانات
+// • «تذكرني على هذا الجهاز»: رمز الجلسة يُحفظ محلياً، فإعادة فتح البرنامج (بعد قفل الموبايل للتبويب) لا تطلب كلمة المرور.
+//   سياسة «مدة الجلسة» في الإعدادات تبقى: إن مرّ عليها بلا استخدام يُطلب الدخول من جديد (وحد أقصى 24 ساعة).
+// • آخر إقلاع وصلاحيات وبيانات الشاشات تُحفظ على الجهاز: الواجهة تظهر فوراً منها، والتحقق والتحديث بالخلفية.
+// • «تسجيل خروج» يمسح كل ذلك من الجهاز. انتهاء المدة بلا استخدام يمسح الرمز فقط (فيبقى الدخول التالي سريعاً).
+// ══════════════════════════════════════════════════════════════════════════════════════════════
+var _SES_LS = 'ha_ses_v1', _SES_MAX_MS = 24 * 3600 * 1000, _sesTouchAt = 0;
+function _sesRead_() { try { var o = JSON.parse(localStorage.getItem(_SES_LS) || 'null'); return (o && /^[0-9a-f]{64}$/.test(String(o.t || '')) && o.u) ? o : null; } catch (e) { return null; } }
+function _sesRemember_() { var cb = document.getElementById('login_remember'); return !cb || cb.checked; }
+function _sesSave_(res) {
+  try {
+    if (!_sesRemember_()) { localStorage.removeItem(_SES_LS); return; }
+    localStorage.setItem(_SES_LS, JSON.stringify({ t: res.token, u: res.username, la: Date.now(), tmo: _SESSION_TIMEOUT_MS }));
+    _sesTouchAt = Date.now();
+  } catch (e) {}
+}
+function _sesTouch_(force) {
+  if (!force && Date.now() - _sesTouchAt < 20000) return;
+  try { var o = _sesRead_(); if (!o || typeof sessionUser === 'undefined' || !sessionUser || o.t !== sessionUser.token) return; o.la = Date.now(); o.tmo = _SESSION_TIMEOUT_MS; localStorage.setItem(_SES_LS, JSON.stringify(o)); _sesTouchAt = Date.now(); } catch (e) {}
+}
+function _sesClear_() { try { localStorage.removeItem(_SES_LS); } catch (e) {} }
+function _sesValid_(o) { var idle = Date.now() - (Number(o.la) || 0); return idle >= 0 && idle < Math.min(Number(o.tmo) || 15 * 60000, _SES_MAX_MS); }
+// لقطة الدخول (بلا رمز): الاسم والدور والصلاحيات وآخر إقلاع
+function _snapKey_(u) { return 'ha_snap_v1_' + String(u || '').toLowerCase(); }
+function _snapSave_(res) {
+  try {
+    var boot = res.boot ? JSON.parse(JSON.stringify(res.boot)) : null;
+    if (boot) { delete boot.notifications; delete boot.activeUsers; if (boot.branding) { var hasB = false; try { hasB = !!localStorage.getItem('hotelapp_branding'); } catch (e0) {} if (hasB) boot.branding = { unchanged: true }; else delete boot.branding; } }
+    var s = { v: CLIENT_APP_VERSION, at: Date.now(), username: res.username, fullName: res.fullName, role: res.role, permissions: res.permissions, screens: res.screens, systemVersion: res.systemVersion, boot: boot };
+    localStorage.setItem(_snapKey_(res.username), JSON.stringify(s));
+  } catch (e) {}
+}
+function _snapRead_(u) { try { return JSON.parse(localStorage.getItem(_snapKey_(u)) || 'null'); } catch (e) { return null; } }
+function _snapUpdatePerms_(res) { try { var s = _snapRead_(res.username); if (!s) return; s.fullName = res.fullName; s.role = res.role; s.permissions = res.permissions; s.screens = res.screens; localStorage.setItem(_snapKey_(res.username), JSON.stringify(s)); } catch (e) {} }
+// بيانات الشاشات (الحجوزات، التوافر، العقود، الحسابات…) على الجهاز — تُعرض فوراً ثم تُحدَّث بالخلفية
+function _ccLsKey_(u) { return 'ha_cc_v1_' + String(u || '').toLowerCase(); }
+var _ccPersistTimer = null;
+function _ccPersistSoon_() {
+  if (_ccPersistTimer) clearTimeout(_ccPersistTimer);
+  _ccPersistTimer = setTimeout(_ccPersistNow_, 2500);
+}
+function _ccPersistNow_() {
+  _ccPersistTimer = null;
+  try {
+    if (typeof sessionUser === 'undefined' || !sessionUser || !_sesRemember_()) return;
+    var out = {}, total = 0, keys = Object.keys(_cc.data).filter(function(k) { return _CC_SWR_FNS[k.slice(0, k.indexOf(':'))] && _cc.data[k].json != null; });
+    keys.sort(function(a, b) { return _cc.data[b].at - _cc.data[a].at; }); // الأحدث أولاً حتى الحد
+    keys.forEach(function(k) { var e = _cc.data[k], n = e.json.length; if (total + n > 2500000) return; total += n; out[k] = { at: e.at, j: e.json }; });
+    localStorage.setItem(_ccLsKey_(sessionUser.username), JSON.stringify({ v: CLIENT_APP_VERSION, e: out }));
+  } catch (e) { try { localStorage.removeItem(_ccLsKey_(sessionUser.username)); } catch (e2) {} }
+}
+function _ccRestoreFromDevice_(u) {
+  try {
+    var raw = localStorage.getItem(_ccLsKey_(u)); if (!raw) return 0;
+    var o = JSON.parse(raw); if (!o || o.v !== CLIENT_APP_VERSION || !o.e) return 0;
+    var n = 0;
+    Object.keys(o.e).forEach(function(k) {
+      if (_cc.data[k]) return;
+      var e = o.e[k]; try { _cc.data[k] = { at: Number(e.at) || 0, value: JSON.parse(e.j), json: e.j, dev: 1 }; n++; } catch (e1) {}
+    });
+    return n;
+  } catch (e) { return 0; }
+}
+function _deviceDataClear_(u) {
+  try { localStorage.removeItem('ha_avb_v1_' + u); localStorage.removeItem('ha_nmboot_v1_' + u); NM.basis = null; NM.boot = null; NM.ovl = {}; } catch (e0) {} // V3.98
+  try { localStorage.removeItem(_ccLsKey_(u)); localStorage.removeItem(_snapKey_(u)); localStorage.removeItem('hotelapp_prefs_' + u); } catch (e) {}
+}
+// تحديث الصلاحيات بعد التحقق من الخادم (الواجهة ظهرت من لقطة الجهاز)
+function _resumeApplyFresh_(res) {
+  if (res.boot) { try { _bootRefresh_(res.boot); _snapSave_(res); } catch (eB) {} }
+  var before = JSON.stringify([sessionUser.role, sessionUser.permissions]);
+  sessionUser.fullName = res.fullName; sessionUser.role = res.role; sessionUser.permissions = res.permissions; sessionUser.screens = res.screens;
+  _snapUpdatePerms_(res);
+  if (before === JSON.stringify([res.role, res.permissions])) return;
+  try { applyPermissionsToSidebar(); _mBuildTabbar_(); } catch (e) {}
+  try { var cur = document.querySelector('.screen.active-screen'); if (!cur || !_screenAllowed_(cur.id)) _pickInitialScreen(''); } catch (e2) {}
+  showToast('تم تحديث صلاحياتك.', 'info');
+}
+// إقلاع طازج وصل بعد الفتح من الجهاز: يُحدِّث البيانات المرجعية والإعدادات دون إعادة رسم الواجهة
+function _bootRefresh_(boot) {
+  var u = sessionUser.username, cachedBranding = null;
+  try { cachedBranding = JSON.parse(localStorage.getItem('hotelapp_branding') || 'null'); } catch (e) {}
+  if (boot.prefs) { _cc.prefs = boot.prefs; _cc.prefsAuth = true; _ccPersistPrefs_(); try { _applyUiPrefs_(boot.prefs); } catch (eUP) {} }
+  if (boot.hotelNames) _ccStore_('getDistinctHotelNames', [u], boot.hotelNames);
+  if (boot.collectionAccounts) _ccStore_('getCollectionAccounts', [], boot.collectionAccounts);
+  if (boot.contractMonths) _ccStore_('getContractMonthsByHotel', [u], boot.contractMonths);
+  if (boot.contractRanges) Object.keys(boot.contractRanges).forEach(function(h) { _ccStore_('getContractDateRange', [h, u], boot.contractRanges[h]); });
+  if (boot.userMap) _usernameFullNameMap = boot.userMap;
+  var br = boot.branding || null;
+  if (br && !br.unchanged && boot.brandingVer) { try { localStorage.setItem('hotelapp_branding', JSON.stringify({ ver: boot.brandingVer, data: br })); } catch (e1) {} _companyBranding = br; }
+  if (boot.sessionTimeoutMinutes) { _SESSION_TIMEOUT_MS = (parseInt(boot.sessionTimeoutMinutes, 10) || 15) * 60 * 1000; _resetSessionTimer(); _sesTouch_(true); }
+  if (boot.systemVersion) _applyServerVersion(boot.systemVersion);
+}
+function _screenAllowed_(sid) {
+  if (sid === 'Permissions_Screen' || sid === 'Settings_Screen') return (sessionUser.role || '').toLowerCase() === 'admin';
+  var permId = SCREEN_PERM_MAP[SCREEN_TO_NAVBTN[sid]], p = sessionUser.permissions || {};
+  return !permId || !!(p[permId] && p[permId].canView);
+}
+function _loginShowMsg_(msg) { var el = document.getElementById('login_error'); if (el) el.innerText = msg || ''; }
+// يُستدعى مرة عند فتح الصفحة
+function _tryResumeOnLoad_() {
+  var o = _sesRead_(); if (!o) return;
+  if (!_sesValid_(o)) { _sesClear_(); _loginShowMsg_('انتهت مدة الجلسة بلا استخدام — سجّل الدخول من جديد.'); try { document.getElementById('login_username').value = o.u; } catch (e) {} return; }
+  try { document.getElementById('login_username').value = o.u; } catch (e) {}
+  var snap = _snapRead_(o.u);
+  _markBootStart_();
+  if (snap && snap.v === CLIENT_APP_VERSION && snap.permissions) {
+    _authKicked = false;
+    sessionUser = { username: snap.username, fullName: snap.fullName, role: snap.role, permissions: snap.permissions, screens: snap.screens, systemVersion: snap.systemVersion, token: o.t, boot: snap.boot || null, fromDevice: true };
+    enterApp();
+    _sesTouch_(true);
+    google.script.run.withSuccessHandler(function(res) {
+      if (!res || !res.success) { _sesClear_(); showToast('انتهت الجلسة — سجّل الدخول من جديد.', 'warning'); doLogout({ keepDevice: true, noServer: true }); return; }
+      if (sessionUser && sessionUser.token === o.t) _resumeApplyFresh_(res);
+    }).withFailureHandler(function() {
+      showToast('مفيش اتصال بالخادم دلوقتي — المعروض آخر بيانات محفوظة على الجهاز.', 'warning');
+    }).resumeSession(o.t, Object.assign(_loginBootOpts_(o.u), { noHome: true }));
+    return;
+  }
+  // بلا لقطة (أول مرة بعد التحديث): نستأنف من الخادم مع حزمة الإقلاع
+  var btn = document.querySelector('.login-btn');
+  if (btn) { btn.disabled = true; btn.classList.add('loading'); btn.innerHTML = '<span class="login-btn-inner"><span class="login-spinner"></span>جاري فتح جلستك...</span>'; }
+  google.script.run.withSuccessHandler(function(res) {
+    if (!res || !res.success) { _sesClear_(); _resetLoginButton(); _loginShowMsg_('انتهت الجلسة — سجّل الدخول من جديد.'); return; }
+    _authKicked = false; sessionUser = res; _snapSave_(res); _sesTouch_(true); enterApp(); _resetLoginButton();
+  }).withFailureHandler(function(e) {
+    _resetLoginButton(); _loginShowMsg_('تعذّر الاتصال بالخادم: ' + ((e && e.message) || e));
+  }).resumeSession(o.t, _loginBootOpts_(o.u));
+}
+// خروج من كل أجهزتي
+function logoutAllMyDevices() {
+  showConfirm('هيتقفل البرنامج على كل الأجهزة اللي داخل منها بحسابك (ومنها الجهاز ده).', function() {
+    google.script.run.withSuccessHandler(function() { showToast('تم الخروج من كل الأجهزة.', 'success'); doLogout({ noServer: true }); })
+      .withFailureHandler(function(e) { showToast((e && e.message) || String(e), 'error'); }).logoutAllMyDevices(sessionUser.username);
+  }, null, '🚪 خروج من كل الأجهزة');
+}
+// المدير: إخراج مستخدم من كل أجهزته
+function adminLogoutUserDevices(username) {
+  showConfirm('إخراج «' + username + '» من كل الأجهزة؟ هيحتاج يسجّل الدخول من جديد (كلمة المرور ما بتتغيرش).', function() {
+    google.script.run.withSuccessHandler(function() { showToast('تم إخراج ' + username + ' من كل الأجهزة.', 'success'); })
+      .withFailureHandler(function(e) { showToast((e && e.message) || String(e), 'error'); }).adminLogoutUserDevices(username, sessionUser.username);
+  }, null, '🚪 خروج من كل الأجهزة');
+}
+// V3.93 — كل الأرقام لاتيني: أي رقم عربي (٠-٩ أو ۰-۹) يُكتب في أي خانة يتحوّل فوراً
+function _latinDigits_(s) { return String(s).replace(/[٠-٩]/g, function(d) { return String(d.charCodeAt(0) - 0x660); }).replace(/[۰-۹]/g, function(d) { return String(d.charCodeAt(0) - 0x6F0); }).replace(/٫/g, '.').replace(/٬/g, ','); }
+document.addEventListener('input', function(ev) {
+  var el = ev.target; if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') || el.type === 'password' || el.type === 'file') return;
+  var v = el.value; if (!/[٠-٩۰-۹٫٬]/.test(v)) return;
+  var pos = null; try { pos = el.selectionStart; } catch (e) {}
+  el.value = _latinDigits_(v);
+  try { if (pos != null) el.setSelectionRange(pos, pos); } catch (e2) {}
+}, true);
+function _fmtNowLatin_(d) {
+  d = d || new Date(); var h = d.getHours(), p2 = function(n) { return String(n).padStart(2, '0'); };
+  return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p2(h % 12 || 12) + ':' + p2(d.getMinutes()) + ' ' + (h < 12 ? 'ص' : 'م');
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(_tryResumeOnLoad_, 0); }); else setTimeout(_tryResumeOnLoad_, 0);
+
 // V3.59 — الإقلاع وبيانات الشاشة الرئيسية تعود مع رد الدخول نفسه (رحلة واحدة بدل ثلاث متتالية)
 function _loginBootOpts_(username) {
   var o = { boot: true, brandingVer: '' };
@@ -3606,7 +5080,7 @@ function loadDashboard() {
     renderDashLowOcc(data);
     renderDashKpis(data);
     var lu = document.getElementById('dashLastUpdate');
-    if (lu) lu.innerText = '🕓 آخر تحديث: ' + new Date().toLocaleString('ar-SA');
+    if (lu) lu.innerText = '🕓 آخر تحديث: ' + _fmtNowLatin_();
   }).withFailureHandler(function(e) {
     document.getElementById('dashHotelSummary').innerHTML = '<div class="dash-panel" style="color:var(--clr-danger);">'+(e.message||e)+'</div>';
   }).getDashboardData(sessionUser.username);
@@ -3954,8 +5428,8 @@ function stopAppPolling() {
 function _pollAppState(force) {
   if (!sessionUser || _appPollInFlight) return;
   var now = Date.now(), hidden = !!document.hidden;
+  if (hidden && !force) return; // V3.93 — التبويب في الخلفية: لا أي نداء (كانت نبضة كل 5 دقائق وصلت 107 ث على الموبايل). العودة للتبويب تفحص فوراً
   var wantHb = force || (now - _lastHeartbeatAt) >= (hidden ? APP_POLL_BG_HEARTBEAT_MS : APP_POLL_HEARTBEAT_MS) - 1000;
-  if (hidden && !wantHb) return; // في الخلفية: لا شيء غير النبضة
   var wantNotifs = hidden ? false : ((force || now - _lastNotifFullAt >= APP_POLL_NOTIF_FORCE_MS) ? true : null);
   var wantRm = !hidden && typeof _rmDueWanted_ === 'function' && _rmDueWanted_(now); // V3.92 — تأكيد التسكين اليومي داخل نفس النداء الدوري (كل 10 دقائق)
   _appPollInFlight = true; if (!hidden) _lastVisiblePollAt = now; // نبضة الخلفية لا تُحسب فحصاً للإشعارات
@@ -4248,6 +5722,7 @@ function loadUsernameFullNameMap(callback) {
 function _applyAppBootstrap() {
   // v3.53 — التفضيلات المحفوظة محلياً تُجيب فوراً (مثل الشاشة الرئيسية)؛ وباقي القراءات تنتظر الحزمة بدل نداءات مكررة
   _ccLoadPersistedPrefs_(); _cc.data = {}; _cc.bootPending = true;
+  try { _ccRestoreFromDevice_(sessionUser.username); } catch (eR) {} // V3.93 — بيانات الشاشات من الجهاز (تُعرض فوراً ثم تُحدَّث)
   var _ccBootGuard = setTimeout(function() { if (_cc.bootPending) { _cc.bootPending = false; _ccReleaseWaiters_(); } }, 15000);
   var _ccBootDone = function() { clearTimeout(_ccBootGuard); _cc.bootPending = false; _ccReleaseWaiters_(); };
   // هوية الشركة (الشعار أغلب حجم الحزمة): نرسل نسخة المحفوظ محلياً، والخادم يحذف الشعار إن لم يتغيّر
@@ -4276,7 +5751,7 @@ function _applyAppBootstrap() {
     if (!br) loadCompanyBranding();
     _companyBranding = br || { nameAr:'', nameEn:'', logoUri:'' };
     _SESSION_TIMEOUT_MS = (parseInt(boot.sessionTimeoutMinutes,10)||15) * 60 * 1000;
-    _resetSessionTimer();
+    _resetSessionTimer(); _sesTouch_(true); // V3.93 — مدة الجلسة الفعلية تُحفظ مع الرمز على الجهاز
     if (boot.notifications) { // الحزمة الكاملة (غير lite) فقط
       _myNotifications = boot.notifications; renderNotifBell(); _pushFreshNotifsToBrowser(_myNotifications);
     }
@@ -4450,6 +5925,7 @@ function _startSessionTimer() {
 // ولا يُعيد الضبط إن كانت نافذة التحذير ظاهرة بالفعل (يجب أن يضغط المستخدم "أنا لا زلت هنا" صراحةً حينها)
 function _onUserActivity() {
   try { _pollNoteActivity_(); } catch (eA) {}
+  try { _sesTouch_(); } catch (eS) {}
   if (document.getElementById('SessionWarning_Modal') && document.getElementById('SessionWarning_Modal').classList.contains('open')) return;
   _resetSessionTimer();
 }
@@ -4474,7 +5950,7 @@ function _showSessionWarning() {
       clearInterval(_sessionCountdownInterval);
       document.getElementById('SessionWarning_Modal').classList.remove('open');
       showToast('انتهت مدة الجلسة. جاري تسجيل الخروج...', 'warning');
-      setTimeout(doLogout, 800);
+      setTimeout(function() { doLogout({ keepDevice: true }); }, 800); // V3.93 — انتهاء المدة: يُمسح الرمز وتبقى بيانات الجهاز
     }
   }, 1000);
 }
@@ -4495,6 +5971,7 @@ function _stopSessionTimer() {
 
 // عند تحديث الصفحة: تسجيل الخروج تلقائياً
 window.addEventListener('beforeunload', function() {
+  if (sessionUser && _sesRead_()) { _ccPersistNow_(); return; } // V3.93 — «تذكرني»: الجلسة تبقى لإعادة الفتح (آخر استخدام كما هو، لا يُمدَّد عند الإغلاق)
   if (sessionUser) {
     try { google.script.run.logoutUser(sessionUser.username); } catch(e) {}
   }
@@ -4533,6 +6010,7 @@ function enterApp() {
   }).withFailureHandler(function() {
     _pickInitialScreen(''); // احتياطي آمن: عند فشل الجلب نستخدم السلوك الافتراضي كما لو لم يوجد اختيار محفوظ
   }).getUserPreference(sessionUser.username, 'default_home_screen');
+  try { nmAfterLogin(); } catch (eNm) {} // V3.94 — التصميم الجديد للموبايل
 }
 
 // يُحدّد شاشة البدء: يُعطي الأولوية لاختيار المستخدم المحفوظ (إن كان لا يزال يملك صلاحية عرضه)،
@@ -4568,7 +6046,13 @@ function _pickInitialScreen(savedScreenId) {
 }
 
 // تسجيل الخروج: يوقف نبضة الاتصال، يبلغ الخادم، ويعيد الواجهة لشاشة الدخول
-function doLogout() {
+function doLogout(opt) {
+  opt = (opt && typeof opt === 'object' && !opt.type) ? opt : {}; // من زر: حدث click يُهمل
+  try { nmHide(); document.getElementById('nm_chooser').classList.remove('on'); } catch (eNm) {} // V3.94
+  var _u = sessionUser && sessionUser.username;
+  _sesClear_(); // V3.93 — الرمز المحفوظ على الجهاز
+  if (!opt.keepDevice && _u) _deviceDataClear_(_u); // خروج صريح: لا بيانات تبقى على الجهاز
+  if (opt.noServer && sessionUser) sessionUser.token = null;
   _stopSessionTimer(); _sessionStarted = false;
   hideNotifBanner(); // v3.4 — إخفاء بانر الإشعارات عند الخروج حتى لا يبقى فوق شاشة الدخول
   if (_heartbeatInterval) clearInterval(_heartbeatInterval);
@@ -6748,7 +8232,7 @@ function printFilteredBookings() {
   var totalValue = list.reduce(function(s,b){return s+Number(b.bookingValue||0);},0);
 
   var filterLine = window._lastFilterSummaryText ? ('<div class="meta">🔍 الفلاتر المطبقة: '+escapeHtml(window._lastFilterSummaryText)+'</div>') : '';
-  var printDateStr = new Date().toLocaleString('ar-SA');
+  var printDateStr = _fmtNowLatin_();
 
   var html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير الحجوزات</title>'
     +'<style>'
@@ -7405,6 +8889,7 @@ function _mApplyViewMode_() {
   if (hb) { hb.innerText = on ? '🖥️' : '📱'; hb.title = on ? 'التحويل لعرض الكمبيوتر' : 'التحويل لعرض الموبايل'; }
   var tg = document.getElementById('av_mode_toggle'); if (tg) tg.innerText = _mAvMode === 'days' ? '📊 الشارت' : '🗓 الأيام';
   if (on !== was) _mRerender_();
+  try { if (typeof sessionUser !== 'undefined' && sessionUser && on !== was) { if (!on) nmHide(); else nmAfterLogin(); } } catch (eNm) {} // V3.94
 }
 function _mCycleViewMode() {
   _mViewPref = _mIsOn() ? 'desktop' : 'mobile';
@@ -8837,7 +10322,8 @@ function _renderUsersMatrixBody(list, allPerms) {
     var actionsHtml = '';
     if (isAdmin) {
       actionsHtml = '<button class="action-icon-btn perms" title="بيانات المستخدم" onclick="openEditUserDetailsModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">👤</button>'
-        + '<button class="action-icon-btn key" title="تغيير كلمة المرور" onclick="openAdminResetPwModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">🔑</button>';
+        + '<button class="action-icon-btn key" title="تغيير كلمة المرور" onclick="openAdminResetPwModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">🔑</button>'
+        + '<button class="action-icon-btn" title="خروج من كل الأجهزة" onclick="adminLogoutUserDevices(\''+escapeHtmlAttr(u.username)+'\')">📵</button>';
     } else {
       var toggleActiveBtn = u.isActive
         ? '<button class="action-icon-btn pause" title="تعطيل المستخدم" onclick="setUserActiveSubmit(\''+u.username+'\',false)">⏸️</button>'
@@ -8846,7 +10332,8 @@ function _renderUsersMatrixBody(list, allPerms) {
         + toggleActiveBtn
         + '<button class="action-icon-btn perms" title="تعديل الصلاحيات" onclick="openUserPermsModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">✏️</button>'
         + '<button class="action-icon-btn perms" title="بيانات المستخدم" onclick="openEditUserDetailsModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">👤</button>'
-        + '<button class="action-icon-btn key" title="تغيير كلمة المرور" onclick="openAdminResetPwModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">🔑</button>';
+        + '<button class="action-icon-btn key" title="تغيير كلمة المرور" onclick="openAdminResetPwModal(\''+u.username+'\',\''+escapeHtmlAttr(u.fullName)+'\')">🔑</button>'
+        + '<button class="action-icon-btn" title="خروج من كل الأجهزة" onclick="adminLogoutUserDevices(\''+escapeHtmlAttr(u.username)+'\')">📵</button>';
     }
     var roleName = _userRoleNamesCache[u.username] || '';
     var roleCell = isAdmin
@@ -12443,7 +13930,7 @@ function resetAsPaymentForm() {
   document.getElementById('asFormTitle').innerText = '➕ تسجيل دفعة مسدَّدة (ر.س)';
   var _cb2 = document.getElementById('as_cancel_edit_btn'); _cb2.style.display = ''; _cb2.innerText = 'إلغاء'; // V3.83 — زر إلغاء دائم (يُخفي النموذج)
   _asPartyFormShow_(false);
-  document.getElementById('as_dual_toggle_wrap').style.display = '';
+  document.getElementById('as_dual_toggle_wrap').style.display = 'flex'; // V3.99 — كانت '' فتضيع flex والنص يركب على بعضه
   document.getElementById('as_dual_toggle').checked = false;
   document.getElementById('as_dual_toggle').disabled = false;
   document.getElementById('as_dual_statement').value = '';
@@ -13107,7 +14594,7 @@ function showNotifBanner(state) {
   }
   banner.style.display = 'flex';
   var main = document.getElementById('Main_Application');
-  if (main) main.style.marginTop = (banner.offsetHeight+2) + 'px';
+  if (main) main.style.marginTop = (typeof _mIsOn === 'function' && _mIsOn()) ? '' : (banner.offsetHeight+2) + 'px'; // V3.99 — الموبايل: الهيدر بينزل تحت البانر لوحده، فالإزاحة كانت بتتكرر وتسيب فراغ
 }
 function hideNotifBanner() {
   var banner = document.getElementById('notif_permission_banner');
@@ -13418,7 +14905,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V3.92';
+var CLIENT_APP_VERSION = 'V3.99';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {
