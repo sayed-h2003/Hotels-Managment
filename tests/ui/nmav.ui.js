@@ -51,6 +51,21 @@ const txt = (p, s) => p.evaluate(sel => (document.querySelector(sel) || {}).inne
   await p.click('[data-nmavper]'); await T.wait(200); await p.click('[data-nmavtoday]'); await T.wait(1200);
   ck(await p.evaluate(() => NM.av.from === _nmToday_()), '«من النهارده»');
   ck(await p.evaluate(() => /[٠-٩]/.test(document.getElementById('nm_root').innerText) === false), 'كل الأرقام لاتيني');
+  // V4.00 — «مربعات»: مربع لكل ليلة، والضغط بيعرض حجوزات الليلة تحت المربعات (عددها = المحجوز)
+  await p.click('[data-nmavh=""]').catch(() => {}); await T.wait(100);
+  await p.click('[data-nmavv="k"]'); await T.wait(200);
+  const sq = await p.evaluate(() => ({ n: document.querySelectorAll('.nm-sq').length, per: NM.av.n, hs: NM.av.data.hotels.length, on: document.querySelectorAll('.nm-sq.on').length }));
+  ck(sq.n === sq.per * sq.hs && sq.on === 1, 'مربعات: مربع لكل ليلة لكل فندق (' + sq.n + ') وليلة واحدة مختارة');
+  await p.evaluate(() => Array.from(document.querySelectorAll('.nm-sq')).find(b => b.dataset.nmavq.startsWith('فندق النور')).click()); await T.wait(200);
+  const nt = await p.evaluate(() => { const h = NM.av.data.hotels.find(x => x.hotel === NM.av.sel.hotel), k = NM.av.sel.k; const rows = Array.from(document.querySelectorAll('.nm-sqr')); const sum = rows.reduce((t, r) => t + parseInt(r.querySelector('.r').textContent, 10), 0);
+    const lab = document.querySelector('.nm-sq.on b').textContent; return { hotel: NM.av.sel.hotel, booked: h.booked[k], sum, avail: String(h.avail[k]), lab, add: !!document.querySelector('.nm-sqn [data-nmavbk]') }; });
+  ck(nt.hotel === 'فندق النور' && nt.lab === nt.avail, 'مربعات: الضغط على ليلة بيختارها والرقم = المتاح (' + nt.avail + ')');
+  ck(nt.sum === nt.booked && nt.booked > 0, 'مربعات: حجوزات الليلة تحت المربعات ومجموع غرفها = المحجوز (' + nt.sum + ')');
+  ck(nt.add, 'مربعات: زرار «حجز جديد من الليلة دي» لمن له صلاحية الإضافة');
+  await p.evaluate(() => document.querySelector('.nm-sqr').click()); await T.wait(300);
+  ck(await p.evaluate(() => document.getElementById('nm_sheet').classList.contains('on') && /الدخول/.test(document.getElementById('nm_sheet').innerText)), 'مربعات: الضغط على حجز بيفتح تفاصيله');
+  await p.evaluate(() => nmCloseSheet());
+  ck(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth), 'مربعات: على قد عرض الموبايل');
   ck(T.errors.length === 0, 'لا أخطاء JavaScript' + (T.errors.length ? ': ' + T.errors.slice(0, 2).join(' | ') : ''));
   await T.close();
   // موظف مسموح له فندق واحد

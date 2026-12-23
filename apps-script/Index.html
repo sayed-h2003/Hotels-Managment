@@ -738,6 +738,15 @@ body.nm-old-tmp .nm-back { display:block; }
 .nm-sm span { display:block; font-size:11px; color:var(--nm-mut); } .nm-sm b { font-size:17px; font-variant-numeric:tabular-nums; }
 .nm-occ { height:8px; border-radius:9px; background:var(--nm-soft); overflow:hidden; margin-top:8px; } .nm-occ i { display:block; height:100%; background:var(--nm-sec); border-radius:9px; }
 .nm-gw { overflow:auto; margin:0 12px 10px; border:1px solid var(--nm-line); border-radius:16px; background:var(--nm-card); max-height:calc(100vh - 290px); }
+.nm-sqg { display:grid; grid-template-columns:repeat(auto-fill, minmax(62px, 1fr)); gap:6px; padding:2px 0 4px; }
+.nm-sq { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-height:58px; border-radius:10px; border:2px solid transparent; background:var(--nm-okS); color:var(--nm-ok); cursor:pointer; font-variant-numeric:tabular-nums; padding:4px 0; }
+.nm-sq small { font-size:11px; font-weight:700; opacity:.85; white-space:nowrap; } .nm-sq b { font-size:19px; font-weight:900; line-height:1.1; }
+.nm-sq.lo { background:var(--nm-waS); color:var(--nm-wa); } .nm-sq.no { background:var(--nm-badS); color:var(--nm-bad); } .nm-sq.z { background:var(--nm-soft); color:var(--nm-mut); }
+.nm-sq.we small { text-decoration:underline; text-underline-offset:2px; } .nm-sq.on { border-color:var(--nm-ink, #111); box-shadow:0 2px 8px rgba(0,0,0,.12); }
+.nm-sqn { margin-top:10px; padding-top:10px; border-top:1px solid var(--nm-line); }
+.nm-sql { display:flex; flex-direction:column; gap:6px; }
+.nm-sqr { display:flex; align-items:center; gap:8px; width:100%; text-align:start; min-height:48px; padding:6px 10px; border:1px solid var(--nm-line); border-radius:10px; background:var(--nm-card); cursor:pointer; }
+.nm-sqr b { display:block; font-size:14px; } .nm-sqr small { display:block; font-size:12px; color:var(--nm-mut); } .nm-sqr .r { font-weight:900; font-size:14px; white-space:nowrap; }
 .nm-gt { border-collapse:separate; border-spacing:0; font-size:13px; font-variant-numeric:tabular-nums; }
 .nm-gt th, .nm-gt td { padding:0; text-align:center; border-bottom:1px solid var(--nm-line); }
 .nm-gt thead th { position:sticky; top:0; background:var(--nm-card); z-index:2; font-size:10.5px; color:var(--nm-mut); padding:5px 2px; min-width:44px; line-height:1.2; }
@@ -3638,7 +3647,7 @@ document.addEventListener('change', function(e) {
 NM.av = { from: '', n: 11, view: 'c', hotel: '', data: null, key: '', cache: {}, err: '' };
 var _NM_DS = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 function _nmDs_(iso) { return _NM_DS[new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8)).getDay()]; }
-var _NM_AVV = [['c', 'رسم'], ['s', 'ملخص'], ['g', 'جدول'], ['p', 'الفجوات']], _NM_AVN = [7, 11, 14, 30];
+var _NM_AVV = [['c', 'رسم'], ['k', 'مربعات'], ['s', 'ملخص'], ['g', 'جدول'], ['p', 'الفجوات']], _NM_AVN = [7, 11, 14, 30];
 function _nmAvDays_() { var A = NM.av, out = []; for (var i = 0; i < A.n; i++) out.push(_nmAdd_(A.from, i)); return out; }
 function _nmAvWe_(iso) { var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]).getDay(); return d === 4 || d === 5; } // الخميس والجمعة
 function _nmAvCls_(v, cap) { return cap <= 0 && v <= 0 ? 'z' : v < 0 ? 'no ng' : v === 0 ? 'no' : v <= 3 ? 'lo' : ''; }
@@ -3676,7 +3685,7 @@ function _nmAvBody_() {
   if (!A.data) return '<div class="nm-empty">جاري حساب التوافر...</div>';
   var hs = _nmAvHotels_();
   if (!hs.length) return '<div class="nm-empty">مفيش فنادق متاحة لك في الفترة دي.</div>';
-  return { c: _nmAvChart_, s: _nmAvSum_, g: _nmAvGrid_, p: _nmAvGaps_ }[A.view](hs);
+  return ({ c: _nmAvChart_, k: _nmAvSq_, s: _nmAvSum_, g: _nmAvGrid_, p: _nmAvGaps_ }[A.view] || _nmAvChart_)(hs);
 }
 function _nmAvLegend_() { return '<div class="nm-lg"><span><i style="background:var(--nm-ok)"></i>متاح</span><span><i style="background:#d97706"></i>3 أو أقل</span><span><i style="background:var(--nm-bad)"></i>مكتمل/أوفر</span><span>الأرقام = الغرف المتاحة</span></div>'; }
 function _nmAvChart_(hs) {
@@ -3688,6 +3697,31 @@ function _nmAvChart_(hs) {
       return '<button type="button" class="nm-bar ' + _nmAvCls_(v, h.cap[k]) + (_nmAvWe_(days[k]) ? ' we' : '') + '" data-nmavc="' + _nmA_(h.hotel) + '|' + k + '" aria-label="' + _nmA_(_nmDfull_(days[k])) + ': متاح ' + v + '"><span class="ba"><b>' + v + '</b><i style="height:' + Math.round(pct * 0.8) + '%"></i></span><small>' + _nmDs_(days[k]) + '<br>' + _nmDm_(days[k]) + '</small></button>';
     }).join('') + '</div></div>';
   }).join('');
+}
+// V4.00 — «مربعات» (من معاينة وحدة الفنادق): مربع لكل ليلة فيه تاريخها والمتاح ولونه، تدوس على ليلة ⇒ حجوزاتها تحت المربعات مباشرة
+function _nmAvSq_(hs) {
+  var A = NM.av, days = _nmAvDays_(), sel = A.sel;
+  if (!sel || !hs.some(function(h) { return h.hotel === sel.hotel; }) || sel.k >= days.length) sel = A.sel = { hotel: hs[0].hotel, k: 0 };
+  return _nmAvLegend_() + hs.map(function(h) {
+    var mn = Math.min.apply(null, h.avail), on = sel.hotel === h.hotel;
+    return '<div class="nm-hb"><h4>' + _nmE_(h.hotel) + '<small>أقل متاح ' + mn + '</small></h4><div class="nm-sqg">' + h.avail.map(function(v, k) {
+      return '<button type="button" class="nm-sq ' + _nmAvCls_(v, h.cap[k]) + (_nmAvWe_(days[k]) ? ' we' : '') + (on && sel.k === k ? ' on' : '') + '" data-nmavq="' + _nmA_(h.hotel) + '|' + k + '" aria-pressed="' + (on && sel.k === k) + '" aria-label="' + _nmA_(_nmDfull_(days[k])) + ': متاح ' + v + '"><small>' + _nmDs_(days[k]) + ' ' + _nmDm_(days[k]) + '</small><b>' + v + '</b></button>';
+    }).join('') + '</div>' + (on ? _nmAvSqNight_(h, sel.k, days[sel.k]) : '') + '</div>';
+  }).join('');
+}
+function _nmAvSqNight_(h, k, d) {
+  var v = h.avail[k], cap = h.cap[k] + h.bought[k];
+  var out = '<div class="nm-sqn"><div class="nm-row" style="justify-content:space-between;"><b>ليلة ' + _nmDfull_(d) + '</b><span class="nm-sub">' + _nmDmy_(d) + '</span></div>'
+    + '<div class="nm-sm" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0;"><div><span>السعة</span><b>' + cap + '</b></div><div><span>محجوز</span><b>' + h.booked[k] + '</b></div><div><span>متاح</span><b style="color:' + (v <= 0 ? 'var(--nm-bad)' : 'var(--nm-ok)') + '">' + v + '</b></div></div>';
+  if (_nmCan_('B')) {
+    var bs = (NM.rows || []).filter(function(b) { return b.hotelName === h.hotel && _nmLive_(b) && !_nmIsBuy_(b) && b.checkInIso <= d && d < b.checkOutIso; })
+      .sort(function(a, b) { return (Number(b.roomCount) || 0) - (Number(a.roomCount) || 0); });
+    out += bs.length ? '<div class="nm-sql">' + bs.map(function(b) {
+      return '<button type="button" class="nm-sqr" data-nmopen="' + _nmA_(b.bookingId) + '"><span class="nm-grow"><b>' + _nmE_(b.clientName) + '</b><small>#' + _nmE_(b.bookingId) + ' · ' + _nmDm_(b.checkInIso) + ' ← ' + _nmDm_(b.checkOutIso) + '</small></span><span class="r">' + Math.abs(Number(b.roomCount) || 0) + ' غ</span><span class="nm-st ' + _nmStCls_(b.status) + '">' + _nmE_(b.status) + (b.overCapacity ? ' · أوفر' : '') + '</span></button>';
+    }).join('') + '</div>' : '<p class="nm-sub" style="margin:4px 0;">' + (NM.rows ? 'مفيش حجوزات في الليلة دي.' : 'جاري تحميل الحجوزات...') + '</p>';
+  }
+  if (_nmCan_('add') && v > 0) out += '<button type="button" class="nm-btn p" style="width:100%;margin-top:8px;" data-nmavbk="' + _nmA_(h.hotel) + '|' + d + '|' + _nmAdd_(d, 1) + '|1">حجز جديد من الليلة دي</button>';
+  return out + '</div>';
 }
 function _nmAvStats_(h) {
   var n = h.avail.length, capN = 0, soldN = 0, freeN = 0, full = 0, mn = null, mnK = 0;
@@ -3763,6 +3797,7 @@ document.addEventListener('click', function(e) {
   if ('nmavtoday' in d) { A.from = _nmToday_(); nmCloseSheet(); nmRenderMain(); nmAvLoad(); return; }
   if ('nmavr' in d) { nmAvLoad(true); return; }
   if (d.nmavgo) { A.hotel = d.nmavgo; A.view = 'g'; nmRenderMain(); return; }
+  if (d.nmavq) { var j = d.nmavq.lastIndexOf('|'); A.sel = { hotel: d.nmavq.slice(0, j), k: +d.nmavq.slice(j + 1) }; _nmAvPaint_(); return; }
   if (d.nmavc) { var i = d.nmavc.lastIndexOf('|'); nmAvCell(d.nmavc.slice(0, i), +d.nmavc.slice(i + 1)); return; }
   if (d.nmavbk) { var p = d.nmavbk.split('|'); nmCloseSheet(); nmOpenForm(null, { hotelName: p[0], ci: p[1], co: p[2], rooms: Math.max(1, +p[3] || 1) }); return; }
   if (d.nmavbl) { var q = d.nmavbl.split('|'); nmCloseSheet(); NM.scr = 'B'; NM.q = ''; NM.qf = 'all'; NM.kp = ''; NM.adv = { hotel: q[0], st: [], sort: 'ci', from: '', to: '', night: q[1] }; nmRender(); return; }
@@ -14905,7 +14940,7 @@ window.normalizeArabicDigits = function(s) {
   }, true);
 })();
 
-var CLIENT_APP_VERSION = 'V3.99';
+var CLIENT_APP_VERSION = 'V4.00';
 var _BUILD_VERSION = CLIENT_APP_VERSION; // نسخة الكود المحمَّل في هذا التبويب (لا تتغير بعد التحميل)
 // v3.5 — يشغّل أداة إصلاح الأرقام العربية القديمة في الشيتات (Admin فقط)
 function repairArabicDigitsSubmit() {
