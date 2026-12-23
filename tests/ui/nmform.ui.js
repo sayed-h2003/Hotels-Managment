@@ -68,6 +68,18 @@ const step = p => p.evaluate(() => NMF && NMF.step);
   try { const tk = await p.evaluate(() => sessionUser.token); dbg.srv = T.E.fresh().api(tk, 'getBookingsAll', 'admin').rows.filter(b => b.bookingId === id).map(b => b.notes); } catch (e) { dbg.srv = String(e.message); }
   dbg.calls = T.calls.slice(-8).map(c => c.fn).join(',');
   ck(call.args[0].editId === id && dbg.n === 'ملاحظة تعديل', 'حفظ التعديل اتطبق على نفس الحجز' + (dbg.n === 'ملاحظة تعديل' ? '' : ' — ' + JSON.stringify(dbg) + ' ' + (call.err || '') + ' sheet=' + (T.E.sheets.Bookings_Master.find(r => r[0] === id) || [])[15] + ' calls=' + T.calls.filter(c => c.fn === 'saveBooking').length));
+  // V4.02 — تقويم المعاينة في الحجز: الدخول يتغير والليالي ثابتة، والخروج بيتعلّم عليه المدى
+  await p.evaluate(() => { nmCloseSheet(); NMF = null; nmOpenForm(null, { hotelName: 'فندق النور' }); }); await T.wait(1200);
+  await p.evaluate(() => { NMF.F.contractId = 'K1'; NMF.F.ci = _nmAdd_(_nmToday_(), 3); NMF.F.co = _nmAdd_(_nmToday_(), 8); NMF.step = 1; _nmfRender_(); });
+  ck(await p.evaluate(() => !document.querySelector('#nm_sheet input[type="date"]') && document.querySelectorAll('#nm_sheet [data-nmdp]').length === 2), 'الحجز: الدخول والخروج بالتقويم الجديد (مش تقويم الموبايل)');
+  await p.click('[data-nmdp="nmf_ci"]'); await T.wait(200);
+  ck(await p.evaluate(() => document.getElementById('nm_dpk').classList.contains('on') && /تاريخ الدخول/.test(document.getElementById('nm_dpk').innerText) && document.querySelectorAll('#nm_dpk .we').length >= 8), 'التقويم: عنوانه «تاريخ الدخول» والجمعة والسبت ملوّنين');
+  const pick = await p.evaluate(() => { const b = Array.from(document.querySelectorAll('#nm_dpk [data-nmdpd]')).find(x => x.dataset.nmdpd > _nmAdd_(_nmToday_(), 3)) || document.querySelector('#nm_dpk [data-nmdpn="1"]'); return b.dataset.nmdpd || ''; });
+  if (pick) { await p.click('#nm_dpk [data-nmdpd="' + pick + '"]'); await T.wait(300);
+    ck(await p.evaluate(d => NMF.F.ci === d && NMF.F.co === _nmAdd_(d, 5), pick), 'اختيار الدخول ⇒ الخروج اتحرك بنفس عدد الليالي (5)'); }
+  await p.click('[data-nmdp="nmf_co"]'); await T.wait(200);
+  ck(await p.evaluate(() => /الدخول/.test(document.querySelector('#nm_dpk .nm-dpt').innerText) && (document.querySelectorAll('#nm_dpk .rg').length > 0 || +NMF.F.co.slice(8) <= 5)), 'تقويم الخروج: مكتوب فيه الدخول والمدى متعلّم');
+  await p.click('#nm_dpk [data-nmdpx]'); await T.wait(150);
   ck(T.errors.length === 0, 'لا أخطاء JavaScript (المدير)' + (T.errors.length ? ': ' + T.errors.slice(0, 2).join(' | ') : ''));
   await T.close();
   // موظف حجوزات بلا مالية: من غير سعر، والتعديل ما يغيرش السعر

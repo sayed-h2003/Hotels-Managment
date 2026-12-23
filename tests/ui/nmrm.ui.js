@@ -18,42 +18,61 @@ const seedMore = E => {
   await T.login('admin'); await T.wait(2500);
   await p.click('[data-nmbn="R"]'); await T.wait(1500);
   ck(await p.evaluate(() => NM.scr === 'R' && !document.body.classList.contains('nm-old-tmp') && NM.rm.data && NM.rm.data.rows.length > 0), 'زرار «التسكين» بيفتح الشاشة الجديدة بالحجوزات');
-  ck(await p.evaluate(() => /محتاج تسكين <small>\d+/.test(document.querySelector('[data-nmrmf="need"]').innerHTML) && document.querySelectorAll('[data-nmrmh]').length === 3), 'العدّادات وفلتر الفنادق ظاهرين من أول تحميل');
-  ck(await p.evaluate(() => Array.from(document.querySelectorAll('[data-nmrmo]')).every(b => { const r = NM.rm.data.rows.find(x => x.bookingId === b.dataset.nmrmo); return r.due && r.assigned < r.rooms; })), '«محتاج تسكين»: المؤكد غير المسكّن بس');
-  ck(/الصفا: لسه ما اتعرّفتش غرفه/.test(await p.evaluate(() => document.getElementById('nm_rmb').innerText)), 'تنبيه الفندق اللي مالوش غرف');
-  await p.click('[data-nmrmf="all"]'); await T.wait(200);
-  const id = await p.evaluate(() => NM.rm.data.rows.find(r => r.hotel === 'فندق النور' && r.rooms >= 2 && r.assigned === 0).bookingId);
+  // V4.02 — زي المعاينة: شرايح الفنادق + يحتاج تسكين / موقف اليوم / رف الغرف
+  ck(await p.evaluate(() => Array.from(document.querySelectorAll('[data-nmrmv]')).map(b => b.innerText).join(',') === 'يحتاج تسكين,موقف اليوم,رف الغرف' && document.querySelectorAll('[data-nmrmh]').length >= 2 && !document.querySelector('[data-nmrmh=""]')), 'شرايح الفنادق (من غير «كل الفنادق») + 3 طرق عرض');
+  await p.click('[data-nmrmh="فندق النور"]'); await T.wait(200);
+  ck(await p.evaluate(() => /متوسط التسكين في فندق النور/.test(document.getElementById('nm_rmb').innerText) && document.querySelectorAll('#nm_rmb .nm-gh').length > 0 && Array.from(document.querySelectorAll('#nm_rmb [data-nmrmo]')).every(b => NM.rm.data.rows.find(r => r.bookingId === b.dataset.nmrmo).hotel === 'فندق النور')), '«يحتاج تسكين»: كروت الفندق المختار متجمّعة باليوم + متوسط التسكين');
+  const id = await p.evaluate(() => NM.rm.data.rows.find(r => r.hotel === 'فندق النور' && r.rooms >= 2 && r.assigned === 0 && /مؤكد/.test(r.status)).bookingId);
   const need = await p.evaluate(i => NM.rm.data.rows.find(r => r.bookingId === i).rooms, id);
-  await p.click('[data-nmrmo="' + id + '"]'); await T.wait(1500);
-  ck(await p.evaluate(() => NMR && NMR.step === 1 && document.querySelectorAll('.nm-stp').length === 3), 'الضغط على الحجز ⇒ الخطوة 2 (الغرف) من 3');
-  ck(await p.evaluate(n => NMR.order.length === n, need), 'التوزيعة العادلة جاهزة (' + need + ' غرفة)');
-  // تبديل غرفة
-  const first = await p.evaluate(() => NMR.order[0]);
-  await p.click('[data-nmrmt="' + first + '"]'); await T.wait(150);
-  ck(await p.evaluate(f => NMR.sel[f] == null, first), 'دوس على غرفة مختارة ⇒ اتشالت');
-  const other = await p.evaluate(() => _nmRmRooms_().find(r => NMR.sel[r.roomId] == null && /^20/.test(r.roomNo)).roomId);
-  await p.click('[data-nmrmt="' + other + '"]'); await T.wait(150);
-  ck(await p.evaluate(o => NMR.sel[o] === 3, other), 'غرفة جديدة (ثلاثي) ⇒ اتختارت بأسرّتها (3)');
-  ck(await p.evaluate(() => Array.from(document.querySelectorAll('.nm-tile')).filter(t => t.getAttribute('aria-pressed') !== 'true').every(t => t.disabled)), 'بعد ما الغرف اكتملت الباقي مقفول');
-  await p.click('[data-nmrmp="' + other + '|1"]'); await T.wait(150);
-  ck(await p.evaluate(o => NMR.sel[o] === 3, other), 'الأفراد ما يزيدوش عن أسرّة الغرفة');
-  await p.click('[data-nmrmp="' + other + '|-1"]'); await T.wait(150);
-  // المتوسط + اقتراح جديد
-  await p.click('[data-nmrmavg="0.5"]'); await p.click('[data-nmrmavg="0.5"]'); await p.click('[data-nmrmavg="0.5"]'); await p.click('[data-nmrmavg="0.5"]');
-  await p.click('[data-nmrmfair]'); await T.wait(1500);
+  await p.click('#nm_rmb [data-nmrmo="' + id + '"]'); await T.wait(1500);
+  ck(await p.evaluate(() => NMR && NMR.step === 0 && Array.from(document.querySelectorAll('.nm-stp')).map(b => b.innerText.replace(/\d/g, '').trim()).join(',') === 'الغرف,النزلاء,المراجعة'), 'نافذة التسكين: الغرف ← النزلاء ← المراجعة');
+  ck(await p.evaluate(n => _nmRmOn_().length === n && /اقتراح عادل/.test(document.getElementById('nmr_body').innerText) && document.querySelectorAll('.nm-prop').length === n, need), 'الاقتراح العادل جاهز (' + need + ' غرفة) كصفوف بصح وعدّاد أفراد');
+  // شيل غرفة وزوّد غرفة تانية من الفاضية
+  await p.evaluate(() => { const c = document.querySelector('[data-nmrmon="0"]'); c.click(); }); await T.wait(150);
+  ck(await p.evaluate(n => _nmRmOn_().length === n - 1 && /ناقص 1/.test(document.getElementById('nmr_body').innerText), need), 'شيل الصح ⇒ «ناقص 1»');
+  const add = await p.evaluate(() => { const b = Array.from(document.querySelectorAll('[data-nmrmadd]')).find(x => /^20/.test(x.innerText)); return b && b.dataset.nmrmadd; });
+  await p.click('[data-nmrmadd="' + add + '"]'); await T.wait(150);
+  const k3 = await p.evaluate(a => NMR.list.findIndex(x => x.roomId === a), add);
+  ck(await p.evaluate(([n, k]) => _nmRmOn_().length === n && NMR.list[k].pax === 3, [need, k3]), 'غرفة من «غرف تانية فاضية» (ثلاثي) ⇒ اتضافت بأسرّتها (3)');
+  await p.click('[data-nmrmp="' + k3 + '|1"]'); await T.wait(150);
+  ck(await p.evaluate(k => NMR.list[k].pax === 3, k3), 'الأفراد ما يزيدوش عن أسرّة الغرفة');
+  await p.click('[data-nmrmp="' + k3 + '|-1"]'); await T.wait(150);
+  // المتوسط ⇒ اقتراح جديد من نفس النظام
+  await p.click('[data-nmrmavg="0.1"]'); await T.wait(1800);
   const sc = T.calls.filter(c => c.fn === 'suggestRooming').pop();
-  ck(sc.args[1] === 2 && await p.evaluate(n => NMR.order.length === n && NMR.avg === 2, need), '«وزّع بالعدل» بالمتوسط اللي اخترته (2) ⇒ اقتراح جديد من نفس النظام');
-  await p.click('[data-nmrmgo="2"]'); await T.wait(200);
-  ck(await p.evaluate(() => NMR.step === 2 && /كل غرف الحجز اتسكّنت/.test(document.getElementById('nmr_body').innerText)), 'المراجعة: «كل غرف الحجز اتسكّنت»');
-  await p.fill('#nmr_ref', 'HTL-55'); await p.fill('#nmr_n', 'دور عالي');
-  const sel = await p.evaluate(() => NMR.order.map(i => ({ roomId: i, pax: NMR.sel[i] })));
+  ck(sc.args[1] > 0 && await p.evaluate(n => _nmRmOn_().length === n, need), 'تغيير المتوسط ⇒ اقتراح جديد من suggestRooming (' + sc.args[1] + ')');
+  // النزلاء
+  await p.click('[data-nmrmnext]'); await T.wait(200);
+  const firstNo = await p.evaluate(() => _nmRmOn_()[0].roomNo);
+  ck(await p.evaluate(() => NMR.step === 1 && document.querySelectorAll('[data-nmgn$="|n"]').length === _nmRmOn_().reduce((t, x) => t + x.pax, 0)), 'النزلاء: اسم ورقم جواز لكل فرد');
+  await p.fill('[data-nmgn="' + firstNo + '|0|n"]', 'نزيل تجريبي ب'); await p.fill('[data-nmgn="' + firstNo + '|0|p"]', 'P000001');
+  await p.click('[data-nmrmnext]'); await T.wait(200);
+  ck(await p.evaluate(() => NMR.step === 2 && /1 اسم متسجّل/.test(document.getElementById('nmr_body').innerText) && /غرف متسكّنة/.test(document.getElementById('nmr_body').innerText) && !!document.querySelector('[data-nmrmprint]')), 'المراجعة: قبل الحفظ + الغرف + نموذج التسكين للعميل');
+  await p.fill('#nmr_ref', 'HTL-55');
+  const sel = await p.evaluate(() => _nmRmOn_().map(x => ({ roomId: x.roomId, pax: x.pax })));
   await p.click('[data-nmrmsave]'); await T.wait(3000);
   const sv = T.calls.filter(c => c.fn === 'saveRoomAssignment').pop();
-  ck(sv && !sv.err && sv.args[0] === id && JSON.stringify(sv.args[1].rooms) === JSON.stringify(sel) && sv.args[1].hotelRef === 'HTL-55' && sv.args[1].notes === 'دور عالي', 'الحفظ بنفس saveRoomAssignment وبالغرف والأفراد ورقم حجز الفندق');
+  ck(sv && !sv.err && sv.args[0] === id && JSON.stringify(sv.args[1].rooms) === JSON.stringify(sel) && sv.args[1].hotelRef === 'HTL-55' && sv.args[1].guests.some(g => g.name === 'نزيل تجريبي ب' && g.passport === 'P000001' && g.roomNo === firstNo), 'الحفظ بنفس saveRoomAssignment بالغرف والأفراد ورقم الفندق والنزلاء');
   ck(await p.evaluate(i => !NMR && NM.rm.data.rows.find(r => r.bookingId === i).assigned > 0, id), 'بعد الحفظ القائمة اتحدثت والحجز بقى مسكّن');
-  // إعادة الفتح: التسكين الحالي يظهر كما هو
   await p.evaluate(i => nmRmOpen(i), id); await T.wait(1500);
-  ck(await p.evaluate(s => JSON.stringify(NMR.order.map(i => ({ roomId: i, pax: NMR.sel[i] }))) === JSON.stringify(s) && NMR.ref === 'HTL-55', sel), 'إعادة الفتح ⇒ نفس الغرف والأفراد ورقم الفندق');
+  ck(await p.evaluate(s => JSON.stringify(_nmRmOn_().map(x => ({ roomId: x.roomId, pax: x.pax }))) === JSON.stringify(s) && NMR.ref === 'HTL-55' && /التسكين المحفوظ/.test(document.getElementById('nmr_body').innerText) && (NMR.guests[Object.keys(NMR.guests)[0]] || [])[0].n === 'نزيل تجريبي ب', sel), 'إعادة الفتح ⇒ نفس الغرف والأفراد ورقم الفندق والأسماء');
+  await p.evaluate(() => nmRmClose());
+  // موقف اليوم
+  await p.click('[data-nmrmv="day"]'); await T.wait(1500);
+  const dv = await p.evaluate(i => ({ tiles: document.querySelectorAll('.nm-rtile').length, mine: document.querySelectorAll('.nm-rtile[data-nmrmo="' + i + '"]').length, chips: document.querySelectorAll('[data-nmrmday]').length, t: document.getElementById('nm_rmb').innerText }), id);
+  ck(dv.tiles === 14 && dv.chips === 14 && /تأكيد التسكين يوم/.test(dv.t) && /فاضية/.test(dv.t), 'موقف اليوم: 14 غرفة بحالتها + أيام + الأعداد');
+  const ci = await p.evaluate(i => NM.rm.data.rows.find(r => r.bookingId === i).ciIso, id);
+  if (await p.$('[data-nmrmday="' + ci + '"]')) { await p.click('[data-nmrmday="' + ci + '"]'); await T.wait(200);
+    ck(await p.evaluate(i => document.querySelectorAll('.nm-rtile.s-arr[data-nmrmo="' + i + '"]').length > 0, id), 'يوم وصول الحجز: غرفه «وصول»'); }
+  ck(await p.evaluate(() => !!document.querySelector('[data-nmrmdue]') && !!document.querySelector('[data-nmrmlist]')), 'زراير «تأكيد الوصول والمغادرة» و«توزيعة اليوم»');
+  await p.click('[data-nmrmdue]'); await T.wait(300);
+  ck(await p.evaluate(() => /وصول لسه ما اتأكدش/.test(document.getElementById('nm_sheet').innerText) && /مغادرة لسه ما اتأكدتش/.test(document.getElementById('nm_sheet').innerText)), 'تأكيد اليوم: الوصول والمغادرة');
+  await p.evaluate(() => nmCloseSheet());
+  // رف الغرف
+  await p.click('[data-nmrmv="rack"]'); await T.wait(300);
+  ck(await p.evaluate(i => document.querySelectorAll('.nm-rackg .dh').length === 14 && document.querySelectorAll('.nm-rackg .br[data-nmrmo="' + i + '"]').length > 0, id), 'رف الغرف: 14 يوم والحجز أشرطة على غرفه');
+  await p.evaluate(i => document.querySelector('.nm-rackg .br[data-nmrmo="' + i + '"]').click(), id); await T.wait(1500);
+  ck(await p.evaluate(i => NMR && NMR.id === i, id), 'دوسة على الشريط ⇒ نافذة التسكين');
   await p.evaluate(() => nmRmClose());
   // حفظ غرف المورد وأسماء النزلاء المسجّلة
   const keep = await p.evaluate(async () => {
@@ -92,7 +111,6 @@ const seedMore = E => {
   await p.evaluate(() => localStorage.setItem('ha_ui_v1', 'new'));
   await T.login('rmv'); await T.wait(2500);
   await p.click('[data-nmbn="R"]'); await T.wait(1500);
-  await p.click('[data-nmrmf="all"]'); await T.wait(200);
   await p.evaluate(() => nmRmOpen(NM.rm.data.rows.find(r => r.hotel === 'فندق النور').bookingId)); await T.wait(1500);
   await p.evaluate(() => { NMR.step = 2; _nmRmRender_(); });
   ck(await p.evaluate(() => !document.querySelector('[data-nmrmsave]') && !document.querySelector('[data-nmrmdel]') && /مش من صلاحيتك/.test(document.getElementById('nmr_body').innerText)), 'مشاهدة بس: من غير حفظ ولا إلغاء، ورسالة واضحة');

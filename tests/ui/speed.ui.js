@@ -18,8 +18,8 @@ const seedMore = E => { const t = E.fresh().loginUser('admin', 'x', {}).token; E
   ck(JSON.stringify(loc) === JSON.stringify(srv), 'التوافر المحسوب على الجهاز = حساب الخادم (فندقين × 60 ليلة)');
   T.calls.length = 0;
   await p.click('[data-nmbn="V"]'); await T.wait(300);
-  ck(await p.evaluate(() => NM.av.data && NM.av.data.local && document.querySelectorAll('.nm-bar').length === 22) && !T.calls.some(c => c.fn === 'getNightlyAvailability'), 'شاشة التوافر بتظهر فوراً من غير ما تستنى الخادم');
-  await p.click('[data-nmavm="1"]'); await T.wait(100);
+  ck(await p.evaluate(() => NM.av.data && NM.av.data.local && document.querySelectorAll('[data-nmavd]').length >= 11) && !T.calls.some(c => c.fn === 'getNightlyAvailability'), 'شاشة التوافر بتظهر فوراً من غير ما تستنى الخادم');
+  await p.click('[data-nmavpl="1"]'); await T.wait(100);
   ck(await p.evaluate(() => NM.av.data.local && NM.av.data.fromIso === NM.av.from) && !T.calls.some(c => c.fn === 'getNightlyAvailability'), 'تغيير الفترة فوري (من غير نداء)');
   // النموذج يفتح من غير انتظار
   await p.click('[data-nmbn="B"]'); await T.wait(300);
@@ -67,15 +67,15 @@ const seedMore = E => { const t = E.fresh().loginUser('admin', 'x', {}).token; E
   await p.evaluate(() => { nmCloseForm(); NM.basis = null; nmBasisLoad(true); }); await T.wait(1500);
   // التسكين في الخلفية + رجوع لو اترفض
   await p.click('[data-nmbn="R"]'); await T.wait(1500);
-  await p.click('[data-nmrmf="all"]'); await T.wait(200);
-  const rid = await p.evaluate(() => NM.rm.data.rows.find(r => r.hotel === 'فندق النور' && r.assigned === 0 && r.rooms >= 1).bookingId);
+  await p.click('[data-nmrmh="فندق النور"]'); await T.wait(200);
+  const rid = await p.evaluate(() => document.querySelector('#nm_rmb [data-nmrmo]') && NM.rm.data.rows.find(r => r.bookingId === document.querySelector('#nm_rmb [data-nmrmo]').dataset.nmrmo && r.assigned === 0) ? document.querySelector('#nm_rmb [data-nmrmo]').dataset.nmrmo : NM.rm.data.rows.find(r => r.hotel === 'فندق النور' && r.assigned === 0 && /مؤكد/.test(r.status) && r.coIso > _nmToday_()).bookingId);
   await p.evaluate(i => nmRmOpen(i), rid); await T.wait(1500);
   ck(await p.evaluate(i => { NMR.step = 2; _nmRmRender_(); document.querySelector('[data-nmrmsave]').click(); return !NMR && NM.rm.data.rows.find(r => r.bookingId === i)._pending && /جاري الحفظ/.test(document.getElementById('nm_rmb').innerText); }, rid), 'حفظ التسكين: اتقفل والقائمة بيّنت «جاري الحفظ» فوراً');
   await T.wait(3000);
   ck(await p.evaluate(i => { const r = NM.rm.data.rows.find(x => x.bookingId === i); return r && !r._pending && r.assigned > 0; }, rid), 'بعد رد الخادم: الحجز مسكّن');
-  const rid2 = await p.evaluate(() => NM.rm.data.rows.find(r => r.hotel === 'فندق النور' && r.assigned === 0).bookingId);
+  const rid2 = await p.evaluate(() => NM.rm.data.rows.find(r => r.hotel === 'فندق النور' && r.assigned === 0 && /مؤكد/.test(r.status) && r.coIso > _nmToday_()).bookingId);
   await p.evaluate(i => nmRmOpen(i), rid2); await T.wait(1500);
-  await p.evaluate(() => { NMR.sel[NMR.order[0]] = 9; NMR.step = 2; _nmRmRender_(); document.querySelector('[data-nmrmsave]').click(); });
+  await p.evaluate(() => { NMR.list[0].pax = 9; NMR.step = 2; _nmRmRender_(); document.querySelector('[data-nmrmsave]').click(); });
   await T.wait(2500);
   ck(await p.evaluate(i => { const r = NM.rm.data.rows.find(x => x.bookingId === i); return r.assigned === 0 && !r._pending && NMR && NMR.id === i && NMR.step === 2; }, rid2), 'التسكين اترفض ⇒ القائمة رجعت والخطوات اتفتحت تاني');
   await p.evaluate(() => nmRmClose());

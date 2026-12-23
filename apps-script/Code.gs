@@ -3619,7 +3619,7 @@ function getAvailabilityBasis(currentUser) { _apiGuard_();
       var c = cData[i]; if (!c[0] || c[12] === true) continue;
       var hn = String(c[1] || ""); if (!hn || (allowed && !allowed[hn])) continue;
       cHotel[String(c[0])] = hn;
-      var s0 = iso(c[3]), e0 = iso(c[4]); if (s0 && e0) contracts.push([hn, s0, e0, parseFloat(c[6]) || 0, String(c[0])]);
+      var s0 = iso(c[3]), e0 = iso(c[4]); if (s0 && e0) contracts.push([hn, s0, e0, parseFloat(c[6]) || 0, String(c[0]), String(c[14] || "")]); // V4.02 — نوع التعاقد (رئيسي/إضافي) لسطر السعة في الشارت
     }
     var bData = _getSheetValues_("Bookings_Master"), cut = _dateOnly_(new Date()); cut = new Date(cut.getFullYear(), cut.getMonth(), cut.getDate() - 62);
     var books = [];
@@ -6008,7 +6008,7 @@ function saveSessionTimeoutMinutes(minutes, currentUser) { _apiGuard_();
 // ═══════════════════════════════════════════════════════════════
 // v3.0 — رقم نسخة النظام المصدر الوحيد الموحّد (يُحقن للواجهة عبر getAppBootstrap)
 // ═══════════════════════════════════════════════════════════════
-var APP_VERSION = "V4.01";
+var APP_VERSION = "V4.02";
 // V3.54 — ترتيب أرقام الإصدارات رقمياً وبلا حساسية لحالة الحرف (v3.9 < v3.10 < V3.54)
 function _cmpVersion_(a, b) {
   var pa = String(a).replace(/^[vV]/, "").split("."), pb = String(b).replace(/^[vV]/, "").split(".");
