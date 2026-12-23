@@ -52,6 +52,8 @@ async function start(o) {
     await page.fill('#login_username', user); await page.fill('#login_password', pass || 'x');
     await page.evaluate(() => doLogin());
     await page.waitForFunction(() => typeof sessionUser !== 'undefined' && sessionUser && document.getElementById('Login_Screen').style.display === 'none', null, { timeout: 15000 });
+    // V4.01 — شاشة اختيار التصميم بتظهر بعد كل دخول على الموبايل: لو فيه اختيار محفوظ نكمّل بيه (إلا لو الاختبار عايز يشوفها)
+    if (!T.keepChooser) await page.evaluate(() => { const c = document.getElementById('nm_chooser'); if (c && c.classList.contains('on') && localStorage.getItem('ha_ui_v1')) c.querySelector('[data-nmgo]').click(); });
   };
   T.close = async () => { await context.close(); if (!o.browser) await browser.close(); };
   if (o.goto !== false) await T.goto();
