@@ -8009,8 +8009,19 @@ function saveWaitlistEditSubmit() {
 // ═══════════════════════════════════════════════════════════════
 // لوحة المعلومات (Dashboard)
 // ═══════════════════════════════════════════════════════════════
-function loadDashboard() {
-  ['dashHotelSummary','dashSalesMatrix','dashUpcoming','dashLowOcc','dashKpis'].forEach(function(id){
+// V4.11 — تحديث لحظي: أي تعديل حجز من أي مستخدم ⇒ اللوحة المفتوحة تتحدّث صامتة (من غير «جاري التحميل»)، مع تجميع التغييرات المتتالية
+var _dashRtT = null;
+function _dashRtSoon_() {
+  if (_dashRtT) clearTimeout(_dashRtT);
+  _dashRtT = setTimeout(function() {
+    _dashRtT = null;
+    try { if (typeof _ccMarkStale_ === 'function' && sessionUser) _ccMarkStale_('getDashboardData', [sessionUser.username]); } catch (e0) {}
+    try { if (typeof nmActive === 'function' && nmActive() && NM.scr === 'D') { nmDshLoad(true); return; } } catch (e1) {}
+    try { var el = document.getElementById('Dashboard_Screen'); if (el && el.classList.contains('active-screen') && !(typeof nmActive === 'function' && nmActive())) loadDashboard(true); } catch (e2) {}
+  }, 600);
+}
+function loadDashboard(silent) {
+  if (!silent) ['dashHotelSummary','dashSalesMatrix','dashUpcoming','dashLowOcc','dashKpis'].forEach(function(id){
     document.getElementById(id).innerHTML = '<div class="dash-panel"><div class="placeholder-box">جاري التحميل...</div></div>';
   });
   google.script.run.withSuccessHandler(function(data) {
@@ -8023,6 +8034,7 @@ function loadDashboard() {
     var lu = document.getElementById('dashLastUpdate');
     if (lu) lu.innerText = '🕓 آخر تحديث: ' + _fmtNowLatin_();
   }).withFailureHandler(function(e) {
+    if (silent) return; // التحديث الصامت: اللي ظاهر يفضل
     document.getElementById('dashHotelSummary').innerHTML = '<div class="dash-panel" style="color:var(--clr-danger);">'+(e.message||e)+'</div>';
   }).getDashboardData(sessionUser.username);
 }
@@ -8324,6 +8336,7 @@ function _handleAvailVersion(v, bk) {
         } catch(e) {}
         try { if (typeof NM !== 'undefined' && NM.rows) nmLoadBookings(); if (typeof NM !== 'undefined' && NM.basis) nmBasisLoad(true); if (typeof NM !== 'undefined' && NM.rm) { if (nmActive() && NM.scr === 'R') nmRmLoad(true); else NM.rm.data = null; } } catch (eN) {}
       }
+      _dashRtSoon_(); // V4.11 — لوحة المعلومات لحظية (كمبيوتر وموبايل)
       invalidateScreenCache('Availability_Screen');
       var screenEl = document.getElementById('Availability_Screen');
       var hotelVal = document.getElementById('avail_hotel_select') ? document.getElementById('avail_hotel_select').value : '';
