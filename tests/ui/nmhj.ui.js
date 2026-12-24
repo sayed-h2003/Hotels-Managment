@@ -34,7 +34,7 @@ const M = { mobile: true, viewport: { width: 390, height: 844 } };
   ck(await p.evaluate(() => { const b = document.querySelector('[data-nmdp="nmf_ci"] .nm-hj'); return !!b && b.textContent === _nmHf_(document.getElementById('nmf_ci').value); }), 'زرار التاريخ: الهجري تحت الميلادي');
   await p.click('[data-nmdp="nmf_co"]'); await T.wait(300);
   ck(await p.evaluate(() => { const o = document.getElementById('nm_dpk'); return /هـ/.test(o.querySelector('.nm-dphj').textContent) && o.querySelectorAll('[data-nmdpd] small').length >= 28; }), 'التقويم: الشهر الهجري فوق ورقم اليوم الهجري في كل خانة');
-  ck(await p.evaluate(t => { const b = document.querySelector('#nm_dpk [data-nmdpd="' + t + '"] small'); return b && +b.textContent === _nmHj_(t).day; }, today), 'اليوم الهجري في التقويم مطابق');
+  ck(await p.evaluate(() => { const v = document.getElementById('nmf_co').value, b = document.querySelector('#nm_dpk [data-nmdpd="' + v + '"] small'); return !!b && +b.textContent === _nmHj_(v).day; }), 'اليوم الهجري في التقويم مطابق'); // يوم الخروج نفسه (ظاهر دايماً في شهره، مهما كان تاريخ النهارده)
   await p.evaluate(() => { nmDpClose(); });
   await p.evaluate(() => { nmCloseSheet(); NMF = null; }); await T.wait(300);
   // التوافر
