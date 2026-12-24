@@ -8,11 +8,10 @@ const cards = p => p.evaluate(() => Array.from(document.querySelectorAll('#nm_ro
 (async () => {
   const browser = await chromium.launch();
   // ── المدير على الموبايل ──
-  let T = await start(Object.assign({ browser }, M)), p = T.page;
-  await T.login('admin'); await T.wait(2000);
-  ck(await p.evaluate(() => document.getElementById('nm_chooser').classList.contains('on')), 'أول فتح على الموبايل: شاشة اختيار الشكل');
-  await p.click('[data-nmpick="new"]'); await p.click('[data-nmgo]'); await T.wait(1500);
-  ck(await on(p) && await p.evaluate(() => localStorage.getItem('ha_ui_v1')) === 'new', 'اختيار «الجديد»: اتفتح واتحفظ على الجهاز');
+  let T = await start(Object.assign({ browser, ui: 'fresh' }, M)), p = T.page;
+  await T.login('admin'); await T.wait(2500);
+  ck(await on(p) && !(await p.evaluate(() => document.getElementById('nm_chooser').classList.contains('on'))), '(V4.12) أول فتح على الموبايل: التصميم الجديد على طول من غير سؤال');
+  ck(await p.evaluate(() => !document.querySelector('#nm_root .nm-beta')), 'من غير علامة «تجريبي»');
   const all = await p.evaluate(() => NM.rows.length), n0 = (await cards(p)).length;
   ck(all > 0 && n0 > 0, 'كروت الحجوزات ظاهرة (' + n0 + ' كارت من ' + all + ' حجز)');
   ck(await p.evaluate(() => Array.from(document.querySelectorAll('#nm_root .nm-gh span:first-child')).map(x => x.innerText).every(t => ['وصول النهارده', 'نزلاء حالياً', 'وصول بكرة', 'خلال الأسبوع', 'بعد كده', 'خرجوا', 'ملغاة'].indexOf(t) > -1)), 'الكروت متجمّعة باليوم (وصول النهارده / نزلاء حالياً / بكرة …)');
@@ -71,18 +70,22 @@ const cards = p => p.evaluate(() => Array.from(document.querySelectorAll('#nm_ro
   await p.evaluate(() => nmSetUi('new')); await T.wait(300);
   await p.reload(); await T.wait(2000);
   ck(await on(p), 'بعد إعادة الفتح: الجديد على طول');
-  // V4.01 — بعد كل تسجيل دخول على الموبايل: شاشة الاختيار تظهر والاختيار الأخير متعلّم
-  await p.evaluate(() => doLogout({ keepDevice: true, noServer: true })); await T.wait(800);
-  T.keepChooser = true; await T.login('admin'); await T.wait(1500);
-  ck(await p.evaluate(() => document.getElementById('nm_chooser').classList.contains('on') && document.querySelector('#nm_chooser [data-nmpick="new"]').getAttribute('aria-pressed') === 'true'), 'دخول تاني: شاشة الاختيار ظهرت و«الجديد» متعلّم (آخر اختيار)');
-  await p.click('[data-nmpick="old"]'); await p.click('[data-nmgo]'); await T.wait(800);
-  ck(!(await on(p)) && await p.evaluate(() => localStorage.getItem('ha_ui_v1')) === 'old', 'اختيار «الحالي» من شاشة الدخول يفتح الحالي');
+  // V4.12 — بعد الدخول: مفيش سؤال، والاختيار المحفوظ بيتحترم
+  await p.evaluate(() => nmSetUi('old')); await T.wait(300);
   await p.evaluate(() => doLogout({ keepDevice: true, noServer: true })); await T.wait(800);
   await T.login('admin'); await T.wait(1500);
-  ck(await p.evaluate(() => document.getElementById('nm_chooser').classList.contains('on')), 'دخول تالت: الاختيار ظهر تاني');
-  await p.click('[data-nmpick="new"]'); await p.click('[data-nmgo]'); await T.wait(1500);
-  ck(await on(p) && await p.evaluate(() => /الحجوزات/.test(document.getElementById('nm_root').innerText)), 'اختيار «الجديد التجريبي» يعرض التصميم الجديد اللي شغالين عليه');
-  T.keepChooser = false;
+  ck(!(await on(p)) && !(await p.evaluate(() => document.getElementById('nm_chooser').classList.contains('on'))), 'اختار القديم ⇒ بعد الدخول القديم من غير سؤال');
+  ck(await p.evaluate(() => /التصميم الجديد للموبايل/.test(document.body.innerHTML)), 'القديم فيه طريق للرجوع للجديد (قايمة الاسم)');
+  await p.evaluate(() => nmSetUi('new')); await T.wait(1500);
+  ck(await on(p) && await p.evaluate(() => /الحجوزات/.test(document.getElementById('nm_root').innerText)), 'الرجوع للجديد يعرضه على طول');
+  // جهاز كان مختار «الحالي» أيام السؤال ⇒ يتحوّل للجديد مرة واحدة
+  await p.evaluate(() => { localStorage.removeItem('ha_ui_m412'); localStorage.setItem('ha_ui_v1', 'old'); doLogout({ keepDevice: true, noServer: true }); }); await T.wait(800);
+  await T.login('admin'); await T.wait(1500);
+  ck(await on(p), 'الاختيار القديم «الحالي» اتحوّل للجديد مرة واحدة');
+  await p.evaluate(() => nmSetUi('old')); await p.evaluate(() => doLogout({ keepDevice: true, noServer: true })); await T.wait(800);
+  await T.login('admin'); await T.wait(1500);
+  ck(!(await on(p)), 'وبعدها لو رجع للقديم بنفسه يتحترم');
+  await p.evaluate(() => nmSetUi('new')); await T.wait(1500);
   ck(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2), 'بلا تمرير أفقي');
   ck(T.errors.length === 0, 'لا أخطاء JavaScript (المدير)' + (T.errors.length ? ': ' + T.errors.slice(0, 2).join(' | ') : ''));
   await T.close();

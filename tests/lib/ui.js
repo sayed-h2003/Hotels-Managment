@@ -50,6 +50,8 @@ async function start(o) {
     window.google.script.history = { replace: (st, params, hash) => { sessionStorage.setItem('__tophash', hash || ''); }, push: (st, params, hash) => { sessionStorage.setItem('__tophash', hash || ''); }, setChangeHandler() {} };
     window.google.script.url = { getLocation: cb => setTimeout(() => cb({ hash: sessionStorage.getItem('__tophash') || '', parameter: {}, parameters: {} }), 0) };
   });
+  // V4.12 — الجديد بقى الأساسي على الموبايل: اختبارات التصميم القديم على الموبايل (اللي ما اختارتش) تفضل على القديم. o.ui='fresh' = جهاز جديد من غير أي اختيار
+  if (o.mobile && !o.noLS && o.ui !== 'fresh') await page.addInitScript(() => { try { if (!localStorage.getItem('ha_ui_m412')) { localStorage.setItem('ha_ui_m412', '1'); if (!localStorage.getItem('ha_ui_v1')) localStorage.setItem('ha_ui_v1', 'old'); } } catch (e) {} });
   // V4.09 — محاكاة متصفح مانع التخزين جوه إطار جوجل (طرف تالت)
   if (o.noLS) await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } }); });
   T.wait = ms => new Promise(r => setTimeout(r, ms));

@@ -1902,7 +1902,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
         <div class="user-dropdown-header" id="user_dropdown_header">المستخدم</div>
         <div class="user-dropdown-item" onclick="openHomeScreenModal();closeUserDropdown()">🏠 الشاشة الرئيسية</div>
         <div class="user-dropdown-item" id="m_view_switch" onclick="_mCycleViewMode();closeUserDropdown()">📱 عرض الموبايل</div>
-        <div class="user-dropdown-item" onclick="closeUserDropdown();nmSetUi('new')">✨ التصميم الجديد للموبايل (تجريبي)</div>
+        <div class="user-dropdown-item" onclick="closeUserDropdown();nmSetUi('new')">✨ التصميم الجديد للموبايل</div>
         <div class="user-dropdown-item" onclick="openChangePasswordModal();closeUserDropdown()">🔑 تغيير كلمة المرور</div>
         <div class="user-dropdown-item" onclick="testBrowserNotification();closeUserDropdown()">🔔 اختبار إشعارات المتصفح</div>
         <div class="user-dropdown-item" onclick="closeUserDropdown();logoutAllMyDevices()">📵 خروج من كل أجهزتي</div>
@@ -3255,7 +3255,12 @@ function doLogin() {
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 var _NM_LS = 'ha_ui_v1';
 var NM = { pref: null, scr: 'B', q: '', qf: 'all', kp: '', adv: { hotel: '', st: [], sort: 'ci', from: '', to: '' }, rows: null, limit: 120, pick: 'new', drag: null, moved: false };
-function _nmPrefRead_() { var v = null; try { v = localStorage.getItem(_NM_LS); } catch (e) {} if (v !== 'new' && v !== 'old') v = window._nmUiHash || null; return (v === 'new' || v === 'old') ? v : null; } // V4.09 — أو من رابط الصفحة لو التخزين ممنوع
+function _nmPrefRead_() {
+  var v = null;
+  try { // V4.12 — الجديد بقى الأساسي: الاختيار القديم «الحالي» (من أيام شاشة السؤال بعد كل دخول) بيرجع للجديد مرة واحدة، وبعدها اختيار المستخدم بيتحترم
+    v = localStorage.getItem(_NM_LS);
+    if (!localStorage.getItem('ha_ui_m412')) { localStorage.setItem('ha_ui_m412', '1'); if (v === 'old') { v = null; localStorage.removeItem(_NM_LS); } }
+  } catch (e) {} if (v !== 'new' && v !== 'old') v = window._nmUiHash || null; return (v === 'new' || v === 'old') ? v : null; } // V4.09 — أو من رابط الصفحة لو التخزين ممنوع
 function _nmPrefSave_(v) { NM.pref = v; window._nmUiHash = v; try { localStorage.setItem(_NM_LS, v); } catch (e) {} try { if (_rkCur) _rkSet_(_rkCur); } catch (e2) {} }
 function _nmE_(s) { return escapeHtml(s == null ? '' : String(s)); }
 function _nmA_(s) { return escapeHtmlAttr(s == null ? '' : String(s)); }
@@ -3306,8 +3311,8 @@ function nmActive() { return document.body.classList.contains('nm-on'); }
 function nmAfterLogin() {
   NM.pref = _nmPrefRead_();
   if (!_mIsOn()) { nmHide(); return; }
-  if (!NM.pref || window._nmAskUi) { window._nmAskUi = false; if (NM.pref === 'new') { nmShow(); _nmWarm_(); } else nmHide(); nmShowChooser(); return; } // V4.01 — يتسأل بعد كل دخول، والاختيار الأخير متعلّم
-  if (NM.pref === 'new') { nmShow(); _nmWarm_(); } else nmHide();
+  window._nmAskUi = false; // V4.12 — مفيش سؤال بعد الدخول: الجديد هو الأساسي، والقديم لمن اختاره من «المزيد ← طريقة العرض»
+  if (NM.pref === 'old') nmHide(); else { nmShow(); _nmWarm_(); }
 }
 function nmShowChooser() {
   var c = document.getElementById('nm_chooser'); if (!c) return;
@@ -3330,8 +3335,8 @@ function nmHide() { document.body.classList.remove('nm-on'); document.body.class
 function nmSetUi(v) {
   _nmPrefSave_(v);
   if (v === 'new' && !_mIsOn()) { try { _mViewPref = 'mobile'; localStorage.setItem('ha_view_mode', 'mobile'); _mApplyViewMode_(); } catch (e) {} }
-  if (v === 'new') { nmShow(); showToast('اتفتح التصميم الجديد (تجريبي).', 'success'); }
-  else { nmHide(); showToast('اتفتح التصميم الحالي.', 'info'); }
+  if (v === 'new') { nmShow(); showToast('اتفتح التصميم الجديد.', 'success'); }
+  else { nmHide(); showToast('اتفتح التصميم القديم. ترجع للجديد من قايمة اسمك فوق ← «التصميم الجديد للموبايل».', 'info'); }
 }
 // شاشة لسه بالشكل الحالي: تفتح في البرنامج الحالي مع زرار الرجوع للجديد
 function nmOpenOld(screenId) {
@@ -3448,7 +3453,7 @@ function nmRender() {
   var root = document.getElementById('nm_root'); if (!root) return;
   var notif = 0; try { notif = (_myNotifications || []).filter(function(n) { return !n.isRead; }).length; } catch (e) {}
   var nav = [['B', 'الحجوزات', '🛎'], ['V', 'التوافر', '📅'], ['R', 'التسكين', '🛏'], ['M', 'المزيد', '☰']].filter(function(x) { return x[0] === 'M' || _nmCan_(x[0]); });
-  root.innerHTML = '<div class="nm-top">' + (_nmTopBack_() ? '<button type="button" class="nm-ib" data-nmback aria-label="رجوع للمزيد">→</button>' : '') + '<h2>' + (_NM_TITLES[NM.scr] || (_NM_EXT[NM.scr] && _NM_EXT[NM.scr].title) || '') + ' <span class="nm-beta">تجريبي</span></h2>'
+  root.innerHTML = '<div class="nm-top">' + (_nmTopBack_() ? '<button type="button" class="nm-ib" data-nmback aria-label="رجوع للمزيد">→</button>' : '') + '<h2>' + (_NM_TITLES[NM.scr] || (_NM_EXT[NM.scr] && _NM_EXT[NM.scr].title) || '') + '</h2>'
     + (_NM_EXT[NM.scr] && _NM_EXT[NM.scr].top ? _NM_EXT[NM.scr].top() : NM.scr === 'W' ? '<button type="button" class="nm-ib" data-nmwchk aria-label="افحص الإمكانية دلوقتي">⚡</button>' : NM.scr === 'N' ? '<button type="button" class="nm-ib" data-nmnflt aria-label="الفلاتر">⚙</button>' : '<button type="button" class="nm-ib" data-nmsearch aria-label="بحث شامل">🔍</button>')
     + '<button type="button" class="nm-ib" data-nmbell aria-label="التنبيهات">🔔' + (notif ? '<span class="nm-dot">' + notif + '</span>' : '') + '</button></div>'
     + '<main class="nm-main" id="nm_main"></main>'
@@ -3507,7 +3512,7 @@ function _nmScrM_() {
   if ((sessionUser.role || '').toLowerCase() === 'admin') { if (!_NM_EXT.P) add('Permissions_Screen', '🔐 الصلاحيات'); if (!_NM_EXT.S) add('Settings_Screen', '⚙️ الإعدادات'); }
   var nw = [['D', '📈 لوحة المعلومات'], ['W', '📋 قائمة الانتظار'], ['N', '🌙 نسك'], ['K', '📄 العقود والأقساط'], ['F', '📊 التقرير المالي'], ['A', '💰 الحسابات والدفعات'], ['L', '🕓 سجل التعديلات'], ['P', '🔐 الصلاحيات'], ['S', '⚙️ الإعدادات']].filter(function(x) { return _nmCan_(x[0]); }); // V4.03 — بالتصميم الجديد
   return (nw.length ? '<div class="nm-box" style="margin-top:12px;"><div class="nm-menu">' + nw.map(function(x) { return '<button type="button" data-nmgoscr="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>' : '')
-    + '<div class="nm-box" style="margin-top:12px;"><h4>طريقة العرض</h4><p class="nm-sub" style="margin:2px 0 8px;">بتتحفظ على الجهاز ده بس.</p><div class="nm-sg"><button type="button" data-nmui="new" aria-pressed="true">الجديد التجريبي</button><button type="button" data-nmui="old" aria-pressed="false">التصميم الحالي</button></div></div>'
+    + '<div class="nm-box" style="margin-top:12px;"><h4>طريقة العرض</h4><p class="nm-sub" style="margin:2px 0 8px;">الجديد هو الأساسي. لو محتاج القديم تقدر ترجعله، والاختيار بيتحفظ على الجهاز ده بس.</p><div class="nm-sg"><button type="button" data-nmui="new" aria-pressed="true">التصميم الجديد</button><button type="button" data-nmui="old" aria-pressed="false">التصميم القديم</button></div></div>'
     + (items.length ? '<div class="nm-box"><p class="nm-sub" style="margin:0 0 6px;">الشاشات الكاملة بالشكل الحالي:</p><div class="nm-menu">' + items.map(function(x) { return '<button type="button" data-nmold="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>' : '')
     + '<div class="nm-box"><div class="nm-menu"><button type="button" data-nmuser="pw">🔑 تغيير كلمة المرور</button><button type="button" data-nmuser="all">📵 خروج من كل أجهزتي</button><button type="button" class="d" data-nmuser="out">🚪 تسجيل خروج</button></div>'
     + '<p class="nm-sub" style="margin:8px 0 0;">' + _nmE_(sessionUser.fullName || sessionUser.username) + ' · ' + _nmE_(typeof CLIENT_APP_VERSION !== 'undefined' ? CLIENT_APP_VERSION : '') + '</p></div>';
