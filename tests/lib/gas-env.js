@@ -93,7 +93,12 @@ function makeEnv(opts) {
   let fileSeq = 0;
   const file = (id, b) => ({ getId: () => id, getBlob: () => b, getName: () => b.getName(), setSharing: () => {}, setTrashed: () => {}, getUrl: () => 'https://example.invalid/f/' + id, getSize: () => b.getBytes().length, getMimeType: () => b.getContentType() });
   const folder = { getId: () => 'FOLDER', getName: () => 'FOLDER', setName: () => folder, createFile: b => { const id = 'F' + (++fileSeq); calls.drive[id] = b; return file(id, b); }, getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => folder, setSharing: () => {}, getUrl: () => 'https://example.invalid/folder' };
-  const DriveApp = { getFolderById: () => folder, getRootFolder: () => folder, getFileById: id => { if (!calls.drive[id]) throw new Error('no file'); return file(id, calls.drive[id]); }, createFile: b => folder.createFile(b), Access: {}, Permission: {} };
+  // V4.13 — نسخ احتياطية: makeCopy لملف الشيت + getFiles في الفولدر (نسخ بتواريخ إنشاء متزايدة)
+  calls.backups = calls.backups || [];
+  const bkFile = r => ({ getId: () => r.id, getName: () => r.name, getUrl: () => 'https://example.invalid/b/' + r.id, getSize: () => 1000, getDateCreated: () => new Date(r.t), setTrashed: v => { if (v) r.trashed = true; } });
+  folder.getFiles = () => { const live = calls.backups.filter(r => !r.trashed); let i = 0; return { hasNext: () => i < live.length, next: () => bkFile(live[i++]) }; };
+  const ssFile = { makeCopy: (name, f) => { if (calls.backupFail) throw new Error(calls.backupFail); const r = { id: 'BK' + (calls.backups.length + 1), name, t: Date.now() + calls.backups.length }; calls.backups.push(r); return bkFile(r); } };
+  const DriveApp = { getFolderById: () => folder, getRootFolder: () => folder, getFileById: id => { if (id === 'TEST_SS_ID') return ssFile; if (!calls.drive[id]) throw new Error('no file'); return file(id, calls.drive[id]); }, createFile: b => folder.createFile(b), Access: {}, Permission: {} };
   const ctx = {
     SpreadsheetApp: { getActiveSpreadsheet: () => SS, flush: () => {}, create: () => SS, openById: () => SS },
     CacheService: { getScriptCache: () => Cache, getUserCache: () => Cache, getDocumentCache: () => Cache },

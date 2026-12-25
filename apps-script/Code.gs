@@ -596,6 +596,9 @@ function _apiTable_() {
     getTelegramSettings: { f: getTelegramSettings, u: 0 },
     testTelegramConnection: { f: testTelegramConnection, u: 0 },
     sendTelegramCheckinReminders: { f: sendTelegramCheckinReminders, u: -1 },
+    sendMorningDigest: { f: sendMorningDigest, u: -1, a: 1 }, // V4.13
+    getBackupStatus: { f: getBackupStatus, u: 0, a: 1 },
+    runBackupNow: { f: runBackupNow, u: 0, a: 1 },
     bulkImportBookings: { f: bulkImportBookings, u: 1 },
     updateUserDetails: { f: updateUserDetails, u: 3 },
     saveCompanyBranding: { f: saveCompanyBranding, u: 3 },
@@ -6794,6 +6797,8 @@ function trigger_checkDuePayments() { _trusted_(function() { checkDuePaymentsAnd
 function trigger_checkWaitlist() { _trusted_(function() { checkWaitlistAvailabilityAndNotify(false); }); }
 function trigger_telegramReminders() { _trusted_(function() { sendTelegramCheckinReminders(false); }); }
 function trigger_checkOptionDates() { _trusted_(function() { checkConfirmationOptionDatesAndNotify(false); }); }
+function trigger_dailyBackup() { _trusted_(function() { _runBackup_("النظام (يومي)"); }); } // V4.13
+function trigger_morningDigest() { _trusted_(function() { sendMorningDigest(false); }); } // V4.13
 
 // V3.55 — الفحوصات الخلفية تعمل يومياً بالمشغّلات الزمنية، وكانت تُشغَّل أيضاً من متصفح كل مستخدم عند أول دخول يومياً
 // (4 نداءات ثقيلة تتزاحم مع الإقلاع × عدد المستخدمين). الآن تشغيل المتصفح يُنفَّذ فعلياً مرة كل 3 ساعات على الأكثر
@@ -6816,7 +6821,9 @@ function _ensureDailyTriggers_() {
     "trigger_checkDuePayments": 8,    // 8 صباحاً: فحص الدفعات المستحقة
     "trigger_checkWaitlist": 7,       // 7 صباحاً: فحص توافر قائمة الانتظار
     "trigger_telegramReminders": 9,   // 9 صباحاً: تذكيرات تليجرام بالوصول
-    "trigger_checkOptionDates": 8     // 8 صباحاً: فحص تواريخ الأوبشن
+    "trigger_checkOptionDates": 8,    // 8 صباحاً: فحص تواريخ الأوبشن
+    "trigger_dailyBackup": 2,         // V4.13 — 2 بالليل: نسخة احتياطية من الشيت
+    "trigger_morningDigest": 7        // V4.13 — 7 الصبح: ملخص اليوم على تليجرام
   };
   var legacy = ["checkDuePaymentsAndNotify","checkWaitlistAvailabilityAndNotify","sendTelegramCheckinReminders","checkConfirmationOptionDatesAndNotify"];
   var existing = {};
@@ -6979,8 +6986,187 @@ var SYSTEM_TRIGGERS = [
     label: "فحص تواريخ الأوبشن",
     description: "ينشئ تنبيهات بتواريخ سداد التأكيدات (Client Option Dates) القريبة أو المتأخرة.",
     runFn: function() { checkConfirmationOptionDatesAndNotify(true); return "تم فحص تواريخ الأوبشن."; }
+  },
+  {
+    key: "dailyBackup",
+    handler: "trigger_dailyBackup",
+    hour: 2,
+    label: "النسخة الاحتياطية اليومية",
+    description: "ياخد نسخة كاملة من الشيت كل يوم في فولدر «نسخ احتياطية يومية» على Drive، ويحتفظ بآخر 30 نسخة.",
+    runFn: function() { var r = _runBackup_("النظام (تشغيل يدوي)"); return r.ok ? ("تمت النسخة: " + r.name) : ("فشلت النسخة: " + r.err); }
+  },
+  {
+    key: "morningDigest",
+    handler: "trigger_morningDigest",
+    hour: 7,
+    label: "ملخص الصبح على تليجرام",
+    description: "رسالة واحدة الصبح: وصول ومغادرة النهارده، إشغال الليلة، الأوفر خلال أسبوع، والأقساط المتأخرة والمستحقة.",
+    runFn: function() { var r = sendMorningDigest(true); return r.sent ? "اتبعت ملخص الصبح." : ("ما اتبعتش: " + (r.error || "")); }
   }
 ];
+
+// ═══ V4.13 — النسخة الاحتياطية اليومية ═══
+// نسخة كاملة من ملف الشيت (DriveApp.makeCopy) في فولدر داخل المجلد الرئيسي للبرنامج، والأقدم من آخر 30 نسخة يروح سلة المهملات.
+// الرجوع لنسخة يدوي ومقصود: تفتح النسخة من Drive وتنسخ منها اللي محتاجه (مفيش «استرجاع» بزرار عشان ما يمسحش شغل اليوم بالغلط).
+var _BACKUP_KEEP = 30;
+function _ensureBackupsFolder_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty("BACKUP_FOLDER_ID"), f = null;
+  if (id) { try { f = DriveApp.getFolderById(id); } catch (e) { f = null; } }
+  if (!f) { f = _ensureAppRootFolder_().createFolder("نسخ احتياطية يومية"); props.setProperty("BACKUP_FOLDER_ID", f.getId()); }
+  return f;
+}
+function _backupList_(folder) {
+  var out = [], it = folder.getFiles();
+  while (it.hasNext()) { var f = it.next(); var t = 0; try { t = f.getDateCreated().getTime(); } catch (e) {} out.push({ f: f, t: t }); }
+  out.sort(function(a, b) { return b.t - a.t; });
+  return out;
+}
+function _runBackup_(by) {
+  var props = PropertiesService.getScriptProperties(), ss = _getSS_();
+  var rec = { at: Date.now(), by: String(by || "النظام"), ok: false };
+  try {
+    SpreadsheetApp.flush();
+    var folder = _ensureBackupsFolder_();
+    var name = ss.getName() + " — نسخة " + _fmtDate_(new Date(), _tz_(), "yyyy-MM-dd HH:mm");
+    var copy = DriveApp.getFileById(ss.getId()).makeCopy(name, folder);
+    rec.ok = true; rec.id = copy.getId(); rec.name = name;
+    var list = _backupList_(folder), removed = 0;
+    for (var i = _BACKUP_KEEP; i < list.length; i++) { try { list[i].f.setTrashed(true); removed++; } catch (eT) {} }
+    rec.removed = removed; rec.count = Math.min(list.length, _BACKUP_KEEP);
+  } catch (e) { rec.err = String((e && e.message) || e).slice(0, 300); }
+  try { props.setProperty("BACKUP_LAST", JSON.stringify(rec)); } catch (eP) {}
+  if (!rec.ok) { try { _sendTelegramMessage_("⚠️ <b>فشلت النسخة الاحتياطية اليومية</b>\n" + _escapeTelegramHtml_(rec.err)); } catch (e2) {} }
+  return rec;
+}
+function getBackupStatus(currentUser) { _apiGuard_();
+  var _fn = "[getBackupStatus]";
+  try {
+    if (!_isAdmin_(currentUser)) throw new Error("غير مصرح — للمدير فقط.");
+    var last = null; try { last = JSON.parse(PropertiesService.getScriptProperties().getProperty("BACKUP_LAST") || "null"); } catch (e0) {}
+    var folder = _ensureBackupsFolder_();
+    var list = _backupList_(folder).slice(0, _BACKUP_KEEP).map(function(x) { var sz = 0; try { sz = x.f.getSize(); } catch (e) {} return { name: x.f.getName(), at: x.t, url: x.f.getUrl(), size: sz }; });
+    var active = false; try { active = ScriptApp.getProjectTriggers().some(function(t) { return t.getHandlerFunction() === "trigger_dailyBackup"; }); } catch (e1) {}
+    return { last: last, list: list, folderUrl: folder.getUrl(), keep: _BACKUP_KEEP, hour: 2, active: active };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+function runBackupNow(currentUser) { _apiGuard_();
+  var _fn = "[runBackupNow]";
+  try {
+    if (!_isAdmin_(currentUser)) throw new Error("غير مصرح — للمدير فقط.");
+    var r = _runBackup_(currentUser);
+    try { logAudit("النظام", "نسخة احتياطية", r.id || "", "", "", "", r.ok ? ("نسخة احتياطية يدوية: " + r.name) : ("فشل نسخة احتياطية: " + r.err), currentUser); } catch (eA) {}
+    return r;
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+
+// ═══ V4.13 — ملخص الصبح على تليجرام ═══
+// رسالة واحدة: وصول/مغادرة النهارده بالفندق، إشغال الليلة، أيام الأوفر خلال 7 أيام، والأقساط المتأخرة والمستحقة خلال أسبوع.
+// نفس قواعد البرنامج: الملغي والمحذوف مش محسوب، الشراء (غرف بالسالب) بيزوّد المتاح، والليلة بتاعة التعاقد = من البداية لحد قبل النهاية.
+function _buildMorningDigest_() {
+  var tz = _tz_(), today = _dateOnly_(new Date()), D = 8, days = [];
+  for (var d = 0; d < D; d++) days.push(new Date(today.getFullYear(), today.getMonth(), today.getDate() + d));
+  var dm = function(x) { return _fmtDate_(x, tz, "dd/MM"); };
+  var esc = _escapeTelegramHtml_;
+  var cData = _getSheetValues_("Contracts_Master"), cHotel = {}, H = {};
+  for (var i = 1; i < cData.length; i++) {
+    var c = cData[i]; if (!c[0] || c[12] === true) continue;
+    var hn = String(c[1] || ""); if (!hn) continue;
+    cHotel[String(c[0])] = hn;
+    var h0 = H[hn] = H[hn] || { cap: [], booked: [], bought: [], arr: [], dep: [] };
+    var ct = { startDate: _dateOnly_(c[3] instanceof Date ? c[3] : new Date(c[3])), endDate: _dateOnly_(c[4] instanceof Date ? c[4] : new Date(c[4])), roomCount: parseFloat(c[6]) || 0 };
+    days.forEach(function(day, k) { h0.cap[k] = (h0.cap[k] || 0) + (_contractCoversNight_(ct, day) ? ct.roomCount : 0); });
+  }
+  Object.keys(H).forEach(function(h) { days.forEach(function(x, k) { H[h].booked[k] = 0; H[h].bought[k] = 0; H[h].cap[k] = H[h].cap[k] || 0; }); });
+  var collMap = {}; try { collMap = _buildCollectionAccountMap_(); } catch (eC) {}
+  var bData = _getSheetValues_("Bookings_Master"), t0 = today.getTime(), tEnd = days[D - 1].getTime();
+  for (var j = 1; j < bData.length; j++) {
+    var b = bData[j]; if (!b[0] || b[14] === true || _isCancelledStatus_(b[4])) continue;
+    var hb = cHotel[String(b[1])]; if (!hb) continue;
+    var ci = _dateOnly_(b[6] instanceof Date ? b[6] : new Date(b[6])), co = _dateOnly_(b[7] instanceof Date ? b[7] : new Date(b[7]));
+    if (isNaN(ci.getTime()) || isNaN(co.getTime())) continue;
+    var rc = parseFloat(b[5]) || 0, X = H[hb];
+    if (rc > 0 && ci.getTime() === t0) X.arr.push({ id: b[0], cl: String(b[2] || ""), rc: rc });
+    if (rc > 0 && co.getTime() === t0) X.dep.push({ id: b[0], cl: String(b[2] || ""), rc: rc });
+    if (co.getTime() <= t0 || ci.getTime() > tEnd) continue;
+    days.forEach(function(day, k) { if (day >= ci && day < co) { if (rc >= 0) X.booked[k] += rc; else X.bought[k] += -rc; } });
+  }
+  var hotels = Object.keys(H).sort(), L = [];
+  var hj = ""; try { var hh = _gregorianToHijri_(today); hj = " — " + hh.day + " " + hh.monthName + " " + hh.year + "هـ"; } catch (eH) {}
+  var dn = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"][today.getDay()];
+  L.push("☀️ <b>ملخص الصبح — " + dn + " " + _fmtDate_(today, tz, "dd/MM/yyyy") + hj + "</b>");
+  var sumR = function(a) { return a.reduce(function(s, x) { return s + x.rc; }, 0); };
+  var listBk = function(key, title) {
+    var rows = hotels.filter(function(h) { return H[h][key].length; });
+    var n = 0, r = 0; rows.forEach(function(h) { n += H[h][key].length; r += sumR(H[h][key]); });
+    L.push(""); L.push(title + ": " + (n ? "<b>" + n + "</b> حجز · <b>" + r + "</b> غرفة" : "مفيش"));
+    rows.forEach(function(h) {
+      var a = H[h][key];
+      L.push("🏨 " + esc(h) + " — " + a.length + " حجز · " + sumR(a) + " غرفة");
+      a.slice(0, 6).forEach(function(x) { L.push("   • " + esc(x.cl) + " (" + x.rc + " غرفة) #" + esc(x.id)); });
+      if (a.length > 6) L.push("   • و" + (a.length - 6) + " حجز كمان");
+    });
+  };
+  listBk("arr", "🛬 <b>وصول النهارده</b>");
+  listBk("dep", "🛫 <b>مغادرة النهارده</b>");
+  var occ = hotels.filter(function(h) { return H[h].cap[0] + H[h].bought[0] > 0 || H[h].booked[0] > 0; });
+  L.push(""); L.push("🛏 <b>إشغال الليلة</b>" + (occ.length ? "" : ": مفيش تعاقدات شغالة"));
+  occ.forEach(function(h) {
+    var X = H[h], tot = X.cap[0] + X.bought[0], av = tot - X.booked[0], pct = tot > 0 ? Math.round(X.booked[0] * 100 / tot) : 0;
+    L.push("🏨 " + esc(h) + " — " + X.booked[0] + " من " + tot + " (" + pct + "%) · " + (av >= 0 ? "متاح " + av : "⚠️ أوفر " + (-av)));
+  });
+  var over = [];
+  hotels.forEach(function(h) {
+    var X = H[h], ds = [];
+    for (var k = 0; k < 7; k++) { var av2 = X.cap[k] + X.bought[k] - X.booked[k]; if (av2 < 0 && (X.cap[k] + X.bought[k] > 0 || X.booked[k] > 0)) ds.push(dm(days[k]) + " (" + (-av2) + ")"); }
+    if (ds.length) over.push("🏨 " + esc(h) + ": " + ds.join("، "));
+  });
+  L.push(""); L.push("⚠️ <b>أوفر خلال 7 أيام</b>" + (over.length ? "" : ": مفيش ✅"));
+  over.forEach(function(x) { L.push(x); });
+  // الأقساط: نفس حساب «فحص الدفعات المستحقة» (المسدد بالأقدمية على مستوى الفندق)
+  var pData = _getSheetValues_("Contract_Payments"), fifoRem = null;
+  try { var sAll = _hotelSchedulesFifo_(null, null); fifoRem = {}; Object.keys(sAll).forEach(function(h) { sAll[h].items.forEach(function(it) { if (it.paymentId) fifoRem[it.paymentId] = it.remaining; }); }); } catch (eF) { fifoRem = null; }
+  var week = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7), late = [], soon = [];
+  for (var p = 1; p < pData.length; p++) {
+    var r0 = pData[p]; if (!r0[0] || r0[9] === true) continue;
+    var amt = parseFloat(r0[2]) || 0, paid = parseFloat(r0[4]) || 0;
+    if (fifoRem && Object.prototype.hasOwnProperty.call(fifoRem, String(r0[0]))) paid = amt - fifoRem[String(r0[0])];
+    var rem = Math.round((amt - paid) * 100) / 100; if (rem <= 0.005) continue;
+    var due = _dateOnly_(r0[3] instanceof Date ? r0[3] : new Date(r0[3])); if (isNaN(due.getTime()) || due > week) continue;
+    (due < today ? late : soon).push({ h: cHotel[String(r0[1])] || String(r0[1]), due: due, rem: rem });
+  }
+  var money = function(n) { return (Math.round(n * 100) / 100).toLocaleString("en-US"); };
+  var payBlock = function(arr, title) {
+    var tot = arr.reduce(function(s, x) { return s + x.rem; }, 0);
+    L.push(title + ": " + (arr.length ? "<b>" + arr.length + "</b> قسط · <b>" + money(tot) + "</b>" : "مفيش"));
+    arr.sort(function(a, b) { return a.due - b.due; }).slice(0, 6).forEach(function(x) { L.push("   • " + esc(x.h) + " — " + dm(x.due) + " — " + money(x.rem)); });
+    if (arr.length > 6) L.push("   • و" + (arr.length - 6) + " قسط كمان");
+  };
+  L.push(""); payBlock(late, "🔴 <b>أقساط متأخرة</b>"); payBlock(soon, "🟡 <b>أقساط مستحقة خلال أسبوع</b>");
+  var txt = L.join("\n");
+  if (txt.length > 3900) txt = txt.slice(0, 3880) + "\n…";
+  return txt;
+}
+function sendMorningDigest(force) { _apiGuard_();
+  var _fn = "[sendMorningDigest]";
+  try {
+    var props = PropertiesService.getScriptProperties(), todayKey = _fmtDate_(new Date(), _tz_(), "yyyy-MM-dd");
+    if (!force && props.getProperty("TELEGRAM_DIGEST_LAST") === todayKey) return { success: true, sent: false, alreadySentToday: true };
+    var msg = _buildMorningDigest_();
+    var r = _sendTelegramMessage_(msg);
+    if (r.success) props.setProperty("TELEGRAM_DIGEST_LAST", todayKey);
+    return { success: !!r.success, sent: !!r.success, error: r.error || "" };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+// V4.13 — المشغّلات الجديدة بتتثبت لوحدها مرة واحدة أول ما الأدمن يدخل (من غير ما حد يفتكر يشغّل «إعداد النظام»)
+function _ensureV413Triggers_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty("TRG_V413") === "1") return;
+  try {
+    var have = {}; ScriptApp.getProjectTriggers().forEach(function(t) { have[t.getHandlerFunction()] = true; });
+    [["trigger_dailyBackup", 2], ["trigger_morningDigest", 7]].forEach(function(x) { if (!have[x[0]]) ScriptApp.newTrigger(x[0]).timeBased().everyDays(1).atHour(x[1]).create(); });
+    props.setProperty("TRG_V413", "1");
+  } catch (e) { _logError_("[_ensureV413Triggers_]", e); }
+}
 
 function _findTriggerDef_(key) {
   for (var i=0; i<SYSTEM_TRIGGERS.length; i++) if (SYSTEM_TRIGGERS[i].key === key) return SYSTEM_TRIGGERS[i];
@@ -7171,6 +7357,7 @@ function pollAppState(username, fullName, knownNotifVersion, wantHeartbeat, want
     if (userActive && typeof __API_CTX !== "undefined" && __API_CTX && __API_CTX.token) _sesNoteActivity_(__API_CTX.token); // V4.09 — آخر استخدام (لمدة الجلسة بعد التحديث)
     var out = { availVersion: props.getProperty(_AVAIL_VERSION_PROP) || "0", notifVersion: nv, systemVersion: APP_VERSION }; // V3.70 — لتنبيه التبويبات المفتوحة بنسخة أقدم
     if (wantHeartbeat) out.activeUsers = pingHeartbeatAndGetActiveUsers(username, fullName);
+    if (wantHeartbeat) { try { if (props.getProperty("TRG_V413") !== "1" && _isAdmin_(username)) _ensureV413Triggers_(); } catch (eT) {} } // V4.13 — مرة واحدة
     if (wantNotifs === true || (wantNotifs !== false && String(knownNotifVersion || "") !== nv)) out.notifications = getMyNotifications(username);
     if (knownAvailVersion != null) { try { var _bd = _bkDeltaFor_(knownAvailVersion, out.availVersion, username); if (_bd) out.bk = _bd; } catch (eBd) { out.bk = { full: true }; } } // V4.08
     if (wantRoomingDue) { try { out.roomingDue = getRoomingDue(username); } catch (eRd) { out.roomingDue = null; } } // V3.92 — بدل نداء مستقل كل 10 دقائق

@@ -2552,6 +2552,10 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
               <span class="sb-emoji">📢</span>
               <span class="sb-text"><b>إعدادات تليجرام</b><small>Bot Token وChat ID للتذكيرات</small></span>
             </button>
+            <button class="settings-btn" onclick="openBackupModal()">
+              <span class="sb-emoji">💾</span>
+              <span class="sb-text"><b>النسخ الاحتياطي</b><small>نسخة كاملة من الشيت كل يوم على Drive (آخر 30 نسخة)</small></span>
+            </button>
           </div>
         </div>
 
@@ -6613,7 +6617,8 @@ function _nmScrS_() {
     + _nmSeRow_('hj', '🌙', 'تصحيح التقويم الهجري', 'بدايات الشهور حسب الرؤية', hy) + '</div>'
     + '<div class="nmse-set"><h4>⏱️ الجلسات والتنبيهات الخارجية</h4>'
     + _nmSeRow_('ss', '⏱️', 'مدة الجلسة', 'الوقت قبل الخروج التلقائي', _nmSeMin_() + ' دقيقة')
-    + _nmSeRow_('tg', '📢', 'تليجرام', 'تذكير يومي بحجوزات بكرة', tgV) + '</div>'
+    + _nmSeRow_('tg', '📢', 'تليجرام', 'تذكير بحجوزات بكرة + ملخص الصبح', tgV)
+    + _nmSeRow_('bk', '💾', 'النسخ الاحتياطي', 'نسخة كاملة كل يوم على Drive', NMSE.bkp ? (NMSE.bkp.last ? (NMSE.bkp.last.ok ? '✅' : '⚠️') : 'لسه') : '…') + '</div>'
     + '<div class="nmse-set"><h4>🔔 التنبيهات</h4>' + _nmSeRow_('nt', '🔔', 'أنواع التنبيهات', 'تشغيل/إيقاف كل نوع لكل المستخدمين', ntV) + '</div>'
     + '<div class="nmse-set nmse-pc"><h4>💻 من الكمبيوتر بس</h4>'
     + dk.map(function(x) { return '<div class="nmse-r dis"><span class="e">' + x[0] + '</span><span class="nm-grow"><b>' + x[1] + '</b><small>' + x[2] + '</small></span><span class="v">💻</span></div>'; }).join('')
@@ -6630,7 +6635,7 @@ function _nmSeBusy_(on, sel) {
 }
 function _nmSeOpen_(k) {
   NMSE.sh = k; NMSE.err = '';
-  if (k === 'br') _nmSeBrSheet_(true); else if (k === 'hj') nmSeHjOpen(); else if (k === 'ss') _nmSeSsSheet_(true); else if (k === 'tg') _nmSeTgSheet_(); else if (k === 'nt') _nmSeNtSheet_();
+  if (k === 'br') _nmSeBrSheet_(true); else if (k === 'hj') nmSeHjOpen(); else if (k === 'ss') _nmSeSsSheet_(true); else if (k === 'tg') _nmSeTgSheet_(); else if (k === 'nt') _nmSeNtSheet_(); else if (k === 'bk') _nmSeBkSheet_(true);
 }
 function nmSeClose() { if (NMSE && NMSE.busy) return; if (NMSE) { NMSE.sh = ''; NMSE.err = ''; } nmCloseSheet(); _nmSePaint_(); }
 function _nmSeFoot_(saveTxt) { return '<div class="nm-shf"><button type="button" class="nm-btn" data-nmsex>إلغاء</button><button type="button" class="nm-btn ok" data-nmsesave>' + saveTxt + '</button></div>'; }
@@ -6764,6 +6769,7 @@ function _nmSeTgSheet_() {
     + '<div class="nm-fg" style="margin-top:12px"><label class="nm-lb" for="nmse_tok">Bot Token</label><input class="nm-inp" id="nmse_tok" dir="ltr" type="password" autocomplete="off" spellcheck="false" placeholder="سيبه فاضي علشان يفضل التوكن الحالي"><small class="nm-sub">التوكن المحفوظ مش بيظهر أبداً.</small></div>'
     + '<div class="nm-fg"><label class="nm-lb" for="nmse_cid">Chat ID (الجروب)</label><input class="nm-inp" id="nmse_cid" dir="ltr" value="' + _nmA_(keepCid) + '" placeholder="-100…"></div>'
     + '<div class="nm-two"><button type="button" class="nm-btn nmse-act" data-nmsetgt>🧪 اختبار الإرسال</button><button type="button" class="nm-btn nmse-act" data-nmsetgn>📤 ابعت التذكير دلوقتي</button></div>'
+    + '<button type="button" class="nm-btn nmse-act" style="width:100%;margin-top:8px" data-nmsetgd>☀️ ابعت ملخص الصبح دلوقتي</button><small class="nm-sub" style="display:block;margin-top:6px">ملخص الصبح بيوصل كل يوم الساعة 7: وصول ومغادرة النهارده، إشغال الليلة، الأوفر خلال أسبوع، والأقساط.</small>'
     + (NMSE.tgErr && !G ? '<div class="nm-note b">' + _nmE_(NMSE.tgErr) + '</div>' : '') + _nmSeErr_() + '</div>'
     + '<div class="nm-shf"><button type="button" class="nm-btn" data-nmsex>إغلاق</button><button type="button" class="nm-btn ok" data-nmsesave>حفظ</button></div>');
   var t2 = document.getElementById('nmse_tok'); if (t2 && keepTok) t2.value = keepTok; // اللي المستخدم كتبه بس — عمره ما بييجي من الخادم
@@ -6794,6 +6800,36 @@ function _nmSeTgNow_() {
     else if (res.success) showToast('اتبعت تذكير بـ ' + res.count + ' حجز داخلين بكرة.', 'success');
     else _nmSeSetErr_('الإرسال فشل: ' + (res.error || ''));
   }).withFailureHandler(function(e) { _nmSeBusy_(false, '[data-nmsetgn]'); _nmSeSetErr_(_nmSeMsg_(e)); }).sendTelegramCheckinReminders(true);
+}
+
+// V4.13 — ملخص الصبح يدوي + النسخ الاحتياطي (نفس دوال الكمبيوتر)
+function _nmSeTgDigest_() {
+  _nmSeSetErr_(''); _nmSeBusy_(true, '[data-nmsetgd]');
+  google.script.run.withSuccessHandler(function(res) { _nmSeBusy_(false, '[data-nmsetgd]'); if (res && res.sent) showToast('اتبعت ملخص الصبح ✅', 'success'); else _nmSeSetErr_('ما اتبعتش: ' + ((res && res.error) || '')); })
+    .withFailureHandler(function(e) { _nmSeBusy_(false, '[data-nmsetgd]'); _nmSeSetErr_(_nmSeMsg_(e)); }).sendMorningDigest(true);
+}
+function _nmSeBkSheet_(load) {
+  var B = NMSE.bkp, L = B && B.last, list = (B && B.list) || [];
+  var st = !B ? (NMSE.bkpErr ? '<div class="nm-note b">' + _nmE_(NMSE.bkpErr) + '</div>' : '<div class="nm-sub">ثانية…</div>')
+    : !L ? '<div class="nm-note w">لسه مفيش نسخ اتعملت.</div>'
+    : L.ok ? '<div class="nm-note g">✅ آخر نسخة: <bdi dir="ltr">' + _bkpFmt_(L.at) + '</bdi></div>'
+    : '<div class="nm-note b">⚠️ آخر محاولة فشلت (<bdi dir="ltr">' + _bkpFmt_(L.at) + '</bdi>): ' + _nmE_(L.err || '') + '</div>';
+  nmOpenSheet(_nmSeHead_('النسخ الاحتياطي', 'نسخة كاملة من الشيت كل يوم الساعة ' + ((B && B.hour) || 2) + ' بالليل · آخر ' + ((B && B.keep) || 30) + ' نسخة') + '<div class="nm-shb">' + st
+    + (B && B.active === false ? '<div class="nm-note w">المشغّل اليومي بيتثبت لوحده أول ما الأدمن يفتح البرنامج.</div>' : '')
+    + (B && B.folderUrl ? '<a class="nm-btn" style="width:100%;margin-top:10px;text-align:center;text-decoration:none" href="' + _nmA_(B.folderUrl) + '" target="_blank" rel="noopener">📁 افتح فولدر النسخ على Drive</a>' : '')
+    + (list.length ? '<div class="nm-box" style="margin-top:10px;padding:4px 12px">' + list.slice(0, 10).map(function(x) { return '<div class="nm-row" style="padding:8px 0;border-bottom:1px solid var(--nm-line,#eee)"><span class="nm-grow"><bdi dir="ltr">' + _bkpFmt_(x.at) + '</bdi> <small class="nm-sub">' + _bkpSize_(x.size) + '</small></span><a href="' + _nmA_(x.url) + '" target="_blank" rel="noopener">افتح</a></div>'; }).join('') + '</div>' : '')
+    + '<small class="nm-sub" style="display:block;margin-top:8px">للرجوع لبيانات قديمة: افتح النسخة وانسخ منها اللي محتاجه. مفيش «استرجاع» بزرار علشان ما يمسحش شغل النهارده بالغلط.</small>'
+    + _nmSeErr_() + '</div>'
+    + '<div class="nm-shf"><button type="button" class="nm-btn" data-nmsex>إغلاق</button><button type="button" class="nm-btn ok nmse-act" data-nmsebkn>💾 اعمل نسخة دلوقتي</button></div>');
+  if (load) {
+    google.script.run.withSuccessHandler(function(st2) { NMSE.bkp = st2 || {}; NMSE.bkpErr = ''; if (NMSE.sh === 'bk') _nmSeBkSheet_(false); _nmSePaint_(); })
+      .withFailureHandler(function(e) { NMSE.bkpErr = _nmSeMsg_(e); if (NMSE.sh === 'bk') _nmSeBkSheet_(false); }).getBackupStatus(sessionUser.username);
+  }
+}
+function _nmSeBkNow_() {
+  _nmSeSetErr_(''); _nmSeBusy_(true, '[data-nmsebkn]');
+  google.script.run.withSuccessHandler(function(r) { _nmSeBusy_(false, '[data-nmsebkn]'); if (r && r.ok) showToast('اتعملت النسخة ✅', 'success'); else _nmSeSetErr_('فشلت النسخة: ' + ((r && r.err) || '')); _nmSeBkSheet_(true); })
+    .withFailureHandler(function(e) { _nmSeBusy_(false, '[data-nmsebkn]'); _nmSeSetErr_(_nmSeMsg_(e)); }).runBackupNow(sessionUser.username);
 }
 
 // ── أنواع التنبيهات (كل تبديل بيتحفظ فوراً — زي الكمبيوتر — ولو فشل يرجع زي ما كان) ──
@@ -6858,7 +6894,12 @@ document.addEventListener('click', function(e) {
   if (k === 'tg') {
     if ('nmsetgt' in d) { _nmSeTgTest_(); return; }
     if ('nmsetgn' in d) { _nmSeTgNow_(); return; }
+    if ('nmsetgd' in d) { _nmSeTgDigest_(); return; }
     if ('nmsesave' in d) { _nmSeTgSave_(); return; }
+  }
+  if (k === 'bk') {
+    if ('nmsebkn' in d) { _nmSeBkNow_(); return; }
+    if ('nmsebkr' in d) { _nmSeBkSheet_(true); return; }
   }
   if (k === 'nt') {
     if ('nmsentr' in d) { NMSE.ntErr = ''; _nmSeNtSheet_(); nmSeInit(); return; }
@@ -7390,6 +7431,43 @@ function testTelegramConnectionSubmit() {
   .testTelegramConnection(sessionUser.username);
 }
 
+// V4.13 — ملخص الصبح يدوي + النسخ الاحتياطي
+function sendMorningDigestNow() {
+  google.script.run.withSuccessHandler(function(res) {
+    if (res && res.sent) showToast('اتبعت ملخص الصبح على تليجرام ✅', 'success');
+    else showToast('ما اتبعتش: ' + ((res && res.error) || ''), 'error');
+  }).withFailureHandler(function(e){ showToast(e.message||e, 'error'); }).sendMorningDigest(true);
+}
+function _bkpFmt_(t) { var d = new Date(t); var p = function(n) { return String(n).padStart(2, '0'); }; return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function _bkpSize_(b) { b = +b || 0; return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+function openBackupModal() { document.getElementById('Backup_Modal').classList.add('open'); loadBackupStatus(); }
+function loadBackupStatus() {
+  var body = document.getElementById('backupBody');
+  body.innerHTML = '<div style="text-align:center;padding:24px;color:var(--clr-muted);font-size:8.5pt;">جاري التحميل...</div>';
+  google.script.run.withSuccessHandler(function(st) { body.innerHTML = _bkpHtml_(st); })
+    .withFailureHandler(function(e) { body.innerHTML = '<div class="modal-error" style="display:block;">' + escapeHtml(e.message || e) + '</div>'; })
+    .getBackupStatus(sessionUser.username);
+}
+function _bkpHtml_(st) {
+  st = st || {}; var L = st.last, list = st.list || [];
+  var head = !L ? '<div style="color:var(--clr-muted);">لسه مفيش نسخ اتعملت.</div>'
+    : L.ok ? '<div style="color:#15803d;font-weight:700;">✅ آخر نسخة: ' + _bkpFmt_(L.at) + '</div>'
+    : '<div style="color:var(--clr-danger);font-weight:700;">⚠️ آخر محاولة فشلت (' + _bkpFmt_(L.at) + '): ' + escapeHtml(L.err || '') + '</div>';
+  return '<div style="font-size:8.5pt;line-height:1.8;">' + head
+    + '<div style="color:var(--clr-text-sub);">النسخة بتتعمل لوحدها كل يوم الساعة ' + (st.hour || 2) + ' بالليل، وبيتحفظ آخر ' + (st.keep || 30) + ' نسخة' + (st.active === false ? ' — <b style="color:var(--clr-danger);">المشغّل اليومي مش متثبت لسه (بيتثبت لوحده أول ما الأدمن يفتح البرنامج)</b>' : '') + '.</div>'
+    + (st.folderUrl ? '<a href="' + escapeHtml(st.folderUrl) + '" target="_blank" rel="noopener">📁 افتح فولدر النسخ على Drive</a>' : '') + '</div>'
+    + '<div style="max-height:300px;overflow:auto;margin-top:10px;border:1px solid var(--clr-border);border-radius:8px;">'
+    + (list.length ? '<table style="width:100%;border-collapse:collapse;font-size:8pt;"><tbody>' + list.map(function(x) { return '<tr style="border-bottom:1px solid var(--clr-border);"><td style="padding:6px 8px;" dir="ltr">' + _bkpFmt_(x.at) + '</td><td style="padding:6px 8px;color:var(--clr-muted);" dir="ltr">' + _bkpSize_(x.size) + '</td><td style="padding:6px 8px;"><a href="' + escapeHtml(x.url) + '" target="_blank" rel="noopener">افتح</a></td></tr>'; }).join('') + '</tbody></table>' : '<div style="padding:14px;text-align:center;color:var(--clr-muted);font-size:8pt;">مفيش نسخ في الفولدر.</div>')
+    + '</div><div style="font-size:7.5pt;color:var(--clr-muted);margin-top:8px;">💡 للرجوع لبيانات قديمة: افتح النسخة وانسخ منها الشيت أو الصفوف اللي محتاجها. مفيش «استرجاع» بزرار عشان ما يمسحش شغل النهارده بالغلط.</div>';
+}
+function runBackupNowSubmit() {
+  var b = document.getElementById('backupNowBtn'); if (b) { b.disabled = true; b.innerText = '⏳ بتتعمل…'; }
+  google.script.run.withSuccessHandler(function(r) {
+    if (b) { b.disabled = false; b.innerText = '💾 اعمل نسخة دلوقتي'; }
+    if (r && r.ok) showToast('اتعملت النسخة ✅', 'success'); else showToast('فشلت النسخة: ' + ((r && r.err) || ''), 'error');
+    loadBackupStatus();
+  }).withFailureHandler(function(e) { if (b) { b.disabled = false; b.innerText = '💾 اعمل نسخة دلوقتي'; } showToast(e.message || e, 'error'); }).runBackupNow(sessionUser.username);
+}
 function sendTelegramReminderNow() {
   google.script.run.withSuccessHandler(function(res) {
     if (!res.sent) showToast('لا توجد حجوزات تدخل غداً لإرسال تذكير بها.', 'info');
@@ -19496,6 +19574,17 @@ function submitHotelPurge() {
   </div>
 </div>
 
+<div id="Backup_Modal" class="modal-overlay">
+  <div class="modal-box" style="max-width:560px;">
+    <div class="modal-header"><span>💾 النسخ الاحتياطي</span><button class="modal-close-btn" onclick="document.getElementById('Backup_Modal').classList.remove('open')">×</button></div>
+    <div class="modal-body" id="backupBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="document.getElementById('Backup_Modal').classList.remove('open')">إغلاق</button>
+      <button class="btn-primary-dark" id="backupNowBtn" onclick="runBackupNowSubmit()">💾 اعمل نسخة دلوقتي</button>
+    </div>
+  </div>
+</div>
+
 <div id="TelegramSettings_Modal" class="modal-overlay">
   <div class="modal-box" style="max-width:420px;">
     <div class="modal-header"><span>📢 إعدادات تذكيرات تليجرام</span><button class="modal-close-btn" onclick="document.getElementById('TelegramSettings_Modal').classList.remove('open')">×</button></div>
@@ -19509,7 +19598,9 @@ function submitHotelPurge() {
       <div style="display:flex;gap:8px;margin-top:6px;">
         <button class="btn-secondary" style="font-size:8pt;padding:6px 14px;" onclick="testTelegramConnectionSubmit()">🧪 اختبار الإرسال</button>
         <button class="btn-secondary" style="font-size:8pt;padding:6px 14px;" onclick="sendTelegramReminderNow()">📤 إرسال تذكير الآن</button>
+        <button class="btn-secondary" style="font-size:8pt;padding:6px 14px;" onclick="sendMorningDigestNow()">☀️ ابعت ملخص الصبح دلوقتي</button>
       </div>
+      <div style="font-size:7.5pt;color:var(--clr-muted);margin-top:8px;">☀️ ملخص الصبح بيوصل كل يوم الساعة 7: وصول ومغادرة النهارده، إشغال الليلة، الأوفر خلال أسبوع، والأقساط المتأخرة والمستحقة.</div>
     </div>
     <div class="modal-footer">
       <button class="btn-secondary" onclick="document.getElementById('TelegramSettings_Modal').classList.remove('open')">إغلاق</button>
