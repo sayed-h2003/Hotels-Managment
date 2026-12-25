@@ -598,6 +598,7 @@ function _apiTable_() {
     sendTelegramCheckinReminders: { f: sendTelegramCheckinReminders, u: -1 },
     sendMorningDigest: { f: sendMorningDigest, u: -1, a: 1 }, // V4.13
     getBackupStatus: { f: getBackupStatus, u: 0, a: 1 },
+    getContractUsageReport: { f: getContractUsageReport, u: 0 }, // V4.14
     runBackupNow: { f: runBackupNow, u: 0, a: 1 },
     bulkImportBookings: { f: bulkImportBookings, u: 1 },
     updateUserDetails: { f: updateUserDetails, u: 3 },
@@ -7142,6 +7143,15 @@ function _buildMorningDigest_() {
     if (arr.length > 6) L.push("   • و" + (arr.length - 6) + " قسط كمان");
   };
   L.push(""); payBlock(late, "🔴 <b>أقساط متأخرة</b>"); payBlock(soon, "🟡 <b>أقساط مستحقة خلال أسبوع</b>");
+  // V4.14 — تعاقدات استهلاكها أقل من 50% وفاضل عليها أقل من 15 يوم (لسه فيه وقت تتباع)
+  try {
+    var weak = _contractUsage_(null).filter(function(u) { return u.active && u.daysLeft > 0 && u.daysLeft < 15 && u.usage < 50 && u.emptyFuture > 0; });
+    if (weak.length) {
+      L.push(""); L.push("📉 <b>تعاقدات استهلاكها ضعيف وفاضل عليها أقل من 15 يوم</b>");
+      weak.slice(0, 6).forEach(function(u) { L.push("🏨 " + esc(u.hotel) + " #" + esc(u.id) + " — " + u.usage + "% · فاضل " + u.daysLeft + " يوم · " + u.emptyFuture + " ليلة فاضية"); });
+      if (weak.length > 6) L.push("   • و" + (weak.length - 6) + " تعاقد كمان");
+    }
+  } catch (eW) {}
   var txt = L.join("\n");
   if (txt.length > 3900) txt = txt.slice(0, 3880) + "\n…";
   return txt;
@@ -7157,6 +7167,69 @@ function sendMorningDigest(force) { _apiGuard_();
     return { success: !!r.success, sent: !!r.success, error: r.error || "" };
   } catch (e) { _logError_(_fn, e); throw e; }
 }
+// ═══ V4.14 — استهلاك التعاقدات ═══
+// لكل تعاقد رئيسي مع ملاحقه: ليلة بليلة — السعة = غرف كل تعاقد في المجموعة بيغطي الليلة (+ الشراء بالسالب)، والمباع = حجوزات المجموعة
+// غير الملغية. المستخدَم = أقل من (المباع، السعة)، والفاضي = السعة − المباع لو موجب، والزيادة عن السعة = أوفر.
+// الفاضي قبل النهارده «عدّى» وبعده «قدام». تكلفة الليلة الفاضية = متوسط سعر الليلة للتعاقدات المغطية (موزون بالغرف).
+// الليالي من يوم لحد قبل يوم (بالتاريخ مش بالمللي ثانية، علشان التوقيت الصيفي ما يكررش ولا يفوّت ليلة)
+function _cuNights_(a, b, fn) { var n = 0; for (var d = new Date(a.getFullYear(), a.getMonth(), a.getDate()); d < b && n < 3700; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), n++) fn(d.getTime()); }
+function _contractUsage_(allowed) {
+  var tz = _tz_(), today = _dateOnly_(new Date()), DAY = 86400000;
+  var cData = _getSheetValues_("Contracts_Master"), C = {}, groupOf = {};
+  var dt = function(v) { return _dateOnly_(v instanceof Date ? v : new Date(v)); };
+  for (var i = 1; i < cData.length; i++) {
+    var c = cData[i]; if (!c[0] || c[12] === true) continue;
+    var hn = String(c[1] || ""); if (!hn || (allowed && !allowed[hn])) continue;
+    var sd = dt(c[3]), ed = dt(c[4]); if (isNaN(sd.getTime()) || isNaN(ed.getTime()) || ed <= sd) continue;
+    C[String(c[0])] = { id: String(c[0]), hotel: hn, sd: sd, ed: ed, rooms: parseFloat(c[6]) || 0, price: parseFloat(c[7]) || 0, type: String(c[14] || "رئيسي").trim(), parent: String(c[15] || "").trim(), party: String(c[2] || "") };
+  }
+  var G = {};
+  Object.keys(C).forEach(function(id) {
+    var c = C[id], gid = (c.type === "إضافي" && c.parent && C[c.parent]) ? c.parent : id;
+    groupOf[id] = gid;
+    var g = G[gid] = G[gid] || { id: gid, hotel: c.hotel, party: "", items: [], sd: c.sd, ed: c.ed, cap: {}, w: {}, sold: {}, bought: {} };
+    g.items.push(c); if (c.sd < g.sd) g.sd = c.sd; if (c.ed > g.ed) g.ed = c.ed;
+    if (gid === id) { g.party = c.party; g.rooms = c.rooms; }
+  });
+  Object.keys(G).forEach(function(gid) {
+    var g = G[gid];
+    g.items.forEach(function(c) { _cuNights_(c.sd, c.ed, function(k) { g.cap[k] = (g.cap[k] || 0) + c.rooms; g.w[k] = (g.w[k] || 0) + c.rooms * c.price; }); });
+  });
+  var bData = _getSheetValues_("Bookings_Master");
+  for (var j = 1; j < bData.length; j++) {
+    var b = bData[j]; if (!b[0] || b[14] === true || _isCancelledStatus_(b[4])) continue;
+    var gid2 = groupOf[String(b[1])]; if (!gid2) continue;
+    var g2 = G[gid2], ci = dt(b[6]), co = dt(b[7]), rc = parseFloat(b[5]) || 0; if (isNaN(ci.getTime()) || isNaN(co.getTime()) || !rc) continue;
+    _cuNights_(ci, co, function(k2) { if (rc > 0) g2.sold[k2] = (g2.sold[k2] || 0) + rc; else g2.bought[k2] = (g2.bought[k2] || 0) - rc; });
+  }
+  var tt = today.getTime();
+  return Object.keys(G).map(function(gid) {
+    var g = G[gid], r = { id: gid, hotel: g.hotel, party: g.party, from: _fmtDate_(g.sd, tz, "yyyy-MM-dd"), to: _fmtDate_(g.ed, tz, "yyyy-MM-dd"), parts: g.items.length,
+      nights: 0, rooms: g.rooms || 0, total: 0, sold: 0, over: 0, emptyPast: 0, emptyFuture: 0, costPast: 0, costFuture: 0, daysLeft: 0 };
+    var keys = {}; Object.keys(g.cap).concat(Object.keys(g.bought)).forEach(function(k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function(k) {
+      var cap = (g.cap[k] || 0) + (g.bought[k] || 0), sold = g.sold[k] || 0, used = Math.min(sold, cap), emp = Math.max(0, cap - sold);
+      var avgP = g.cap[k] ? (g.w[k] || 0) / g.cap[k] : 0;
+      r.total += cap; r.sold += used; r.over += Math.max(0, sold - cap);
+      if (+k < tt) { r.emptyPast += emp; r.costPast += emp * avgP; } else { r.emptyFuture += emp; r.costFuture += emp * avgP; if (cap > 0) r.daysLeft++; }
+    });
+    r.costPast = Math.round(r.costPast * 100) / 100; r.costFuture = Math.round(r.costFuture * 100) / 100;
+    _cuNights_(g.sd, g.ed, function() { r.nights++; });
+    r.usage = r.total > 0 ? Math.round(r.sold * 100 / r.total) : 0;
+    r.active = g.ed.getTime() > tt;
+    return r;
+  }).sort(function(a, b) { return (b.active - a.active) || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0); });
+}
+function getContractUsageReport(currentUser) { _apiGuard_();
+  var _fn = "[getContractUsageReport]";
+  try {
+    _requirePermission_(currentUser, "contracts", "canView");
+    var fin = _canViewFinance_(currentUser), rows = _contractUsage_(_getUserAllowedHotels_(currentUser));
+    if (!fin) rows.forEach(function(r) { delete r.costPast; delete r.costFuture; });
+    return { at: Date.now(), today: _fmtDate_(new Date(), _tz_(), "yyyy-MM-dd"), finance: fin, rows: rows };
+  } catch (e) { _logError_(_fn, e); throw e; }
+}
+
 // V4.13 — المشغّلات الجديدة بتتثبت لوحدها مرة واحدة أول ما الأدمن يدخل (من غير ما حد يفتكر يشغّل «إعداد النظام»)
 function _ensureV413Triggers_() {
   var props = PropertiesService.getScriptProperties();

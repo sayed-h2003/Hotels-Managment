@@ -931,6 +931,25 @@ body.nm-old-tmp .nm-back { display:block; }
 .nmse-sw::after { content:''; position:absolute; top:3px; inset-inline-start:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:.15s; box-shadow:0 1px 2px rgba(0,0,0,.2); }
 .nmse-sw[aria-pressed="true"] { background:var(--nm-ok); } .nmse-sw[aria-pressed="true"]::after { inset-inline-start:23px; }
 .nmse-sw:disabled { opacity:.6; }
+/* V4.14 — استهلاك التعاقدات */
+.nmcu-chips { display:flex; gap:6px; overflow-x:auto; padding:10px 2px 2px; }
+.nmcu-chip { flex:none; border:1.5px solid var(--nm-line,#e4e0d4); background:#fff; color:#1a2416; border-radius:20px; padding:6px 12px; font:inherit; font-size:14px; font-weight:700; min-height:38px; }
+.nmcu-chip[aria-pressed=true] { background:#1a3d2b; color:#fff; border-color:#1a3d2b; }
+.nmcu-c h4 { margin:0; font-size:16px; }
+.nmcu-pill { font-size:12px; font-weight:800; border-radius:8px; padding:1px 8px; white-space:nowrap; }
+.nmcu-pill.ok { background:#dcfce7; color:#15803d; } .nmcu-pill.w { background:#fef3c7; color:#b45309; } .nmcu-pill.b { background:#fee2e2; color:#b91c1c; }
+.nmcu-bar, .cu-mini { display:flex; height:12px; border-radius:7px; overflow:hidden; background:#e7e3d8; margin:10px 0 6px; }
+.cu-mini { height:8px; width:110px; margin:0; }
+.nmcu-bar i, .cu-mini i { display:block; } .nmcu-bar .s, .cu-mini .s { background:#1a3d2b; } .nmcu-bar .p, .cu-mini .p { background:#b91c1c; } .nmcu-bar .f, .cu-mini .f { background:#c9a84c; }
+.nmcu-lg { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13px; align-items:center; }
+.nmcu-lg > *::before { content:""; display:inline-block; width:9px; height:9px; border-radius:3px; margin-inline-end:4px; vertical-align:middle; }
+.nmcu-lg .s::before { background:#1a3d2b; } .nmcu-lg .p::before { background:#b91c1c; } .nmcu-lg .f::before { background:#c9a84c; } .nmcu-lg .o::before { background:#7c3aed; }
+.nmcu-av { border:0; background:#fdf6e3; color:#7a5a12; font:inherit; font-size:13px; font-weight:800; border-radius:8px; padding:4px 8px; min-height:32px; }
+.nmcu-m { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:8px; font-size:13px; }
+.nmcu-m div { background:#f6f4ee; border-radius:10px; padding:6px 8px; } .nmcu-m b { display:block; font-size:15px; }
+.nmcu-r, .cu-r { color:#b91c1c; } .nmcu-w, .cu-w { color:#b45309; }
+.nm-kp .nmcu-r { color:#ffb4b4; } .nm-kp .nmcu-w { color:#f3cf7a; }
+.cu-t td, .cu-t th { white-space:nowrap; } .cu-t td.cu-per { max-width:none; overflow:visible; text-overflow:clip; }
 /* V4.07 — نسك */
 .nm-nag { display:flex; gap:10px; align-items:center; }
 .nm-nag .pp { flex:none; width:58px; height:58px; border-radius:14px; background:var(--nm-nskS); color:var(--nm-nsk); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; font-size:11px; font-weight:700; }
@@ -2136,6 +2155,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
     <!-- شاشة التعاقدات -->
     <div id="Contracts_Screen" class="screen">
       <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+        <button class="btn-secondary" style="margin-inline-end:8px;" onclick="openContractUsageModal()">📉 استهلاك التعاقدات</button>
         <button class="btn-primary-dark" id="btn_add_contract" onclick="openContractModal()">➕ تسجيل تعاقد جديد</button>
       </div>
       <div style="overflow-x:auto;background:#fff;border-radius:var(--radius-md);box-shadow:var(--shadow-sm);">
@@ -3514,7 +3534,7 @@ function _nmScrM_() {
   add('Availability_Screen', '📅 التوافر (الشاشة الكاملة)'); add('Rooming_Screen', '🛏 التسكين (الشاشة الكاملة: الغرف والإعدادات والرف)'); 
   [['Dashboard_Screen', '📈 لوحة المعلومات', 'D'], ['AuditLog_Screen', '🕓 سجل التعديلات', 'L']].forEach(function(x) { if (!_NM_EXT[x[2]]) add(x[0], x[1]); }); // V4.10 — بقوا بالتصميم الجديد
   if ((sessionUser.role || '').toLowerCase() === 'admin') { if (!_NM_EXT.P) add('Permissions_Screen', '🔐 الصلاحيات'); if (!_NM_EXT.S) add('Settings_Screen', '⚙️ الإعدادات'); }
-  var nw = [['D', '📈 لوحة المعلومات'], ['W', '📋 قائمة الانتظار'], ['N', '🌙 نسك'], ['K', '📄 العقود والأقساط'], ['F', '📊 التقرير المالي'], ['A', '💰 الحسابات والدفعات'], ['L', '🕓 سجل التعديلات'], ['P', '🔐 الصلاحيات'], ['S', '⚙️ الإعدادات']].filter(function(x) { return _nmCan_(x[0]); }); // V4.03 — بالتصميم الجديد
+  var nw = [['D', '📈 لوحة المعلومات'], ['W', '📋 قائمة الانتظار'], ['N', '🌙 نسك'], ['K', '📄 العقود والأقساط'], ['F', '📊 التقرير المالي'], ['U', '📉 استهلاك التعاقدات'], ['A', '💰 الحسابات والدفعات'], ['L', '🕓 سجل التعديلات'], ['P', '🔐 الصلاحيات'], ['S', '⚙️ الإعدادات']].filter(function(x) { return _nmCan_(x[0]); }); // V4.03 — بالتصميم الجديد
   return (nw.length ? '<div class="nm-box" style="margin-top:12px;"><div class="nm-menu">' + nw.map(function(x) { return '<button type="button" data-nmgoscr="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>' : '')
     + '<div class="nm-box" style="margin-top:12px;"><h4>طريقة العرض</h4><p class="nm-sub" style="margin:2px 0 8px;">الجديد هو الأساسي. لو محتاج القديم تقدر ترجعله، والاختيار بيتحفظ على الجهاز ده بس.</p><div class="nm-sg"><button type="button" data-nmui="new" aria-pressed="true">التصميم الجديد</button><button type="button" data-nmui="old" aria-pressed="false">التصميم القديم</button></div></div>'
     + (items.length ? '<div class="nm-box"><p class="nm-sub" style="margin:0 0 6px;">الشاشات الكاملة بالشكل الحالي:</p><div class="nm-menu">' + items.map(function(x) { return '<button type="button" data-nmold="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>' : '')
@@ -6923,6 +6943,99 @@ document.addEventListener('change', function(e) {
     var rd = new FileReader(); rd.onload = function(ev) { if (!NMSE || NMSE.sh !== 'br') return; _nmSeBrCollect_(); NMSE.br.logo = ev.target.result; _nmSeBrSheet_(false); }; rd.readAsDataURL(f);
   }
 });
+// ═══ V4.14 — استهلاك التعاقدات (U) — نفس الحساب للموبايل والكمبيوتر من getContractUsageReport ═══
+NM.cu = { data: null, err: '', busy: false, f: '', st: 'all', key: 0 };
+function nmCuLoad(force, cb) {
+  var S = NM.cu; if (force && typeof _ccMarkStale_ === 'function') _ccMarkStale_('getContractUsageReport', [sessionUser.username]);
+  var k = ++S.key; S.busy = true; S.err = ''; if (NM.scr === 'U') _nmCuPaint_();
+  google.script.run.withSuccessHandler(function(d) { if (S.key !== k) return; S.busy = false; S.data = d || { rows: [] }; _nmCuPaint_(); if (cb) cb(); })
+    .withFailureHandler(function(e) { if (S.key !== k) return; S.busy = false; S.err = (e && e.message) || String(e); _nmCuPaint_(); if (cb) cb(); }).getContractUsageReport(sessionUser.username);
+}
+function _nmCuPaint_() { if (nmActive() && NM.scr === 'U') nmRenderMain(); }
+function _cuRows_(f, st) {
+  var d = NM.cu.data; return ((d && d.rows) || []).filter(function(r) { return (!f || r.hotel === f) && (st === 'all' || (st === 'act' ? r.active : !r.active)); });
+}
+function _cuTot_(rows) { return rows.reduce(function(a, r) { a.total += r.total; a.sold += r.sold; a.ep += r.emptyPast; a.ef += r.emptyFuture; a.cp += r.costPast || 0; a.cf += r.costFuture || 0; return a; }, { total: 0, sold: 0, ep: 0, ef: 0, cp: 0, cf: 0 }); }
+function _cuSt_(r) { return !r.active ? ['ok', 'خلص'] : r.usage >= 70 ? ['ok', 'كويس'] : r.usage >= 45 ? ['w', 'متوسط'] : ['b', 'ضعيف']; }
+function _cuBar_(r, cls) { var t = r.total || 1; return '<div class="' + (cls || 'nmcu-bar') + '"><i class="s" style="width:' + (r.sold * 100 / t) + '%"></i><i class="p" style="width:' + (r.emptyPast * 100 / t) + '%"></i><i class="f" style="width:' + (r.emptyFuture * 100 / t) + '%"></i></div>'; }
+function _nmScrU_() {
+  var S = NM.cu, d = S.data;
+  if (!d) return S.err ? _nmErrBox_(S.err, 'data-nmcur') : '<div class="nm-empty">ثانية…</div>';
+  var hotels = []; (d.rows || []).forEach(function(r) { if (hotels.indexOf(r.hotel) < 0) hotels.push(r.hotel); });
+  var rows = _cuRows_(S.f, S.st), T = _cuTot_(rows), fin = !!d.finance;
+  var chip = function(attr, v, cur, lab) { return '<button type="button" class="nmcu-chip" ' + attr + '="' + _nmA_(v) + '" aria-pressed="' + (v === cur) + '">' + _nmE_(lab) + '</button>'; };
+  return '<div class="nmcu-chips">' + chip('data-nmcuf', '', S.f, 'كل الفنادق') + hotels.map(function(h) { return chip('data-nmcuf', h, S.f, h); }).join('') + '</div>'
+    + '<div class="nmcu-chips">' + chip('data-nmcus', 'all', S.st, 'الكل') + chip('data-nmcus', 'act', S.st, 'الشغالة') + chip('data-nmcus', 'done', S.st, 'اللي خلصت') + '</div>'
+    + '<div class="nm-kpis k3"><div class="nm-kp"><b>' + (T.total ? Math.round(T.sold * 100 / T.total) : 0) + '%</b><span>استهلاك</span></div>'
+    + (fin ? '<div class="nm-kp"><b class="nmcu-r">' + _nmK_(T.cp) + '</b><span>فاضي عدّى</span></div><div class="nm-kp"><b class="nmcu-w">' + _nmK_(T.cf) + '</b><span>متوقع قدام</span></div>'
+      : '<div class="nm-kp"><b class="nmcu-r">' + _nmK_(T.ep) + '</b><span>ليالي فاضية عدّت</span></div><div class="nm-kp"><b class="nmcu-w">' + _nmK_(T.ef) + '</b><span>ليالي فاضية قدام</span></div>') + '</div>'
+    + (rows.length ? rows.map(function(r) {
+      var st = _cuSt_(r);
+      return '<div class="nm-box nmcu-c"><div class="nm-row"><div class="nm-grow"><h4>' + _nmE_(r.hotel) + '</h4><div class="nm-sub">تعاقد ' + _nmE_(r.id) + (r.parts > 1 ? ' + ' + (r.parts - 1) + ' ملحق' : '') + ' · من ' + _nmDm_(r.from) + ' لـ ' + _nmDm_(r.to) + ' · ' + r.nights + ' ليلة</div></div><span class="nmcu-pill ' + st[0] + '">' + st[1] + ' ' + r.usage + '%</span></div>'
+        + _cuBar_(r) + '<div class="nmcu-lg"><span class="s">مباع ' + _nmK_(r.sold) + '</span><span class="p">فاضي عدّى ' + _nmK_(r.emptyPast) + '</span>'
+        + (r.emptyFuture > 0 && r.active && _nmCan_('V') ? '<button type="button" class="f nmcu-av" data-nmcuav="' + _nmA_(r.id) + '">فاضي قدام ' + _nmK_(r.emptyFuture) + ' ←</button>' : '<span class="f">فاضي قدام ' + _nmK_(r.emptyFuture) + '</span>')
+        + (r.over ? '<span class="o">أوفر ' + _nmK_(r.over) + '</span>' : '') + '</div>'
+        + (fin ? '<div class="nmcu-m"><div><span class="nm-sub">تكلفة الفاضي اللي عدّى</span><b class="nmcu-r">' + _nmK_(r.costPast) + '</b></div><div><span class="nm-sub">لو الباقي ما اتباعش</span><b class="nmcu-w">' + _nmK_(r.costFuture) + '</b></div></div>' : '')
+        + '</div>';
+    }).join('') : '<div class="nm-empty">مفيش تعاقدات بالفلتر ده.</div>')
+    + '<p class="nm-sub" style="margin:10px 4px 90px">متعاقد = الغرف × الليالي (والشراء بيزوّد). الفاضي اللي عدّى = ليالي قبل النهارده ما اتباعتش.' + (fin ? ' التكلفة = الليالي الفاضية × سعر الليلة في التعاقد.' : '') + '</p>';
+}
+// «فاضي قدام» ← التوافر على نفس الفندق من النهارده (أو بداية التعاقد) لحد آخره
+function nmCuToAv(id) {
+  var r = ((NM.cu.data && NM.cu.data.rows) || []).filter(function(x) { return String(x.id) === String(id); })[0]; if (!r || !_nmCan_('V')) return;
+  var t = _nmToday_(), f = r.from > t ? r.from : t, A = NM.av;
+  A.from = f; A.n = Math.max(1, Math.min(62, _nmDays_(f, r.to))); A.view = 'chart';
+  NM.dsh.avWant = r.hotel; A.hotel = r.hotel;
+  nmGoScr('V'); nmAvLoad(); _nmDshAvHotel_(r.hotel, A.from + '|' + A.n, 0);
+}
+function nmCuPrint() {
+  var d = NM.cu.data; if (!d) return; var rows = _cuRows_(NM.cu.f, NM.cu.st); if (!rows.length) { showToast('مفيش بيانات للطباعة.', 'warning'); return; }
+  _cuPrint_(rows, !!d.finance, NM.cu.f);
+}
+function _cuPrint_(rows, fin, hotel) {
+  var T = _cuTot_(rows), head = ['التعاقد', 'الفندق', 'الفترة', 'متعاقد (ليلة)', 'مباع', 'فاضي عدّى', 'فاضي قدام', 'الاستهلاك'].concat(fin ? ['تكلفة الفاضي اللي عدّى (ر.س)', 'المتوقع لو الباقي ما اتباعش (ر.س)'] : []);
+  var body = rows.map(function(r) { return { c: ['#' + escapeHtml(r.id), escapeHtml(r.hotel), _nmDmy_(r.from) + ' ← ' + _nmDmy_(r.to), String(r.total), String(r.sold), String(r.emptyPast), String(r.emptyFuture), r.usage + '%'].concat(fin ? [r.costPast, r.costFuture] : []) }; });
+  var foot = ['الإجمالي (' + rows.length + ')', '', '', String(T.total), String(T.sold), String(T.ep), String(T.ef), (T.total ? Math.round(T.sold * 100 / T.total) : 0) + '%'].concat(fin ? [T.cp, T.cf] : []);
+  _nmShare_(_nmDoc_('📊 استهلاك التعاقدات', _nmTbl_('📊 استهلاك التعاقدات' + (hotel ? ' — ' + escapeHtml(hotel) : '') + ' — حتى ' + _nmDmy_(_nmToday_()), head, body, foot)), 'استهلاك_التعاقدات');
+}
+_NM_EXT.U = {
+  title: 'استهلاك التعاقدات',
+  ok: function() { return _nmScrOk_('Contracts_Screen'); },
+  init: function() { nmCuLoad(false); },
+  render: _nmScrU_,
+  top: function() { return '<button type="button" class="nm-ib" data-nmcup aria-label="طباعة">🖨</button><button type="button" class="nm-ib" data-nmcur aria-label="تحديث">🔄</button>'; }
+};
+document.addEventListener('click', function(e) {
+  if (!e.target.closest || !nmActive() || NM.scr !== 'U') return;
+  var t = e.target.closest('#nm_root [data-nmcuf], #nm_root [data-nmcus], #nm_root [data-nmcur], #nm_root [data-nmcup], #nm_root [data-nmcuav]'); if (!t) return;
+  var d = t.dataset;
+  if (d.nmcuf != null) { NM.cu.f = d.nmcuf; nmRenderMain(); return; }
+  if (d.nmcus) { NM.cu.st = d.nmcus; nmRenderMain(); return; }
+  if (t.hasAttribute('data-nmcur')) { nmCuLoad(true); return; }
+  if (t.hasAttribute('data-nmcup')) { nmCuPrint(); return; }
+  if (d.nmcuav) { nmCuToAv(d.nmcuav); return; }
+});
+// ── الكمبيوتر: نافذة من شاشة العقود ──
+var _cuD = { f: '', st: 'all' };
+function openContractUsageModal() { document.getElementById('ContractUsage_Modal').classList.add('open'); _cuDeskPaint_(); nmCuLoad(!!NM.cu.data, _cuDeskPaint_); }
+function _cuDeskPaint_() {
+  var box = document.getElementById('cuBody'); if (!box) return; var S = NM.cu, d = S.data;
+  if (!d) { box.innerHTML = '<div style="text-align:center;padding:24px;color:var(--clr-muted);">' + (S.err ? escapeHtml(S.err) : 'جاري التحميل...') + '</div>'; return; }
+  var hotels = []; (d.rows || []).forEach(function(r) { if (hotels.indexOf(r.hotel) < 0) hotels.push(r.hotel); });
+  var hs = document.getElementById('cuHotel'); if (hs) { hs.innerHTML = '<option value="">كل الفنادق</option>' + hotels.map(function(h) { return '<option' + (h === _cuD.f ? ' selected' : '') + '>' + escapeHtml(h) + '</option>'; }).join(''); }
+  var rows = _cuRows_(_cuD.f, _cuD.st), fin = !!d.finance, T = _cuTot_(rows), n = function(v) { return Math.round(v || 0).toLocaleString('en-US'); };
+  box.innerHTML = '<div style="overflow-x:auto;"><table class="data-table cu-t"><thead><tr><th>التعاقد</th><th>الفندق</th><th>الفترة</th><th>متعاقد (ليلة)</th><th>مباع</th><th>فاضي عدّى</th><th>فاضي قدام</th><th>الاستهلاك</th>' + (fin ? '<th>تكلفة الفاضي اللي عدّى</th><th>المتوقع لو الباقي ما اتباعش</th>' : '') + '</tr></thead><tbody>'
+    + (rows.length ? rows.map(function(r) { return '<tr><td>#' + escapeHtml(r.id) + (r.parts > 1 ? ' <small style="color:var(--clr-muted)">+' + (r.parts - 1) + ' ملحق</small>' : '') + '</td><td>' + escapeHtml(r.hotel) + '</td><td class="cu-per">من ' + _nmDmy_(r.from) + ' إلى ' + _nmDmy_(r.to) + '</td><td>' + n(r.total) + '</td><td>' + n(r.sold) + '</td><td class="cu-r">' + n(r.emptyPast) + '</td><td class="cu-w">' + n(r.emptyFuture) + '</td><td><div style="display:flex;align-items:center;gap:6px;">' + _cuBar_(r, 'cu-mini') + '<b>' + r.usage + '%</b></div></td>' + (fin ? '<td class="cu-r">' + n(r.costPast) + '</td><td class="cu-w">' + n(r.costFuture) + '</td>' : '') + '</tr>'; }).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--clr-muted);">مفيش تعاقدات بالفلتر ده.</td></tr>')
+    + '</tbody><tfoot><tr style="font-weight:900;background:var(--clr-bg);"><td colspan="3">الإجمالي (' + rows.length + ')</td><td>' + n(T.total) + '</td><td>' + n(T.sold) + '</td><td class="cu-r">' + n(T.ep) + '</td><td class="cu-w">' + n(T.ef) + '</td><td><b>' + (T.total ? Math.round(T.sold * 100 / T.total) : 0) + '%</b></td>' + (fin ? '<td class="cu-r">' + n(T.cp) + '</td><td class="cu-w">' + n(T.cf) + '</td>' : '') + '</tr></tfoot></table></div>'
+    + '<div style="font-size:7.8pt;color:var(--clr-muted);margin-top:8px;">متعاقد = غرف التعاقد وملاحقه × الليالي (والشراء بيزوّد). مباع = ليالي الحجوزات غير الملغية جوه السعة. الفاضي اللي عدّى = ليالي قبل النهارده ما اتباعتش' + (fin ? '، وتكلفته = الليالي الفاضية × سعر الليلة في التعاقد' : '') + '.</div>';
+}
+function cuDeskFilter() { _cuD.f = document.getElementById('cuHotel').value; _cuD.st = document.getElementById('cuState').value; _cuDeskPaint_(); }
+function cuDeskPrint() { var d = NM.cu.data; if (!d) return; var rows = _cuRows_(_cuD.f, _cuD.st); if (!rows.length) { showToast('مفيش بيانات للطباعة.', 'warning'); return; } _cuPrint_(rows, !!d.finance, _cuD.f); }
+function cuDeskExcel() {
+  var d = NM.cu.data; if (!d) return; var rows = _cuRows_(_cuD.f, _cuD.st), fin = !!d.finance;
+  var h = ['التعاقد', 'الفندق', 'من', 'إلى', 'متعاقد (ليلة)', 'مباع', 'فاضي عدّى', 'فاضي قدام', 'أوفر', 'الاستهلاك %'].concat(fin ? ['تكلفة الفاضي اللي عدّى', 'المتوقع لو الباقي ما اتباعش'] : []);
+  exportReportToDriveExcelClient(h, rows.map(function(r) { return [r.id, r.hotel, _nmDmy_(r.from), _nmDmy_(r.to), r.total, r.sold, r.emptyPast, r.emptyFuture, r.over, r.usage].concat(fin ? [r.costPast, r.costFuture] : []); }), 'استهلاك_التعاقدات');
+}
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 // V3.98 — الدفعة 2 (السرعة من الجذر): كل نداء للخادم بياخد 2.5–3 ث ذهاب وإياب حتى لو الخادم خلّص في 150 مللي
 // (تقرير الأداء 22/12). فالشاشة ما بقتش تستنى الخادم:
@@ -19570,6 +19683,23 @@ function submitHotelPurge() {
     <div class="modal-footer">
       <button class="btn-secondary" onclick="document.getElementById('CompanyBranding_Modal').classList.remove('open')">إلغاء</button>
       <button class="btn-primary-dark" onclick="saveCompanyBrandingSubmit()">💾 حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div id="ContractUsage_Modal" class="modal-overlay">
+  <div class="modal-box" style="max-width:1100px;width:96vw;">
+    <div class="modal-header"><span>📉 استهلاك التعاقدات</span><button class="modal-close-btn" onclick="document.getElementById('ContractUsage_Modal').classList.remove('open')">×</button></div>
+    <div class="modal-body">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+        <select id="cuHotel" onchange="cuDeskFilter()" style="min-width:160px;"><option value="">كل الفنادق</option></select>
+        <select id="cuState" onchange="cuDeskFilter()"><option value="all">كل التعاقدات</option><option value="act">الشغالة</option><option value="done">اللي خلصت</option></select>
+        <span style="flex:1"></span>
+        <button class="btn-secondary" onclick="nmCuLoad(true, _cuDeskPaint_)">🔄 تحديث</button>
+        <button class="btn-secondary" onclick="cuDeskPrint()">🖨 طباعة / PDF</button>
+        <button class="btn-secondary" onclick="cuDeskExcel()">📗 Excel</button>
+      </div>
+      <div id="cuBody"></div>
     </div>
   </div>
 </div>
