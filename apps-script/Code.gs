@@ -7242,6 +7242,11 @@ function _contractUsage_(allowed) {
     });
     r.costPast = Math.round(r.costPast * 100) / 100; r.costFuture = Math.round(r.costFuture * 100) / 100;
     _cuNights_(g.sd, g.ed, function() { r.nights++; });
+    // V4.17 — الاستهلاك أسبوع بأسبوع من أول التعاقد: [أول يوم في الأسبوع، النسبة]
+    var wk = [], wi = 0;
+    _cuNights_(g.sd, g.ed, function(k) { var w = Math.floor(wi++ / 7); if (w >= 60) return; var cp = (g.cap[k] || 0) + (g.bought[k] || 0);
+      if (!wk[w]) wk[w] = [_fmtDate_(new Date(k), tz, "yyyy-MM-dd"), 0, 0]; wk[w][1] += cp; wk[w][2] += Math.min(g.sold[k] || 0, cp); });
+    r.weeks = wk.map(function(w) { return [w[0], w[1] > 0 ? Math.round(w[2] * 100 / w[1]) : 0]; });
     r.usage = r.total > 0 ? Math.round(r.sold * 100 / r.total) : 0;
     r.active = g.ed.getTime() > tt;
     return r;

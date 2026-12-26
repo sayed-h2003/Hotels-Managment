@@ -56,6 +56,7 @@ async function start(o) {
   if (!o.mobile && !o.noLS && o.ui !== 'fresh' && o.ui !== 'dbk') await page.addInitScript(() => { try { if (!localStorage.getItem('ha_dbk_ui')) localStorage.setItem('ha_dbk_ui', 'old'); } catch (e) {} });
   // V4.16 — نفس الفكرة لشاشة التوافر الجديدة: o.ui='dav' أو 'fresh' = الجديدة
   if (!o.mobile && !o.noLS && o.ui !== 'fresh' && o.ui !== 'dav') await page.addInitScript(() => { try { if (!localStorage.getItem('ha_dav_ui')) localStorage.setItem('ha_dav_ui', 'old'); } catch (e) {} });
+  if (!o.mobile && !o.noLS && o.ui !== 'fresh' && o.ui !== 'dct') await page.addInitScript(() => { try { if (!localStorage.getItem('ha_dct_ui')) localStorage.setItem('ha_dct_ui', 'old'); } catch (e) {} });
   // V4.09 — محاكاة متصفح مانع التخزين جوه إطار جوجل (طرف تالت)
   if (o.noLS) await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } }); });
   T.wait = ms => new Promise(r => setTimeout(r, ms));
