@@ -6798,7 +6798,7 @@ function trigger_checkDuePayments() { _trusted_(function() { checkDuePaymentsAnd
 function trigger_checkWaitlist() { _trusted_(function() { checkWaitlistAvailabilityAndNotify(false); }); }
 function trigger_telegramReminders() { _trusted_(function() { sendTelegramCheckinReminders(false); }); }
 function trigger_checkOptionDates() { _trusted_(function() { checkConfirmationOptionDatesAndNotify(false); }); }
-function trigger_dailyBackup() { _trusted_(function() { _runBackup_("النظام (يومي)"); }); } // V4.13
+function trigger_dailyBackup() { _trusted_(function() { _runBackup_("النظام (يومي)"); try { _sizeAlert_(); } catch (eS) {} }); } // V4.13 (+ V4.15 تنبيه الحجم)
 function trigger_morningDigest() { _trusted_(function() { sendMorningDigest(false); }); } // V4.13
 
 // V3.55 — الفحوصات الخلفية تعمل يومياً بالمشغّلات الزمنية، وكانت تُشغَّل أيضاً من متصفح كل مستخدم عند أول دخول يومياً
@@ -7039,6 +7039,32 @@ function _runBackup_(by) {
   if (!rec.ok) { try { _sendTelegramMessage_("⚠️ <b>فشلت النسخة الاحتياطية اليومية</b>\n" + _escapeTelegramHtml_(rec.err)); } catch (e2) {} }
   return rec;
 }
+// ═══ V4.15 — تنبيه حجم البيانات ═══
+// حدّين: جوجل شيتس بيقف عند 10 مليون خلية للملف كله، والبرنامج بيحمّل الحجوزات كلها في المتصفح لحد _BOOKINGS_LOCAL_MAX
+// (بعدها الشاشات بتبقى أبطأ وبترجع للترقيم من الخادم). التنبيه عند 80% من أي حد، على تليجرام مرة كل أسبوع بالكتير.
+var _SS_CELL_LIMIT = 10000000, _SIZE_WARN = 0.8;
+function _sizeReport_() {
+  var ss = _getSS_(), cells = 0, top = [];
+  ss.getSheets().forEach(function(sh) { var c = sh.getMaxRows() * sh.getMaxColumns(); cells += c; top.push({ name: sh.getName(), rows: Math.max(0, sh.getLastRow() - 1), cells: c }); });
+  top.sort(function(a, b) { return b.cells - a.cells; });
+  var bk = _getSheetValues_("Bookings_Master"), n = 0;
+  for (var i = 1; i < bk.length; i++) if (bk[i][0] && bk[i][14] !== true) n++;
+  var r = { cells: cells, cellLimit: _SS_CELL_LIMIT, cellPct: Math.round(cells * 1000 / _SS_CELL_LIMIT) / 10, bookings: n, bookingsLimit: _BOOKINGS_LOCAL_MAX,
+    bookingsPct: Math.round(n * 1000 / _BOOKINGS_LOCAL_MAX) / 10, top: top.slice(0, 5) };
+  r.warn = r.cellPct >= _SIZE_WARN * 100 || r.bookingsPct >= _SIZE_WARN * 100;
+  return r;
+}
+function _sizeAlert_() {
+  var r = _sizeReport_(); if (!r.warn) return r;
+  var props = PropertiesService.getScriptProperties(), last = Number(props.getProperty("SIZE_ALERT_LAST") || 0);
+  if (Date.now() - last < 7 * 86400000) return r;
+  var L = ["📦 <b>تنبيه حجم البيانات</b>"];
+  if (r.bookingsPct >= _SIZE_WARN * 100) L.push("• الحجوزات " + r.bookings + " من " + r.bookingsLimit + " (" + r.bookingsPct + "%) — بعد الحد الشاشات هتبقى أبطأ.");
+  if (r.cellPct >= _SIZE_WARN * 100) L.push("• خلايا الملف " + r.cellPct + "% من حد جوجل (10 مليون) — أكبر شيت: " + _escapeTelegramHtml_(r.top[0].name) + ".");
+  L.push("كلّم الدعم الفني علشان نرتّب أرشفة آمنة قبل ما نوصل للحد.");
+  try { var tr = _sendTelegramMessage_(L.join("\n")); if (tr && tr.success) props.setProperty("SIZE_ALERT_LAST", String(Date.now())); } catch (e) {}
+  return r;
+}
 function getBackupStatus(currentUser) { _apiGuard_();
   var _fn = "[getBackupStatus]";
   try {
@@ -7047,7 +7073,8 @@ function getBackupStatus(currentUser) { _apiGuard_();
     var folder = _ensureBackupsFolder_();
     var list = _backupList_(folder).slice(0, _BACKUP_KEEP).map(function(x) { var sz = 0; try { sz = x.f.getSize(); } catch (e) {} return { name: x.f.getName(), at: x.t, url: x.f.getUrl(), size: sz }; });
     var active = false; try { active = ScriptApp.getProjectTriggers().some(function(t) { return t.getHandlerFunction() === "trigger_dailyBackup"; }); } catch (e1) {}
-    return { last: last, list: list, folderUrl: folder.getUrl(), keep: _BACKUP_KEEP, hour: 2, active: active };
+    var size = null; try { size = _sizeReport_(); } catch (eS) {}
+    return { last: last, list: list, folderUrl: folder.getUrl(), keep: _BACKUP_KEEP, hour: 2, active: active, size: size };
   } catch (e) { _logError_(_fn, e); throw e; }
 }
 function runBackupNow(currentUser) { _apiGuard_();

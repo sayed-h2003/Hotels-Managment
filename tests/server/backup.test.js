@@ -50,4 +50,13 @@ ck(E.calls.triggers.slice(t0).includes('trigger_dailyBackup') && E.calls.trigger
 const t1 = E.calls.triggers.length;
 J(E.fresh().api(A, 'pollAppState', 'admin', 'admin', null, true, false, false, null));
 ck(E.calls.triggers.length === t1, 'ومش بيتكرر');
+// V4.15 — حجم البيانات
+const z0 = J(E.fresh().api(A, 'getBackupStatus', 'admin')).size;
+ck(z0 && z0.bookings > 0 && z0.bookingsLimit === 4000 && z0.cellPct > 0 && !z0.warn, 'حالة النسخ فيها حجم البيانات (' + z0.bookings + ' حجز، ' + z0.cellPct + '% خلايا)');
+const f9 = E.calls.fetch.length; let C9 = E.fresh(); C9.trigger_dailyBackup();
+ck(!E.calls.fetch.slice(f9).some(c => /حجم البيانات/.test(c.o.payload)), 'تحت الحد: مفيش تنبيه حجم');
+C9 = E.fresh(); C9._BOOKINGS_LOCAL_MAX = Math.ceil(z0.bookings / 0.85); C9.trigger_dailyBackup();
+ck(E.calls.fetch.slice(f9).some(c => /تنبيه حجم البيانات/.test(c.o.payload) && /الحجوزات/.test(c.o.payload)), 'فوق 80% من حد الحجوزات: تنبيه على تليجرام');
+const f10 = E.calls.fetch.length; C9 = E.fresh(); C9._BOOKINGS_LOCAL_MAX = Math.ceil(z0.bookings / 0.85); C9.trigger_dailyBackup();
+ck(!E.calls.fetch.slice(f10).some(c => /حجم البيانات/.test(c.o.payload)), 'التنبيه مرة في الأسبوع بالكتير');
 R.done();

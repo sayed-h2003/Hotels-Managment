@@ -52,6 +52,8 @@ async function start(o) {
   });
   // V4.12 — الجديد بقى الأساسي على الموبايل: اختبارات التصميم القديم على الموبايل (اللي ما اختارتش) تفضل على القديم. o.ui='fresh' = جهاز جديد من غير أي اختيار
   if (o.mobile && !o.noLS && o.ui !== 'fresh') await page.addInitScript(() => { try { if (!localStorage.getItem('ha_ui_m412')) { localStorage.setItem('ha_ui_m412', '1'); if (!localStorage.getItem('ha_ui_v1')) localStorage.setItem('ha_ui_v1', 'old'); } } catch (e) {} });
+  // V4.15 — شاشة الحجوزات الجديدة بقت الأساسية على الكمبيوتر: اختبارات الشكل القديم تفضل عليه. o.ui='dbk' أو 'fresh' = الشكل الجديد
+  if (!o.mobile && !o.noLS && o.ui !== 'fresh' && o.ui !== 'dbk') await page.addInitScript(() => { try { if (!localStorage.getItem('ha_dbk_ui')) localStorage.setItem('ha_dbk_ui', 'old'); } catch (e) {} });
   // V4.09 — محاكاة متصفح مانع التخزين جوه إطار جوجل (طرف تالت)
   if (o.noLS) await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } }); });
   T.wait = ms => new Promise(r => setTimeout(r, ms));

@@ -13,6 +13,7 @@ const R = reporter('bkp.ui'), ck = R.ck;
   ck(await p.evaluate(() => /النسخ الاحتياطي/.test(document.getElementById('Settings_Screen').innerText)), 'الكمبيوتر: زرار «النسخ الاحتياطي» في الإعدادات');
   await p.evaluate(() => openBackupModal()); await A.wait(1500);
   ck(await p.evaluate(() => /لسه مفيش نسخ/.test(document.getElementById('backupBody').innerText)), 'قبل أي نسخة: «لسه مفيش نسخ»');
+  ck(await p.evaluate(() => /حجم البيانات/.test(document.getElementById('backupBody').innerText) && /الحجوزات/.test(document.getElementById('backupBody').innerText)), 'V4.15: حجم البيانات ظاهر في نافذة النسخ');
   await p.click('#backupNowBtn'); await A.wait(2500);
   ck(E.calls.backups.length === 1 && await p.evaluate(() => /آخر نسخة/.test(document.getElementById('backupBody').innerText) && document.querySelectorAll('#backupBody a[href*="/b/"]').length === 1), 'اعمل نسخة دلوقتي ⇒ اتعملت وظهرت في القائمة');
   const f0 = E.calls.fetch.length;
