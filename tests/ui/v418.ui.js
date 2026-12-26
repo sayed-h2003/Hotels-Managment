@@ -54,9 +54,10 @@ const grab = (p, fn) => p.evaluate(f => { let d; const o = window._openReportPri
   ck(/ريال/.test(v1.lab) && v1.ls === '1', 'السعر بيظهر في الملخص بعد التفعيل، والاختيار محفوظ');
   // الطباعة
   const pd = await grab(p, '_davPrint_');
-  ck(/الاثنين|الثلاثاء|الأربعاء|الخميس/.test(pd) && /صفحة "\+\(i\+1\)\+" من "\+N/.test(pd) && /colspan="\d+"/.test(pd) && /الفراغات/.test(pd), 'طباعة الشارت: أيام كاملة، شرايط الحجوزات، الإجماليات، ترقيم الصفحات');
+  ck(/الاثنين|الثلاثاء|الأربعاء|الخميس/.test(pd) && /counter\(page\) " من " counter\(pages\)/.test(pd) && /colspan="\d+"/.test(pd) && /الفراغات/.test(pd), 'طباعة الشارت: أيام كاملة، شرايط الحجوزات، الإجماليات، ترقيم الصفحات');
   const pv = await browser.newPage({ viewport: { width: 1123, height: 794 } }); await pv.setContent(pd); await pv.waitForTimeout(300);
-  ck(/صفحة 1 من 1/.test(await pv.evaluate(() => document.body.innerText)), 'الترقيم الفعلي في الطباعة «صفحة 1 من 1»'); await pv.close();
+  const pvp = ((await pv.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  ck(pvp === 1, 'طباعة الشارت في صفحة واحدة عرضية (' + pvp + ')'); await pv.close();
   // اللوحة العائمة
   await p.click('.dav-bar'); await A.wait(400);
   const ph = await (await p.$('#dav_panel .dbk-ph')).boundingBox();
@@ -117,14 +118,15 @@ const grab = (p, fn) => p.evaluate(f => { let d; const o = window._openReportPri
   await p.click('#dsm_modal [data-dsmt=pays]'); await p.click('#dsm_modal [data-dsm="ord|desc"]'); await A.wait(200);
   const sp = await grab(p, '_dsmPrint_');
   const pw = await browser.newPage({ viewport: { width: 794, height: 1123 } }); await pw.setContent(sp); await pw.waitForTimeout(300);
-  const pt = await pw.evaluate(() => ({ t: document.body.innerText, tot: document.querySelectorAll('.tot').length, pages: document.querySelectorAll('.pg').length }));
-  ck(/صفحة 1 من \d/.test(pt.t) && pt.tot === 1 && /الرصيد النهائي/.test(pt.t), 'طباعة الكشف: ترقيم حقيقي + الإجمالي مرة واحدة في النهاية');
+  const pt = await pw.evaluate(() => ({ t: document.body.innerText, tt: document.querySelectorAll('tr.tt').length, last: document.querySelector('tbody tr:last-child').className, css: document.querySelector('style').textContent }));
+  ck(/counter\(page\) " من " counter\(pages\)/.test(pt.css) && pt.tt === 1 && pt.last === 'tt' && /الإجمالي/.test(pt.t), 'طباعة الكشف: ترقيم «صفحة س من ص» + الإجمالي في آخر سطر بس');
   await pw.close();
-  // كشف طويل: «يُرحَّل» و«مُرحَّل»
+  // كشف طويل: المتصفح بيقسم الصفحات (رأس الجدول بيتكرر، مفيش «يُرحَّل»)، ومفيش صفحات فاضية
   const long = await p.evaluate(() => { const o = DAC.st.data.rows; const many = []; for (let i = 0; i < 6; i++) o.forEach(r => many.push(r)); DAC.st.data.rows = many; let d; const f = window._openReportPrintAndShare; window._openReportPrintAndShare = x => { d = x; }; _dsmPrint_(); window._openReportPrintAndShare = f; DAC.st.data.rows = o; return d; });
   const pl = await browser.newPage({ viewport: { width: 794, height: 1123 } }); await pl.setContent(long); await pl.waitForTimeout(300);
-  const lt = await pl.evaluate(() => ({ t: document.body.innerText, pages: document.querySelectorAll('.pg').length, tot: document.querySelectorAll('.tot').length }));
-  ck(lt.pages > 1 && /يُرحَّل إلى الصفحة التالية/.test(lt.t) && /مُرحَّل من الصفحة السابقة/.test(lt.t) && new RegExp('صفحة 1 من ' + lt.pages).test(lt.t) && lt.tot === 1, 'كشف طويل: ' + lt.pages + ' صفحات بـ«يُرحَّل/مُرحَّل» والإجمالي في الآخر بس');
+  const lt = await pl.evaluate(() => ({ t: document.body.innerText, th: getComputedStyle(document.querySelector('thead')).display, br: getComputedStyle(document.querySelector('tbody tr')).breakInside }));
+  const pdf = (await pl.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1'), np = (pdf.match(/\/Type\s*\/Page[^s]/g) || []).length;
+  ck(np > 1 && !/يُرحَّل|مُرحَّل/.test(lt.t) && lt.th === 'table-header-group' && lt.br === 'avoid', 'كشف طويل: ' + np + ' صفحات، رأس الجدول بيتكرر، والسطر ما بيتقسمش، ومن غير ترحيل');
   await pl.close();
   await p.click('#dsm_modal [data-dsmx=close]'); await A.wait(200);
   await p.click('[data-dact=hotel]'); await A.wait(1500); await p.click('#dac_tw tr.dbk-r td:first-child'); await A.wait(2000);

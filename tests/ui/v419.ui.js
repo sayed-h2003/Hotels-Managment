@@ -100,16 +100,15 @@ const LOGO = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.
   await p.evaluate(l => { _companyBranding.logoUri = l; _companyBranding.nameAr = 'شركة اختبار'; }, LOGO);
   const doc = await p.evaluate(() => { const o = DAC.st.data.rows, many = []; for (let i = 0; i < 40; i++) o.forEach(r => many.push(Object.assign({}, r, { description: r.description + ' — بيان طويل للتجربة يلف على أكتر من سطر في الطباعة '.repeat(i % 3) }))); DAC.st.data.rows = many;
     let d; const f = window._openReportPrintAndShare; window._openReportPrintAndShare = x => { d = x; }; _dsmPrint_(); window._openReportPrintAndShare = f; DAC.st.data.rows = o; return d; });
-  for (const vw of [1400, 794]) { // نافذة الطباعة عريضة أو ضيقة: نفس التقسيم
-    const pg = await browser.newPage({ viewport: { width: vw, height: 1000 } }); await pg.setContent(doc); await pg.waitForTimeout(400);
-    const r = await pg.evaluate(() => { const mm = 96 / 25.4, P = [...document.querySelectorAll('.pg')], img = document.querySelector('.rh img'), cs = img && getComputedStyle(img);
-      return { n: P.length, over: P.filter(x => x.offsetHeight > 277 * mm + 2).length, foot: P.map(x => Math.round(x.querySelector('.pf').getBoundingClientRect().bottom - x.getBoundingClientRect().top)), fit: cs && cs.objectFit, rad: cs && cs.borderRadius, w: img && img.getBoundingClientRect().width, t: document.body.innerText }; });
-    ck(r.n > 2 && r.over === 0, 'عرض ' + vw + ': ' + r.n + ' صفحات ومفيش صفحة بتفيض (' + r.over + ')');
-    ck(new Set(r.foot).size === 1, 'عرض ' + vw + ': الترقيم في نفس المكان أسفل كل صفحة (' + [...new Set(r.foot)].join(',') + ')');
-    ck(r.fit === 'contain' && (r.rad === '0px' || !r.rad) && r.w > 100, 'عرض ' + vw + ': اللوجو كامل (contain, ' + Math.round(r.w) + 'px)');
-    ck(new RegExp('صفحة ' + r.n + ' من ' + r.n).test(r.t), 'عرض ' + vw + ': آخر صفحة «صفحة ' + r.n + ' من ' + r.n + '»');
-    await pg.close();
-  }
+  const pg = await browser.newPage({ viewport: { width: 1400, height: 1000 } }); await pg.setContent(doc); await pg.waitForTimeout(400);
+  const r = await pg.evaluate(() => { const img = document.querySelector('.rh img'), cs = img && getComputedStyle(img); return { fit: cs && cs.objectFit, w: img && img.getBoundingClientRect().width, h: document.body.scrollHeight, tt: document.querySelectorAll('tr.tt').length, t: document.body.innerText }; });
+  ck(r.fit === 'contain' && r.w > 100, 'اللوجو كامل (contain, ' + Math.round(r.w) + 'px)');
+  ck(r.tt === 1 && !/يُرحَّل|مُرحَّل/.test(r.t), 'الإجمالي في آخر سطر بس ومن غير ترحيل بين الصفحات');
+  const pdf = (await pg.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1'), np = (pdf.match(/\/Type\s*\/Page[^s]/g) || []).length;
+  const pg2 = await browser.newPage({ viewport: { width: 726, height: 1000 } }); await pg2.setContent(doc); await pg2.waitForTimeout(300);
+  const hA4 = await pg2.evaluate(() => document.body.scrollHeight), perPage = (297 - 22) * 96 / 25.4;
+  ck(np >= 2 && np <= Math.ceil(hA4 / perPage) + 1, 'مفيش صفحات فاضية: ' + np + ' صفحة لمحتوى ≈ ' + (hA4 / perPage).toFixed(1) + ' صفحة');
+  await pg.close(); await pg2.close();
   ck(errs.length === 0, 'مفيش أخطاء JS' + (errs.length ? ': ' + errs.join(' | ').slice(0, 200) : ''));
   await browser.close(); R.done();
 })().catch(e => { console.error(e); process.exit(1); });

@@ -8606,11 +8606,10 @@ function _dsmPrint_() {
     return { cls: r.info ? 'inf' : r.credit > 0 ? 'cr' : '', bal: r.info ? null : r.bal, h: '<td class="v">' + _dacE_(r.date) + '</td><td class="n">' + _dacE_(r.description) + (DSM.notes && r.notes ? '<br><small>📝 ' + _dacE_(r.notes) + '</small>' : '') + '</td><td class="v">' + (r.debit ? _dacN_(r.debit) : '') + '</td><td class="v">' + (r.credit ? _dacN_(r.credit) : '') + '</td><td class="v"><b>' + (r.info ? '' : _dacN_(r.bal)) + '</b></td>' }; });
   var chips = [{ collection: 'جهة تحصيل', client: 'عميل', hotel: 'فندق' }[DAC.tab], _dacRangeTxt_(S.f) || 'كل الفترات'];
   if (DAC.hotel && !isH) chips.push(DAC.hotel); if (isH && DSM.ct) chips.push('العقود: ' + Object.keys(DSM.ct).filter(function(k) { return DSM.ct[k] !== false; }).join('، '));
-  var doc = _rpDoc_({ title: 'كشف حساب — ' + _dacE_(p.partyName), short: 'كشف حساب — ' + _dacE_(p.partyName), sub: chips.join(' · '), carry: true, cols: 5, fs: 8.5,
+  var doc = _rpDoc_({ title: 'كشف حساب — ' + _dacE_(p.partyName), short: 'كشف حساب — ' + _dacE_(p.partyName), sub: chips.join(' · '), fs: 8.5,
     head: '<tr><th style="width:72px">التاريخ</th><th class="n">البيان</th><th style="width:80px">مدين</th><th style="width:80px">دائن</th><th style="width:88px">الرصيد</th></tr>', rows: rows,
-    css: 'table.t tr.inf td{color:#6b5d2e;background:#fbf8ee;font-size:7.5pt}',
-    totals: [[isH ? 'قيمة العقود' : 'إجمالي المدين', _dacN_(dd) + ' ريال'], ['المسدَّد', _dacN_(cc) + ' ريال'], ['الرصيد النهائي', _dacN_(dd - cc) + ' ريال', 1]],
-    foot: 'المبالغ بالريال السعودي' });
+    last: '<tr class="tt"><td colspan="2" class="n">الإجمالي' + (_dacRangeTxt_(S.f) ? ' · ' + _dacE_(_dacRangeTxt_(S.f)) : '') + '</td><td class="v">' + _dacN_(dd) + '</td><td class="v">' + _dacN_(cc) + '</td><td class="v">' + _dacN_(dd - cc) + '</td></tr>',
+    css: 'table.t tr.inf td{color:#6b5d2e;background:#fbf8ee;font-size:7.5pt}', foot: 'المبالغ بالريال السعودي' });
   _openReportPrintAndShare(doc, 'كشف_' + p.partyName);
 }
 function _dsmXls_() {
@@ -9064,41 +9063,31 @@ document.addEventListener('click', function(e) {
   var v = e.target.closest('[data-avqv]'); if (v) { avqClose(); DAV.from = AVQ.ci; DAV.hotel = v.dataset.avqv; DAV.n = Math.max(DAV.n, Math.min(30, _nmDiff_(AVQ.ci, AVQ.co))); DAV.day = null; DAV.bar = null; switchScreen('Availability_Screen'); }
 });
 // ── الطباعة الاحترافية: رأس بالشركة، رأس الجدول يتكرر، «مُرحَّل» للكشوف، الإجمالي في النهاية فقط، «صفحة س من ص» ──
-function _rpDoc_(o) {
+function _rpDoc_(o) { // V4.20 — تقسيم الصفحات بالمتصفح نفسه (مفيش قياس ولا صفحات فاضية): رأس الجدول بيتكرر، والسطر ما بيتقسمش، والترقيم في هامش الصفحة
   var b = _companyBranding || {}, brand = b.nameAr || b.nameEn || '', logo = b.logoUri ? '<img src="' + b.logoUri + '" alt="">' : '';
-  var css = '@page{size:A4 ' + (o.landscape ? 'landscape' : 'portrait') + ';margin:9mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
-    + 'body{margin:0;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1a2416;font-size:9pt}#rp_all,.rpw{width:' + (o.landscape ? '279' : '192') + 'mm}'
+  var q = function(t) { return '"' + String(t || '').replace(/["\\]/g, '') + '"'; };
+  var css = '@page{size:A4 ' + (o.landscape ? 'landscape' : 'portrait') + ';margin:9mm 9mm 13mm 9mm;'
+    + '@bottom-left{content:"صفحة " counter(page) " من " counter(pages);font:700 8pt Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1a3d2b;vertical-align:top;padding-top:3mm}'
+    + '@bottom-right{content:' + q(o.foot) + ';font:8pt Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#555;vertical-align:top;padding-top:3mm}}'
+    + '*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    + 'body{margin:0;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1a2416;font-size:9pt}'
     + '.rh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2.5px solid #1a3d2b;padding-bottom:6px;margin-bottom:8px}'
     + '.rh h1{margin:0;font-size:15pt;color:#1a3d2b}.rh .s{font-size:8.5pt;color:#555;margin-top:2px}.rh .co{text-align:left;font-size:8pt;color:#555;line-height:1.5}.rh .co b{display:block;font-size:10.5pt;color:#1a3d2b}'
-    + '.rh .br{display:flex;gap:8px;align-items:center}.rh img{height:52px;width:auto;max-width:150px;object-fit:contain;display:block}'
-    + '.rc{display:flex;justify-content:space-between;font-size:8pt;font-weight:800;color:#1a3d2b;border-bottom:1.5px solid #c9a84c;padding-bottom:3px;margin-bottom:5px}'
+    + '.rh .br{display:flex;gap:10px;align-items:center}.rh img{height:52px;width:auto;max-width:150px;object-fit:contain;display:block}'
     + '.chips{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}.chips span{font-size:7.5pt;background:#f3f0e6;border:1px solid #e4dcc2;border-radius:9px;padding:1px 8px}'
-    + 'table.t{width:100%;border-collapse:collapse;font-size:' + (o.fs || 8.5) + 'pt}table.t th{background:#1a3d2b;color:#fff;padding:4px 5px;font-weight:700}table.t td{border:1px solid #d6d0bf;padding:3px 5px;vertical-align:middle}'
-    + 'table.t td.n,table.t th.n{text-align:right}table.t td.v{text-align:center;direction:ltr;white-space:nowrap}table.t tr.cr td{background:#f0fdf4}table.t tr.cf td{background:#f6f2e4;font-weight:800}'
-    + '.pg{position:relative;page-break-after:always;break-after:page;min-height:' + (o.landscape ? '190' : '277') + 'mm;padding-bottom:10mm}.pg:last-child{page-break-after:auto;break-after:auto}'
-    + '.pf{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;font-size:7.5pt;color:#555;border-top:1px solid #c9a84c;padding-top:3px}.pf b{color:#1a3d2b}'
-    + '.tot{margin-top:8px;display:grid;grid-template-columns:repeat(' + ((o.totals && o.totals.length) || 3) + ',1fr);gap:8px;text-align:center}.tot div{border:1px solid #d6d0bf;border-radius:8px;padding:5px}.tot div.k{border:2px solid #1a3d2b}.tot small{display:block;color:#555;font-size:8pt}.tot b{font-size:12pt}'
+    + 'table.t{width:100%;border-collapse:collapse;font-size:' + (o.fs || 8.5) + 'pt}table.t thead{display:table-header-group}table.t tr{break-inside:avoid;page-break-inside:avoid}'
+    + 'table.t th{background:#1a3d2b;color:#fff;padding:4px 5px;font-weight:700}table.t td{border:1px solid #d6d0bf;padding:3px 5px;vertical-align:middle}'
+    + 'table.t td.n,table.t th.n{text-align:right}table.t td.v{text-align:center;direction:ltr;white-space:nowrap}table.t tr.cr td{background:#f0fdf4}'
+    + 'table.t tr.tt td{background:#1a3d2b;color:#fff;font-weight:800;font-size:' + ((o.fs || 8.5) + 0.5) + 'pt;padding:5px}'
+    + '.tot{margin-top:8px;display:grid;grid-template-columns:repeat(' + ((o.totals && o.totals.length) || 3) + ',1fr);gap:8px;text-align:center;break-inside:avoid}.tot div{border:1px solid #d6d0bf;border-radius:8px;padding:5px}.tot div.k{border:2px solid #1a3d2b}.tot small{display:block;color:#555;font-size:8pt}.tot b{font-size:12pt}'
     + (o.css || '');
   var now = _fmtNowLatin_(), by = (sessionUser && (sessionUser.fullName || sessionUser.username)) || '';
   var head = '<div class="rh"><div class="br">' + logo + '<div><h1>' + o.title + '</h1><div class="s">' + (o.sub || '') + '</div></div></div><div class="co"><b>' + escapeHtml(brand) + '</b>طُبع في ' + now + (by ? '<br>بواسطة: ' + escapeHtml(by) : '') + '</div></div>'
     + (o.chips && o.chips.length ? '<div class="chips">' + o.chips.map(function(c) { return '<span>' + escapeHtml(c) + '</span>'; }).join('') + '</div>' : '');
   var tot = o.totals && o.totals.length ? '<div class="tot">' + o.totals.map(function(t) { return '<div' + (t[2] ? ' class="k"' : '') + '><small>' + t[0] + '</small><b>' + t[1] + '</b></div>'; }).join('') + '</div>' : '';
-  var rows = (o.rows || []).map(function(r) { return '<tr' + (r.cls ? ' class="' + r.cls + '"' : '') + (r.bal != null ? ' data-b="' + r.bal + '"' : '') + '>' + r.h + '</tr>'; }).join('');
-  // التقسيم للصفحات بيتم جوه مستند الطباعة نفسه بعد الرسم (قياس حقيقي للصفوف)
-  var js = '(function(){try{var C=' + JSON.stringify({ carry: !!o.carry, cols: o.cols || 1, title: o.short || '', foot: o.foot || '', land: !!o.landscape }) + ';'
-    + 'var src=document.getElementById("rp_src"),tb=src.querySelector("tbody"),rows=[].slice.call(tb.rows),thead=src.querySelector("thead").outerHTML,pre=document.getElementById("rp_pre"),tot=document.getElementById("rp_tot"),hd=document.getElementById("rp_hd");'
-    + 'var mm=96/25.4,H=(C.land?190:277)*mm-13*mm;var hH=hd.offsetHeight+16+(pre?pre.offsetHeight+6:0),thH=src.querySelector("thead").offsetHeight,tH=tot?tot.offsetHeight+12:0,cH=24,cfH=C.carry?24:0,pages=[],cur=[],used=0,cap=H-hH-thH-cfH;'
-    + 'rows.forEach(function(r){var h=r.offsetHeight||18;if(used+h>cap&&cur.length){pages.push(cur);cur=[];used=0;cap=H-cH-thH-cfH*2;}cur.push(r);used+=h;});pages.push(cur);if(tH&&used+tH>cap)pages.push([]);'
-    + 'var N=pages.length,out=document.createElement("div");out.className="rpw";var fmt=function(v){return Number(v).toLocaleString("en-US");},last=null;'
-    + 'pages.forEach(function(P,i){var pg=document.createElement("div");pg.className="pg";var h="";if(i===0){h+=hd.outerHTML+(pre?pre.outerHTML:"");}else{h+="<div class=\\"rc\\"><span>"+C.title+"</span><span>تابع</span></div>";}'
-    + 'var t="<table class=\\"t\\">"+thead+"<tbody>";if(C.carry&&i>0&&last!=null)t+="<tr class=\\"cf\\"><td colspan=\\""+(C.cols-1)+"\\" class=\\"n\\">مُرحَّل من الصفحة السابقة</td><td class=\\"v\\">"+fmt(last)+"</td></tr>";'
-    + 'P.forEach(function(r){t+=r.outerHTML;if(r.dataset.b!=null&&r.dataset.b!=="")last=r.dataset.b;});'
-    + 'if(C.carry&&i<N-1&&last!=null&&P.length)t+="<tr class=\\"cf\\"><td colspan=\\""+(C.cols-1)+"\\" class=\\"n\\">يُرحَّل إلى الصفحة التالية</td><td class=\\"v\\">"+fmt(last)+"</td></tr>";'
-    + 't+="</tbody></table>";if(i===N-1&&tot)t+=tot.outerHTML;pg.innerHTML=h+t+"<div class=\\"pf\\"><span>"+C.foot+"</span><b>صفحة "+(i+1)+" من "+N+"</b></div>";out.appendChild(pg);});'
-    + 'document.getElementById("rp_all").replaceWith(out);}catch(e){}})();';
-  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>' + escapeHtml(o.short || 'طباعة') + '</title><style>' + css + '</style></head><body><div id="rp_all">'
-    + '<div id="rp_hd">' + head + '</div>' + (o.pre ? '<div id="rp_pre">' + o.pre + '</div>' : '')
-    + '<table class="t" id="rp_src"><thead>' + o.head + '</thead><tbody>' + rows + '</tbody></table>' + (tot ? '<div id="rp_tot">' + tot + '</div>' : '') + '</div><script>' + js + '<\/script></body></html>';
+  var rows = (o.rows || []).map(function(r) { return '<tr' + (r.cls ? ' class="' + r.cls + '"' : '') + '>' + r.h + '</tr>'; }).join('');
+  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>' + escapeHtml(o.short || 'طباعة') + '</title><style>' + css + '</style></head><body>'
+    + head + (o.pre || '') + '<table class="t"><thead>' + o.head + '</thead><tbody>' + rows + (o.last || '') + '</tbody></table>' + tot + '</body></html>';
 }
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 // V3.98 — الدفعة 2 (السرعة من الجذر): كل نداء للخادم بياخد 2.5–3 ث ذهاب وإياب حتى لو الخادم خلّص في 150 مللي
