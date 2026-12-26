@@ -2017,7 +2017,7 @@ function recordContractPaymentReceipt(p, currentUser) { _apiGuard_();
   rSheet.appendRow([receiptId, paymentId, contractId, amount, payDate, statement, notes, currentUser, new Date(), false, linkedAccountPaymentId]);
   _recalcContractPaymentPaidAmount_(paymentId);
   logAudit("التعاقدات","تسجيل سداد",contractId,"","","",
-    "تم تسجيل سداد بقيمة "+amount.toLocaleString('en-US')+" ر.س "+(paymentId?("على القسط #"+paymentId):("على حساب التعاقد #"+contractId+" (بلا قسط — يُخصم بالأقدمية)"))
+    "تم تسجيل سداد بقيمة "+amount.toLocaleString('en-US')+" ريال "+(paymentId?("على القسط #"+paymentId):("على حساب التعاقد #"+contractId+" (بلا قسط — يُخصم بالأقدمية)"))
     +(statement?" — "+statement:"")+" بتاريخ "+_fmtDate_(payDate,_tz_(),"dd/MM/yyyy")
     +(linkedAccountPaymentId?" (🔗 دفعة مزدوجة — مرتبطة بدفعة عميل #"+linkedAccountPaymentId+")":""),
     currentUser);
@@ -2099,7 +2099,7 @@ function editContractPaymentReceipt(p, currentUser) { _apiGuard_();
         _recalcContractPaymentPaidAmount_(movedTo.paymentId);
         logAudit("التعاقدات","نقل سداد",movedTo.contractId,"","","","نُقلت دفعة السداد #"+editId+" من "+(paymentId?("القسط #"+paymentId):"بلا قسط")+" (تعاقد #"+contractId+") إلى "+(movedTo.paymentId?("القسط #"+movedTo.paymentId):"بلا قسط")+" (تعاقد #"+movedTo.contractId+")",currentUser);
       }
-      logAudit("التعاقدات","تعديل سداد",(movedTo?movedTo.contractId:contractId),"","","","تم تعديل دفعة سداد #"+editId+" على "+((movedTo?movedTo.paymentId:paymentId)?("القسط #"+(movedTo?movedTo.paymentId:paymentId)):"حساب التعاقد بلا قسط")+" — القيمة الآن: "+amount.toLocaleString('en-US')+" ر.س",currentUser);
+      logAudit("التعاقدات","تعديل سداد",(movedTo?movedTo.contractId:contractId),"","","","تم تعديل دفعة سداد #"+editId+" على "+((movedTo?movedTo.paymentId:paymentId)?("القسط #"+(movedTo?movedTo.paymentId:paymentId)):"حساب التعاقد بلا قسط")+" — القيمة الآن: "+amount.toLocaleString('en-US')+" ريال",currentUser);
       return {success:true};
     }
   }
@@ -2136,7 +2136,7 @@ function deleteContractPaymentReceipt(receiptId, currentUser) { _apiGuard_(); _r
         _invalidateSheetCache_("Account_Payments");
       }
       logAudit("التعاقدات","حذف سداد",contractId,"","","",
-        "تم حذف دفعة سداد #"+receiptId+" بقيمة "+(parseFloat(data[i][3])||0).toLocaleString('en-US')+" ر.س من القسط #"+paymentId
+        "تم حذف دفعة سداد #"+receiptId+" بقيمة "+(parseFloat(data[i][3])||0).toLocaleString('en-US')+" ريال من القسط #"+paymentId
         +(linked?(" — دفعة مزدوجة: "+(cascaded?"تم حذف الطرف الآخر #"+linked+" تلقائياً أيضاً":"⚠️ تعذّر العثور على الطرف الآخر #"+linked+" (محذوف مسبقاً على الأرجح)")):""),
         currentUser);
       return {success:true, linkedAccountPaymentId: linked, cascaded: cascaded};
@@ -2213,7 +2213,7 @@ function saveSplitPayment(p, currentUser) { _apiGuard_();
         var t = x.partyType === "client" ? "client" : "collection", key = String(x.partyKey || "").trim();
         if (!key) throw new Error(where + ": اختر الطرف المسدِّد.");
         if (t === "collection") { if (!coll[key]) throw new Error(where + ": جهة التحصيل غير موجودة."); return { type: t, key: key, name: coll[key] }; }
-        if (!clientOk(key)) throw new Error(where + ": العميل «" + key + "» غير موجود في الحجوزات — اكتب الاسم كما هو مسجَّل.");
+        if (!clientOk(key)) throw new Error(where + ": العميل «" + key + "» غير موجود في الحجوزات — أدخل الاسم كما هو مسجَّل.");
         return { type: t, key: key, name: key };
       };
       var hotelOf = function(cid, where) {
@@ -2275,7 +2275,7 @@ function saveSplitPayment(p, currentUser) { _apiGuard_();
       if (rcRows.length) rSh.getRange(rSh.getLastRow() + 1, 1, rcRows.length, 12).setValues(rcRows);
       Object.keys(touched).forEach(function(pid) { if (pid) _recalcContractPaymentPaidAmount_(pid); });
       _invalidateSheetCache_("Account_Payments"); _invalidateSheetCache_("Contract_Payment_Receipts");
-      var head = mode === "hotel" ? ("دفعة لفندق " + parts[0].hotel + " بقيمة " + _fmtNum2_(total) + " ر.س سدّدها: ") : ("دفعة من " + (parts[0].party.type === "collection" ? "جهة التحصيل " : "العميل ") + parts[0].party.name + " بقيمة " + _fmtNum2_(total) + " ر.س وُزّعت: ");
+      var head = mode === "hotel" ? ("دفعة لفندق " + parts[0].hotel + " بقيمة " + _fmtNum2_(total) + " ريال سدّدها: ") : ("دفعة من " + (parts[0].party.type === "collection" ? "جهة التحصيل " : "العميل ") + parts[0].party.name + " بقيمة " + _fmtNum2_(total) + " ريال وُزّعت: ");
       logAudit("الحسابات", "دفعة متعددة الأطراف", gid, "", "", "", head + lines.join(" + ") + " — بتاريخ " + _fmtDate_(payDate, _tz_(), "dd/MM/yyyy") + " (دفعات " + created.accounts.join("، ") + (created.receipts.length ? " / سداد " + created.receipts.join("، ") : "") + ")", currentUser);
       return { success: true, groupId: gid, company: company, accountPaymentIds: created.accounts, receiptIds: created.receipts,
         mainRef: mode === "party" ? { kind: "account", id: created.accounts[0] } : (created.receipts.length ? { kind: "receipt", id: created.receipts[0] } : null) };
@@ -2477,7 +2477,7 @@ function saveDualPayment(p, currentUser) { _apiGuard_();
   _invalidateSheetCache_("Account_Payments");
 
   logAudit("الحسابات","دفعة مزدوجة",apId,"","","",
-    "تسجيل دفعة مزدوجة بقيمة "+amount.toLocaleString('en-US')+" ر.س — سدَّدها "+(partyType==="collection"?"جهة التحصيل":"العميل")+" "+partyName
+    "تسجيل دفعة مزدوجة بقيمة "+amount.toLocaleString('en-US')+" ريال — سدَّدها "+(partyType==="collection"?"جهة التحصيل":"العميل")+" "+partyName
     +" مباشرة لفندق "+hotelName+" ("+(receipt.paymentId?("قسط #"+receipt.paymentId+", "):"بلا قسط، ")+"سداد #"+receipt.receiptId+")"+(statement?" — "+statement:""),
     currentUser);
 
@@ -2824,7 +2824,7 @@ function linkAccountPaymentToHotel(accountPaymentId, contractId, currentUser) { 
   apSheet.getRange(row+1,12).setValue(hotel);
   apSheet.getRange(row+1,13).setValue(rid);
   _invalidateSheetCache_("Account_Payments");
-  logAudit("الحسابات","ربط دفعة بفندق",accountPaymentId,"","","","رُبطت دفعة "+_dualPartyLabel_(a)+" #"+accountPaymentId+" بقيمة "+amount.toLocaleString('en-US')+" ر.س كسداد لفندق "+hotel+" (سداد #"+rid+"، تعاقد #"+contractId+"، بلا قسط — يُخصم بالأقدمية)",currentUser);
+  logAudit("الحسابات","ربط دفعة بفندق",accountPaymentId,"","","","رُبطت دفعة "+_dualPartyLabel_(a)+" #"+accountPaymentId+" بقيمة "+amount.toLocaleString('en-US')+" ريال كسداد لفندق "+hotel+" (سداد #"+rid+"، تعاقد #"+contractId+"، بلا قسط — يُخصم بالأقدمية)",currentUser);
   return { success:true, linked:true, receiptId:rid, hotelName:hotel };
   });
   } catch(e) { _logError_(_fn, e); throw e; }
@@ -3885,7 +3885,7 @@ function _bookingNotifDetails_(p) {
   if (p.collectionName) L.push("💼 جهة التحصيل: " + p.collectionName);
   L.push("🛏️ عدد الغرف: " + (p.roomCount) + "  —  🌙 عدد الليالي: " + (p.nights));
   L.push("📅 الدخول: " + d(p.checkIn) + "  —  الخروج: " + d(p.checkOut));
-  if (!_isCancelledStatus_(p.status)) L.push("💵 سعر البيع: " + m(p.salePrice) + " ر.س  —  💰 قيمة الحجز: " + m(p.bookingValue) + " ر.س"); // V3.87 — الملغي بلا سعر ولا قيمة
+  if (!_isCancelledStatus_(p.status)) L.push("💵 سعر البيع: " + m(p.salePrice) + " ريال  —  💰 قيمة الحجز: " + m(p.bookingValue) + " ريال"); // V3.87 — الملغي بلا سعر ولا قيمة
   L.push("📌 الحالة: " + (p.status||""));
   if (p.overCapacityType) L.push("⚠️ حالة الأوفر: " + p.overCapacityType);
   if (p.notes) L.push("📝 ملاحظات: " + p.notes);
@@ -6994,16 +6994,16 @@ var SYSTEM_TRIGGERS = [
     handler: "trigger_dailyBackup",
     hour: 2,
     label: "النسخة الاحتياطية اليومية",
-    description: "ياخد نسخة كاملة من الشيت كل يوم في فولدر «نسخ احتياطية يومية» على Drive، ويحتفظ بآخر 30 نسخة.",
+    description: "يأخذ نسخة كاملة من الشيت يوميًا في مجلد «نسخ احتياطية يومية» على Drive، ويحتفظ بآخر 30 نسخة.",
     runFn: function() { var r = _runBackup_("النظام (تشغيل يدوي)"); return r.ok ? ("تمت النسخة: " + r.name) : ("فشلت النسخة: " + r.err); }
   },
   {
     key: "morningDigest",
     handler: "trigger_morningDigest",
     hour: 7,
-    label: "ملخص الصبح على تليجرام",
-    description: "رسالة واحدة الصبح: وصول ومغادرة النهارده، إشغال الليلة، الأوفر خلال أسبوع، والأقساط المتأخرة والمستحقة.",
-    runFn: function() { var r = sendMorningDigest(true); return r.sent ? "اتبعت ملخص الصبح." : ("ما اتبعتش: " + (r.error || "")); }
+    label: "الملخص الصباحي على تليجرام",
+    description: "رسالة واحدة صباحًا: وصول ومغادرة اليوم، وإشغال الليلة، والأوفر خلال أسبوع، والأقساط المتأخرة والمستحقة.",
+    runFn: function() { var r = sendMorningDigest(true); return r.sent ? "تم إرسال الملخص الصباحي." : ("تعذّر الإرسال: " + (r.error || "")); }
   }
 ];
 
@@ -7060,9 +7060,9 @@ function _sizeAlert_() {
   var props = PropertiesService.getScriptProperties(), last = Number(props.getProperty("SIZE_ALERT_LAST") || 0);
   if (Date.now() - last < 7 * 86400000) return r;
   var L = ["📦 <b>تنبيه حجم البيانات</b>"];
-  if (r.bookingsPct >= _SIZE_WARN * 100) L.push("• الحجوزات " + r.bookings + " من " + r.bookingsLimit + " (" + r.bookingsPct + "%) — بعد الحد الشاشات هتبقى أبطأ.");
+  if (r.bookingsPct >= _SIZE_WARN * 100) L.push("• الحجوزات " + r.bookings + " من " + r.bookingsLimit + " (" + r.bookingsPct + "%) — بعد تجاوز الحد ستصبح الشاشات أبطأ.");
   if (r.cellPct >= _SIZE_WARN * 100) L.push("• خلايا الملف " + r.cellPct + "% من حد جوجل (10 مليون) — أكبر شيت: " + _escapeTelegramHtml_(r.top[0].name) + ".");
-  L.push("كلّم الدعم الفني علشان نرتّب أرشفة آمنة قبل ما نوصل للحد.");
+  L.push("تواصل مع الدعم الفني لترتيب أرشفة آمنة قبل الوصول إلى الحد.");
   try { var tr = _sendTelegramMessage_(L.join("\n")); if (tr && tr.success) props.setProperty("SIZE_ALERT_LAST", String(Date.now())); } catch (e) {}
   return r;
 }
@@ -7121,24 +7121,24 @@ function _buildMorningDigest_() {
   }
   var hotels = Object.keys(H).sort(), L = [];
   var hj = ""; try { var hh = _gregorianToHijri_(today); hj = " — " + hh.day + " " + hh.monthName + " " + hh.year + "هـ"; } catch (eH) {}
-  var dn = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"][today.getDay()];
-  L.push("☀️ <b>ملخص الصبح — " + dn + " " + _fmtDate_(today, tz, "dd/MM/yyyy") + hj + "</b>");
+  var dn = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"][today.getDay()];
+  L.push("☀️ <b>الملخص الصباحي — " + dn + " " + _fmtDate_(today, tz, "dd/MM/yyyy") + hj + "</b>");
   var sumR = function(a) { return a.reduce(function(s, x) { return s + x.rc; }, 0); };
   var listBk = function(key, title) {
     var rows = hotels.filter(function(h) { return H[h][key].length; });
     var n = 0, r = 0; rows.forEach(function(h) { n += H[h][key].length; r += sumR(H[h][key]); });
-    L.push(""); L.push(title + ": " + (n ? "<b>" + n + "</b> حجز · <b>" + r + "</b> غرفة" : "مفيش"));
+    L.push(""); L.push(title + ": " + (n ? "<b>" + n + "</b> حجز · <b>" + r + "</b> غرفة" : "لا يوجد"));
     rows.forEach(function(h) {
       var a = H[h][key];
       L.push("🏨 " + esc(h) + " — " + a.length + " حجز · " + sumR(a) + " غرفة");
       a.slice(0, 6).forEach(function(x) { L.push("   • " + esc(x.cl) + " (" + x.rc + " غرفة) #" + esc(x.id)); });
-      if (a.length > 6) L.push("   • و" + (a.length - 6) + " حجز كمان");
+      if (a.length > 6) L.push("   • و" + (a.length - 6) + " حجز آخر");
     });
   };
-  listBk("arr", "🛬 <b>وصول النهارده</b>");
-  listBk("dep", "🛫 <b>مغادرة النهارده</b>");
+  listBk("arr", "🛬 <b>وصول اليوم</b>");
+  listBk("dep", "🛫 <b>مغادرة اليوم</b>");
   var occ = hotels.filter(function(h) { return H[h].cap[0] + H[h].bought[0] > 0 || H[h].booked[0] > 0; });
-  L.push(""); L.push("🛏 <b>إشغال الليلة</b>" + (occ.length ? "" : ": مفيش تعاقدات شغالة"));
+  L.push(""); L.push("🛏 <b>إشغال الليلة</b>" + (occ.length ? "" : ": لا توجد تعاقدات سارية"));
   occ.forEach(function(h) {
     var X = H[h], tot = X.cap[0] + X.bought[0], av = tot - X.booked[0], pct = tot > 0 ? Math.round(X.booked[0] * 100 / tot) : 0;
     L.push("🏨 " + esc(h) + " — " + X.booked[0] + " من " + tot + " (" + pct + "%) · " + (av >= 0 ? "متاح " + av : "⚠️ أوفر " + (-av)));
@@ -7149,7 +7149,7 @@ function _buildMorningDigest_() {
     for (var k = 0; k < 7; k++) { var av2 = X.cap[k] + X.bought[k] - X.booked[k]; if (av2 < 0 && (X.cap[k] + X.bought[k] > 0 || X.booked[k] > 0)) ds.push(dm(days[k]) + " (" + (-av2) + ")"); }
     if (ds.length) over.push("🏨 " + esc(h) + ": " + ds.join("، "));
   });
-  L.push(""); L.push("⚠️ <b>أوفر خلال 7 أيام</b>" + (over.length ? "" : ": مفيش ✅"));
+  L.push(""); L.push("⚠️ <b>أوفر خلال 7 أيام</b>" + (over.length ? "" : ": لا يوجد ✅"));
   over.forEach(function(x) { L.push(x); });
   // الأقساط: نفس حساب «فحص الدفعات المستحقة» (المسدد بالأقدمية على مستوى الفندق)
   var pData = _getSheetValues_("Contract_Payments"), fifoRem = null;
@@ -7166,18 +7166,18 @@ function _buildMorningDigest_() {
   var money = function(n) { return (Math.round(n * 100) / 100).toLocaleString("en-US"); };
   var payBlock = function(arr, title) {
     var tot = arr.reduce(function(s, x) { return s + x.rem; }, 0);
-    L.push(title + ": " + (arr.length ? "<b>" + arr.length + "</b> قسط · <b>" + money(tot) + "</b>" : "مفيش"));
+    L.push(title + ": " + (arr.length ? "<b>" + arr.length + "</b> قسط · <b>" + money(tot) + "</b>" : "لا يوجد"));
     arr.sort(function(a, b) { return a.due - b.due; }).slice(0, 6).forEach(function(x) { L.push("   • " + esc(x.h) + " — " + dm(x.due) + " — " + money(x.rem)); });
-    if (arr.length > 6) L.push("   • و" + (arr.length - 6) + " قسط كمان");
+    if (arr.length > 6) L.push("   • و" + (arr.length - 6) + " قسط آخر");
   };
   L.push(""); payBlock(late, "🔴 <b>أقساط متأخرة</b>"); payBlock(soon, "🟡 <b>أقساط مستحقة خلال أسبوع</b>");
   // V4.14 — تعاقدات استهلاكها أقل من 50% وفاضل عليها أقل من 15 يوم (لسه فيه وقت تتباع)
   try {
     var weak = _contractUsage_(null).filter(function(u) { return u.active && u.daysLeft > 0 && u.daysLeft < 15 && u.usage < 50 && u.emptyFuture > 0; });
     if (weak.length) {
-      L.push(""); L.push("📉 <b>تعاقدات استهلاكها ضعيف وفاضل عليها أقل من 15 يوم</b>");
-      weak.slice(0, 6).forEach(function(u) { L.push("🏨 " + esc(u.hotel) + " #" + esc(u.id) + " — " + u.usage + "% · فاضل " + u.daysLeft + " يوم · " + u.emptyFuture + " ليلة فاضية"); });
-      if (weak.length > 6) L.push("   • و" + (weak.length - 6) + " تعاقد كمان");
+      L.push(""); L.push("📉 <b>تعاقدات استهلاكها منخفض ومتبقٍّ عليها أقل من 15 يومًا</b>");
+      weak.slice(0, 6).forEach(function(u) { L.push("🏨 " + esc(u.hotel) + " #" + esc(u.id) + " — " + u.usage + "% · المتبقي " + u.daysLeft + " يوم · " + u.emptyFuture + " ليلة شاغرة"); });
+      if (weak.length > 6) L.push("   • و" + (weak.length - 6) + " تعاقد آخر");
     }
   } catch (eW) {}
   var txt = L.join("\n");
@@ -9231,7 +9231,7 @@ function _hotelSchedulesFifo_(allowed, onlyHotel) {
       var cover = Math.min(surplus, x.rest); surplus = r2(surplus - cover); var left = r2(x.rest - cover);
       if (left > 0.005) hotels[hn].items.push({ kind: "unscheduled", paymentId: "", contractId: x.id, amount: left, dueT: contracts[x.id].startT, notes: "" });
     });
-    if (surplus > 0.005) hotels[hn].warnings.push("إجمالي الأقساط المسجّلة يزيد عن إجمالي قيم تعاقدات الفندق بـ " + surplus.toLocaleString("en-US") + " ر.س — راجع الأقساط (خاصة ما أُنشئ تلقائياً من دفعات ⚙️).");
+    if (surplus > 0.005) hotels[hn].warnings.push("إجمالي الأقساط المسجّلة يزيد عن إجمالي قيم تعاقدات الفندق بـ " + surplus.toLocaleString("en-US") + " ريال — راجع الأقساط (خاصة ما أُنشئ تلقائياً من دفعات ⚙️).");
   });
   for (var k = 1; k < rData.length; k++) {
     var r = rData[k]; if (!r[0] || r[9] === true) continue;
@@ -9608,7 +9608,7 @@ function saveAccountPayment(p, currentUser) { _apiGuard_();
         sheet.getRange(i+1, 5, 1, 4).setValues([[amount, payDate, method, notes]]);
         sheet.getRange(i+1, 12).setValue(hotelName);
         logAudit("الحسابات", "تعديل دفعة", String(p.editId), "المبلغ", String(oldAmt), String(amount),
-          "تعديل دفعة لـ " + partyName + " — المبلغ: " + amount.toLocaleString('en-US') + " ر.س بتاريخ " + _fmtDate_(payDate, tz, "dd/MM/yyyy") + (hotelName?" — الفندق: "+hotelName:""), currentUser);
+          "تعديل دفعة لـ " + partyName + " — المبلغ: " + amount.toLocaleString('en-US') + " ريال بتاريخ " + _fmtDate_(payDate, tz, "dd/MM/yyyy") + (hotelName?" — الفندق: "+hotelName:""), currentUser);
         return { success: true };
       }
     }
@@ -9617,7 +9617,7 @@ function saveAccountPayment(p, currentUser) { _apiGuard_();
     var paymentId = _getNextSequentialId_("APY-", 4);
     sheet.appendRow([paymentId, partyType, partyKey, partyName, amount, payDate, method, notes, currentUser, new Date(), false, hotelName]);
     logAudit("الحسابات", "إضافة دفعة", paymentId, "", "", "",
-      "تسجيل دفعة مسدَّدة من " + partyName + " (" + (partyType==="collection"?"جهة تحصيل":"عميل") + ") بقيمة " + amount.toLocaleString('en-US') + " ر.س بتاريخ " + _fmtDate_(payDate, tz, "dd/MM/yyyy") + (hotelName?" — الفندق: "+hotelName:""), currentUser);
+      "تسجيل دفعة مسدَّدة من " + partyName + " (" + (partyType==="collection"?"جهة تحصيل":"عميل") + ") بقيمة " + amount.toLocaleString('en-US') + " ريال بتاريخ " + _fmtDate_(payDate, tz, "dd/MM/yyyy") + (hotelName?" — الفندق: "+hotelName:""), currentUser);
     return { success: true, paymentId: paymentId };
   }
   });
@@ -9653,7 +9653,7 @@ function deleteAccountPayment(paymentId, currentUser) { _apiGuard_();
         }
       }
       logAudit("الحسابات", "حذف دفعة", String(paymentId), "", "", "",
-        "حذف دفعة مسدَّدة من " + (data[i][3]||data[i][2]) + " بقيمة " + (parseFloat(data[i][4])||0).toLocaleString('en-US') + " ر.س"
+        "حذف دفعة مسدَّدة من " + (data[i][3]||data[i][2]) + " بقيمة " + (parseFloat(data[i][4])||0).toLocaleString('en-US') + " ريال"
         + (linkedReceiptId?(" — دفعة مزدوجة: "+(cascaded?"تم حذف سداد الفندق المقابل #"+linkedReceiptId+" تلقائياً أيضاً":"⚠️ تعذّر العثور على سداد الفندق المقابل #"+linkedReceiptId+" (محذوف مسبقاً على الأرجح)")):""),
         currentUser);
       return { success: true, linkedHotelReceiptId: linkedReceiptId, cascaded: cascaded };
