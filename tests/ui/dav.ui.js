@@ -34,12 +34,12 @@ const R = reporter('dav.ui'), ck = R.ck;
   // لوحة اليوم
   await p.click('#dav_heat [data-davc="فندق الصفا|1"]'); await A.wait(300);
   const dp = await p.evaluate(() => ({ day: DAV.day, h: DAV.hotel, t: document.getElementById('dav_panel').innerText }));
-  ck(dp.day === 1 && dp.h === 'فندق الصفا' && /وصول/.test(dp.t) && /مغادرة/.test(dp.t) && /نازلين/.test(dp.t) && /فندق النور/.test(dp.t), 'الضغط على يوم بيفتح لوحة اليوم (وصول/مغادرة/نازلين + الفاضي في كل فندق)');
+  ck(dp.day === 1 && dp.h === 'فندق الصفا' && /وصول/.test(dp.t) && /مغادرة/.test(dp.t) && /مقيمون/.test(dp.t) && /فندق النور/.test(dp.t), 'الضغط على يوم بيفتح لوحة اليوم (وصول/مغادرة/مقيمون + المتاح في كل فندق)');
   await p.click('[data-davx="pclose"]'); await A.wait(150);
   // سحب فترة ← احجز الفترة دي بالفندق والتواريخ
   await p.hover('#dav_heat [data-davc="فندق النور|3"]'); await p.mouse.down(); await p.hover('#dav_heat [data-davc="فندق النور|6"]'); await p.mouse.up(); await A.wait(300);
   const rb = await p.evaluate(() => ({ open: document.getElementById('dav_rbar').classList.contains('open'), t: document.getElementById('dav_rbar').innerText, rng: document.querySelectorAll('#dav_heat .dav-cell.rng').length }));
-  ck(rb.open && rb.rng === 4 && /4 ليلة/.test(rb.t) && /أقل فاضي/.test(rb.t), 'سحب فترة بيعلّمها ويظهر «احجز الفترة دي» بأقل فاضي');
+  ck(rb.open && rb.rng === 4 && /4 ليلة/.test(rb.t) && /أقل متاح/.test(rb.t), 'سحب فترة بيعلّمها ويظهر شريط حجز الفترة بأقل متاح');
   const exp = await p.evaluate(() => [_nmAdd_(DAV.from, 3), _nmAdd_(DAV.from, 7)]);
   await p.click('[data-davx="radd"]'); await A.wait(2500);
   const bm = await p.evaluate(() => ({ open: document.getElementById('Booking_Modal').classList.contains('open'), ci: document.getElementById('bk_checkin').value, co: document.getElementById('bk_checkout').value, c: (document.getElementById('bk_contract_id').selectedOptions[0] || {}).textContent || '' }));

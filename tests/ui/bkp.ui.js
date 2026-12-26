@@ -12,15 +12,15 @@ const R = reporter('bkp.ui'), ck = R.ck;
   await p.evaluate(() => switchScreen('Settings_Screen')); await A.wait(1200);
   ck(await p.evaluate(() => /النسخ الاحتياطي/.test(document.getElementById('Settings_Screen').innerText)), 'الكمبيوتر: زرار «النسخ الاحتياطي» في الإعدادات');
   await p.evaluate(() => openBackupModal()); await A.wait(1500);
-  ck(await p.evaluate(() => /لسه مفيش نسخ/.test(document.getElementById('backupBody').innerText)), 'قبل أي نسخة: «لسه مفيش نسخ»');
+  ck(await p.evaluate(() => /لم تُنشأ أي نسخة بعد/.test(document.getElementById('backupBody').innerText)), 'قبل أي نسخة: «لم تُنشأ أي نسخة بعد»');
   ck(await p.evaluate(() => /حجم البيانات/.test(document.getElementById('backupBody').innerText) && /الحجوزات/.test(document.getElementById('backupBody').innerText)), 'V4.15: حجم البيانات ظاهر في نافذة النسخ');
   await p.click('#backupNowBtn'); await A.wait(2500);
   ck(E.calls.backups.length === 1 && await p.evaluate(() => /آخر نسخة/.test(document.getElementById('backupBody').innerText) && document.querySelectorAll('#backupBody a[href*="/b/"]').length === 1), 'اعمل نسخة دلوقتي ⇒ اتعملت وظهرت في القائمة');
   const f0 = E.calls.fetch.length;
   await p.evaluate(() => sendMorningDigestNow()); await A.wait(2000);
   const sent = E.calls.fetch.slice(f0).map(c => JSON.parse(c.o.payload).text);
-  ck(sent.length === 1 && /ملخص الصبح/.test(sent[0]), 'الكمبيوتر: «ابعت ملخص الصبح دلوقتي» من نافذة تليجرام');
-  ck(await p.evaluate(() => /ملخص الصبح دلوقتي/.test(document.getElementById('TelegramSettings_Modal').innerText)), 'الزرار موجود في نافذة تليجرام');
+  ck(sent.length === 1 && /الملخص الصباحي/.test(sent[0]), 'الكمبيوتر: «إرسال الملخص الصباحي الآن» من نافذة تليجرام');
+  ck(await p.evaluate(() => /إرسال الملخص الصباحي الآن/.test(document.getElementById('TelegramSettings_Modal').innerText)), 'الزرار موجود في نافذة تليجرام');
   // ── الموبايل (التصميم الجديد) ──
   const B = await start({ browser, env: E, mobile: true, viewport: { width: 390, height: 844 } }), q = B.page;
   await q.evaluate(() => localStorage.setItem('ha_ui_v1', 'new')); await B.login('admin'); await B.wait(2500);
@@ -34,7 +34,7 @@ const R = reporter('bkp.ui'), ck = R.ck;
   await q.evaluate(() => _nmSeOpen_('tg')); await B.wait(1200);
   const f1 = E.calls.fetch.length;
   await q.click('[data-nmsetgd]'); await B.wait(2000);
-  ck(E.calls.fetch.length === f1 + 1 && /ملخص الصبح/.test(JSON.parse(E.calls.fetch[f1].o.payload).text), 'الموبايل: «ابعت ملخص الصبح دلوقتي» من شيت تليجرام');
+  ck(E.calls.fetch.length === f1 + 1 && /الملخص الصباحي/.test(JSON.parse(E.calls.fetch[f1].o.payload).text), 'الموبايل: «إرسال الملخص الصباحي الآن» من شيت تليجرام');
   // غير الأدمن مش شايف الإعدادات أصلاً
   const C = await start({ browser, env: E });
   await C.login('res'); await C.wait(2000);

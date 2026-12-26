@@ -3,7 +3,7 @@ const { start, reporter } = require('../lib/ui.js');
 const { chromium } = require('playwright');
 const R = reporter('perms5.ui'), ck = R.ck;
 const scan = () => { const vis = e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
-  const btns = Array.from(document.querySelectorAll('button, [onclick], [data-nmnew]')).filter(vis).map(b => (b.innerText || b.title || '').trim().replace(/\s+/g, ' ')).filter(t => /تعديل|حذف|إضافة|تسجيل|جديد|تسكين|➕|✏️|🗑/.test(t) && !/الشكل الجديد|الشكل القديم/.test(t));
+  const btns = Array.from(document.querySelectorAll('button, [onclick], [data-nmnew]')).filter(vis).map(b => (b.innerText || b.title || '').trim().replace(/\s+/g, ' ')).filter(t => /تعديل|حذف|إضافة|تسجيل|جديد|تسكين|➕|✏️|🗑/.test(t) && !/الشكل الجديد|الشكل القديم|التصميم الجديد|التصميم السابق/.test(t));
   return { btns: [...new Set(btns)], safa: (document.body.innerText.match(/فندق الصفا/g) || []).length }; };
 (async () => {
   const browser = await chromium.launch();

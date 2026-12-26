@@ -23,7 +23,7 @@ const dmy = s => s.split('-').reverse().join('/');
   ck(s0.rows.length === S0.length, 'صف لكل جهة تحصيل (' + s0.rows.length + ')');
   const bal = S0.reduce((t, r) => t + Math.max(0, r.balance), 0);
   ck(s0.kpi[0] === Math.round(bal).toLocaleString('en-US'), 'الرصيد المستحق = الخادم (' + s0.kpi[0] + ')');
-  ck(/أعمار الديون/.test(s0.age) && /لسه ما جاش ميعاده/.test(s0.age), 'شريط أعمار الديون ظاهر');
+  ck(/أعمار الديون/.test(s0.age) && /غير مستحق بعد/.test(s0.age), 'شريط أعمار الديون ظاهر');
   ck(/\d{2}\/\d{2}\/\d{4}/.test(s0.sub) && /هـ/.test(s0.sub), 'تاريخ النهارده ميلادي + هجري فوق (' + s0.sub + ')');
   // أعمار الديون: مجموع الأعمار = الرصيد
   const ag = S0.map(r => r.age ? r.age.f + r.age.a + r.age.b + r.age.c : 0).reduce((a, b) => a + b, 0);
@@ -36,8 +36,8 @@ const dmy = s => s.split('-').reverse().join('/');
   // فلتر الفترة السريع (الشاشة)
   await p.click('[data-dacq="dacf|today"]'); await A.wait(1500);
   const t1 = await p.evaluate(() => ({ r: _dacRange_(DAC.f), foot: document.querySelector('#dac_tw .dbk-foot').innerText, age: document.getElementById('dac_age').innerText }));
-  ck(t1.r.from === '' && t1.r.to === iso(0) && /لحد/.test(t1.foot), '«حتى النهارده» = من البداية لحد النهارده');
-  ck(/من غير فلتر فترة/.test(t1.age), 'أعمار الديون بتقول إنها محتاجة كل الفترات');
+  ck(t1.r.from === '' && t1.r.to === iso(0) && /من البداية إلى/.test(t1.foot), '«حتى اليوم» = من البداية إلى اليوم');
+  ck(/بدون فلتر الفترة/.test(t1.age), 'أعمار الديون بتقول إنها محتاجة كل الفترات');
   await p.click('[data-dacq="dacf|custom"]'); await A.wait(200);
   ck(await p.evaluate(() => !!document.getElementById('dacf_from_disp') && !!document.getElementById('dacf_to_disp') && document.querySelectorAll('#dac_rg .dbk-date button').length >= 2), 'فترة: حقلين من/لـ بزرار تقويم');
   const f1 = iso(3);
@@ -52,24 +52,27 @@ const dmy = s => s.split('-').reverse().join('/');
   ck(await p.evaluate(() => { const d = document.getElementById('globalDatePickerPopup'); return !!(d && (d.classList.contains('open') || getComputedStyle(d).display !== 'none')); }), 'زرار 📅 بيفتح التقويم');
   await p.evaluate(() => { try { closeDatePicker(); } catch (e) {} });
   await p.click('[data-dacq="dacf|all"]'); await A.wait(1500);
-  // كشف الحساب في اللوحة
+  // كشف الحساب: الضغط على الجهة بيفتح الكشف بعرض الصفحة (#dsm_modal) + اللوحة الجانبية وراه
   const k0 = S0.slice().sort((a, b) => b.balance - a.balance)[0];
   await p.click('#dac_tw tr[data-dacid="' + k0.partyKey + '"] td:first-child'); await A.wait(1500);
   const st0 = J(E.fresh().api(T, 'getAccountStatement', 'collection', k0.partyKey, 'admin'));
-  const pn = await p.evaluate(() => ({ po: document.getElementById('dac_wrap').classList.contains('po'), led: document.querySelectorAll('#dac_panel .dac-led tbody tr').length, tabs: [...document.querySelectorAll('[data-dacpt]')].map(b => b.dataset.dacpt), foot: document.querySelector('#dac_panel .dac-led tfoot').innerText, sf: DAC.st.f.q }));
-  ck(pn.po && pn.led === st0.rows.length, 'كشف الحساب في اللوحة بكل الحركة (' + pn.led + ' سطر)');
+  const LED = '#dsm_modal.open .dsm-t tbody tr:not(.gh):not(.gs):not(.inf)';
+  const pn = await p.evaluate(L => ({ po: document.getElementById('dac_wrap').classList.contains('po'), open: document.getElementById('dsm_modal').classList.contains('open'), led: document.querySelectorAll(L).length, tabs: [...document.querySelectorAll('[data-dacpt]')].map(b => b.dataset.dacpt), foot: (document.querySelector('#dsm_modal .dsm-t tfoot') || {}).innerText || '', sf: DAC.st.f.q }), LED);
+  const stBal = st0.rows.reduce((t, r) => t + (Number(r.debit) || 0) - (Number(r.credit) || 0), 0);
+  ck(pn.po && pn.open && pn.led === st0.rows.length && /الإجمالي/.test(pn.foot) && pn.foot.indexOf(Math.round(stBal).toLocaleString('en-US')) > -1, 'كشف الحساب بعرض الصفحة بكل الحركة والإجمالي (' + pn.led + ' سطر)');
   ck(pn.tabs.join() === 'l,p,r,w', 'تبويبات الكشف: الحركة، دفعة، الإيصالات، تذكير');
   // فلتر الكشف منفصل عن الشاشة
   await p.click('[data-dacq="dacs|custom"]'); await A.wait(200);
   const sTo = iso(2);
   await p.click('#dacs_to_disp'); await p.keyboard.type(dmy(sTo)); await A.wait(1500);
   const st1 = J(E.fresh().api(T, 'getAccountStatement', 'collection', k0.partyKey, 'admin', '', '', sTo));
-  const sp = await p.evaluate(() => ({ led: document.querySelectorAll('#dac_panel .dac-led tbody tr').length, scr: DAC.f.q, st: DAC.st.f.to, h: (document.getElementById('dacs_to_h') || {}).innerText }));
+  const sp = await p.evaluate(L => ({ led: document.querySelectorAll(L).length, scr: DAC.f.q, st: DAC.st.f.to, h: (document.getElementById('dacs_to_h') || {}).innerText }), LED);
   ck(sp.led === Math.max(1, st1.rows.length) && sp.scr === 'all' && sp.st === sTo, 'فلتر الكشف (مفتوح البداية لحد ' + dmy(sTo) + ') منفصل عن فلتر الشاشة (' + sp.led + ' سطر)');
   ck(/هـ/.test(sp.h || ''), 'حقل الكشف كمان بيظهر الهجري');
   await p.click('[data-dacq="dacs|all"]'); await A.wait(1200);
-  // الدفعة: معاينة التوزيع ثم الحفظ
-  await p.click('[data-dacpt="p"]'); await A.wait(300);
+  // الدفعة من زرار «＋ دفعة» في الكشف: بيقفل الكشف ويفتح تبويب الدفعة في اللوحة
+  await p.click('#dsm_modal [data-dsmx="pay"]'); await A.wait(300);
+  ck(await p.evaluate(() => !document.getElementById('dsm_modal').classList.contains('open') && DAC.ptab === 'p'), '«＋ دفعة» في الكشف بيقفله ويفتح الدفعة');
   await p.fill('#dacp_amt', '1000'); await A.wait(300);
   const pv = await p.evaluate(() => ({ al: [...document.querySelectorAll('#dac_panel .dac-al li')].map(l => l.innerText), dt: document.getElementById('dacp_date_disp').value, h: document.getElementById('dacp_date_h').innerText }));
   ck(pv.al.length >= 1 && pv.al.some(x => /1,000|\d/.test(x)), 'معاينة توزيع الدفعة على الحجوزات بالأقدم (' + pv.al.length + ' بند)');
@@ -92,6 +95,8 @@ const dmy = s => s.split('-').reverse().join('/');
   // الفنادق
   await p.click('[data-dact="hotel"]'); await A.wait(1500);
   await p.click('#dac_tw tr.dbk-r td:first-child'); await A.wait(2000);
+  ck(await p.evaluate(() => document.getElementById('dsm_modal').classList.contains('open') && document.querySelectorAll('#dsm_modal [data-dsmct]').length >= 1), 'كشف الفندق بعرض الصفحة فيه اختيار العقود');
+  await p.click('#dsm_modal [data-dsmx="close"]'); await A.wait(300);
   const hp = await p.evaluate(() => ({ tabs: [...document.querySelectorAll('[data-dacpt]')].map(b => b.dataset.dacpt) }));
   ck(hp.tabs.join() === 'l,i,p,r', 'الفندق: الحركة، الأقساط، دفعة، الإيصالات');
   await p.click('[data-dacpt="i"]'); await A.wait(500);

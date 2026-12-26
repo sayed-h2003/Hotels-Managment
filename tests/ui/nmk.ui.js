@@ -25,7 +25,7 @@ const pickDate = async (p, id, iso) => { await p.evaluate(([i, v]) => { const el
   await p.click('[data-nmkh=""]'); await p.fill('#nm_kq', 'K2'); await T.wait(200);
   ck(await p.evaluate(() => document.querySelectorAll('#nm_kl > .nm-box').length === 1), 'البحث برقم العقد');
   await p.fill('#nm_kq', ''); await p.click('[data-nmkf="end"]'); await T.wait(200);
-  ck(await p.evaluate(() => /مفيش عقود/.test(document.getElementById('nm_kl').innerText)), 'المنتهية: مفيش');
+  ck(await p.evaluate(() => /لا توجد عقود/.test(document.getElementById('nm_kl').innerText)), 'المنتهية: لا توجد عقود');
   await p.click('[data-nmkf="run"]'); await T.wait(200);
   // التفاصيل
   await p.click('[data-nmkd="K1"]'); await T.wait(1500);
@@ -65,7 +65,7 @@ const pickDate = async (p, id, iso) => { await p.evaluate(([i, v]) => { const el
   ck(nw && !nw.err && nw.args[0].hotelName === 'فندق تجريبي جديد' && nw.args[0].city === 'مكة' && nw.args[0].roomCount === 8, 'عقد جديد لفندق جديد اتحفظ');
   // الأقساط + التقسيم
   await p.click('[data-nmki="K2"]'); await T.wait(2000);
-  ck(await p.evaluate(() => NMK && NMK.data && /72,000/.test(document.getElementById('nm_sheet').innerText) && /من غير أقساط/.test(document.getElementById('nm_sheet').innerText)), 'أقساط K2: القيمة والباقي من غير أقساط');
+  ck(await p.evaluate(() => NMK && NMK.data && /72,000/.test(document.getElementById('nm_sheet').innerText) && /بدون أقساط/.test(document.getElementById('nm_sheet').innerText)), 'أقساط K2: القيمة والباقي بدون أقساط');
   await p.click('[data-nmkiadd]'); await T.wait(300);
   ck(await p.evaluate(() => NMK.form.mode === 'gen' && document.querySelectorAll('#nmk_plan .nm-kil').length === 4), 'التقسيم: 3 أقساط + المجموع قبل الحفظ');
   await p.click('[data-nmkgn="4"]'); await T.wait(150);

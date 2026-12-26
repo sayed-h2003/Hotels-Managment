@@ -14,7 +14,7 @@ const cards = p => p.evaluate(() => Array.from(document.querySelectorAll('#nm_ro
   ck(await p.evaluate(() => !document.querySelector('#nm_root .nm-beta')), 'من غير علامة «تجريبي»');
   const all = await p.evaluate(() => NM.rows.length), n0 = (await cards(p)).length;
   ck(all > 0 && n0 > 0, 'كروت الحجوزات ظاهرة (' + n0 + ' كارت من ' + all + ' حجز)');
-  ck(await p.evaluate(() => Array.from(document.querySelectorAll('#nm_root .nm-gh span:first-child')).map(x => x.innerText).every(t => ['وصول النهارده', 'نزلاء حالياً', 'وصول بكرة', 'خلال الأسبوع', 'بعد كده', 'خرجوا', 'ملغاة'].indexOf(t) > -1)), 'الكروت متجمّعة باليوم (وصول النهارده / نزلاء حالياً / بكرة …)');
+  ck(await p.evaluate(() => Array.from(document.querySelectorAll('#nm_root .nm-gh span:first-child')).map(x => x.innerText).every(t => ['وصول اليوم', 'المقيمون حاليًا', 'وصول غدًا', 'خلال الأسبوع', 'لاحقًا', 'غادروا', 'ملغاة'].indexOf(t) > -1)), 'الكروت متجمّعة باليوم (وصول اليوم / المقيمون حاليًا / غدًا …)');
   // المؤشرات = عدد الكروت بعد الضغط
   const kp = await p.evaluate(() => +document.querySelector('[data-nmkp="arrT"] b').innerText);
   await p.click('[data-nmkp="arrT"]'); await T.wait(200);
@@ -62,7 +62,7 @@ const cards = p => p.evaluate(() => Array.from(document.querySelectorAll('#nm_ro
   ck(await on(p), '«↩ التصميم الجديد» يرجّع');
   // المزيد: التبديل للحالي
   await p.click('[data-nmbn="M"]'); await T.wait(300);
-  ck(await p.evaluate(() => /طريقة العرض/.test(document.getElementById('nm_main').innerText) && /خروج من كل أجهزتي/.test(document.getElementById('nm_main').innerText)), '«المزيد»: طريقة العرض والخروج');
+  ck(await p.evaluate(() => /طريقة العرض/.test(document.getElementById('nm_main').innerText) && /خروج من جميع أجهزتي/.test(document.getElementById('nm_main').innerText)), '«المزيد»: طريقة العرض والخروج');
   await p.click('[data-nmui="old"]'); await T.wait(500);
   ck(!(await on(p)) && await p.evaluate(() => localStorage.getItem('ha_ui_v1')) === 'old', 'التبديل للتصميم الحالي يتحفظ');
   await p.reload(); await T.wait(2000);

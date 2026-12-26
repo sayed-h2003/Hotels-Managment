@@ -47,7 +47,7 @@ const seedMore = E => {
   ck(S.hb === S.hs && S.hs === 2, 'أداء الفنادق: كارت لكل فندق (' + S.hb + ')');
   ck(await p.evaluate(() => { const c = document.querySelector('.nmd-hb'); return c.querySelectorAll('.nmd-hc > div').length === 3 && /ربح|خسارة/.test(c.innerText) && /المبيعات/.test(c.innerText) && /التكلفة/.test(c.innerText); }), 'كارت الفندق: المبيعات / التكلفة / الربح-الخسارة + شارة');
   ck(S.ucards === S.up && S.up > 0 && S.cancelled === 0, 'الحجوزات القريبة: ' + S.ucards + ' كارت والملغي مش ظاهر');
-  ck(S.first && /النهارده/.test(S.firstTxt) && S.hj, 'أول حجز قريب عليه «النهارده» والهجري');
+  ck(S.first && /اليوم/.test(S.firstTxt) && S.hj, 'أول حجز قريب عليه «اليوم» والهجري');
   ck(S.lcards === S.low && S.low > 0 && await p.evaluate(() => /التوافر ←/.test(document.querySelector('[data-nmdlow]').innerText) && /%/.test(document.querySelector('[data-nmdlow] .dd').innerText)), 'فترات الفراغ: ' + S.lcards + ' كارت بنسبة الإشغال و«التوافر ←»');
   ck(S.past >= 1 && await p.evaluate(() => _nmDshLows_().every(l => _nmIso_(l.endDate) >= _nmToday_())), 'فترات الفراغ اللي خلصت مش ظاهرة (' + S.past + ' فترة قديمة)');
   ck(S.mx === S.mxn, 'مبيعات جهات التحصيل: سطر لكل جهة + الإجمالي (' + S.mx + ')');

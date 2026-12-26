@@ -28,9 +28,9 @@ const tokA = A;
 J(E.fresh().api(tokA, 'saveBooking', { contractId: 'K1', clientName: 'وصول الملخص', collectionAccountId: 'COL-1', status: 'مؤكد', checkIn: iso(D(0)), checkOut: iso(D(3)), roomCount: '1', salePrice: '100', notes: '', paymentDate: '' }, 'admin'));
 J(E.fresh().api(tokA, 'saveBooking', { contractId: 'K1', clientName: 'ملغي الملخص', collectionAccountId: 'COL-1', status: 'ملغي', checkIn: iso(D(0)), checkOut: iso(D(3)), roomCount: '2', salePrice: '100', notes: '', paymentDate: '' }, 'admin'));
 const msg = E.fresh()._buildMorningDigest_();
-ck(/☀️ <b>ملخص الصبح — .+ \d{2}\/\d{2}\/\d{4} — .+هـ<\/b>/.test(msg), 'العنوان: اليوم والتاريخ والهجري');
-ck(/وصول النهارده/.test(msg) && /وصول الملخص \(1 غرفة\)/.test(msg) && !/ملغي الملخص/.test(msg), 'الوصول فيه الحجز الجديد، والملغي مش محسوب');
-ck(/مغادرة النهارده/.test(msg) && /إشغال الليلة/.test(msg) && /أوفر خلال 7 أيام/.test(msg) && /أقساط متأخرة/.test(msg) && /مستحقة خلال أسبوع/.test(msg), 'فيه كل الأقسام');
+ck(/☀️ <b>الملخص الصباحي — .+ \d{2}\/\d{2}\/\d{4} — .+هـ<\/b>/.test(msg), 'العنوان: اليوم والتاريخ والهجري');
+ck(/وصول اليوم/.test(msg) && /وصول الملخص \(1 غرفة\)/.test(msg) && !/ملغي الملخص/.test(msg), 'الوصول فيه الحجز الجديد، والملغي مش محسوب');
+ck(/مغادرة اليوم/.test(msg) && /إشغال الليلة/.test(msg) && /أوفر خلال 7 أيام/.test(msg) && /أقساط متأخرة/.test(msg) && /مستحقة خلال أسبوع/.test(msg), 'فيه كل الأقسام');
 ck(!/مكة|المدينة/.test(msg) && !/[٠-٩]/.test(msg), 'من غير مكة/مدينة وبأرقام لاتيني');
 ck(msg.length <= 3900, 'في حدود طول رسالة تليجرام (' + msg.length + ')');
 // إشغال الليلة بنفس حساب التوافر

@@ -71,7 +71,7 @@ const appShown = p => p.evaluate(() => getComputedStyle(document.getElementById(
     ck(v === '123.5 و 45', tag + ': كتابة أرقام عربية في أي خانة ⇒ تتحول لاتيني فوراً («' + v + '»)');
     ck(!(await p.evaluate(() => /[٠-٩]/.test(document.body.innerText))), tag + ': مفيش أرقام عربية ظاهرة في الصفحة');
     // خروج من كل أجهزتي من القائمة
-    ck(await p.evaluate(() => /خروج من كل أجهزتي/.test(document.getElementById('user_dropdown').innerText)), tag + ': «خروج من كل أجهزتي» في قائمة المستخدم');
+    ck(await p.evaluate(() => /تسجيل الخروج من جميع أجهزتي/.test(document.getElementById('user_dropdown').innerText)), tag + ': «تسجيل الخروج من جميع أجهزتي» في قائمة المستخدم');
     ck(T.errors.length === 0, tag + ': لا أخطاء JavaScript' + (T.errors.length ? ': ' + T.errors.slice(0, 2).join(' | ') : ''));
     await T.close();
   }

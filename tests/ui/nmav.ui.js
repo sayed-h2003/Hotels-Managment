@@ -32,13 +32,13 @@ const txt = (p, s) => p.evaluate(sel => (document.querySelector(sel) || {}).inne
     return { booked: h.booked[0], sum: rows.reduce((t, r) => t + parseInt(r.querySelector('.nm-sub').innerText), 0), add: !!document.querySelector('#nm_sheet [data-nmavbk]'), t: document.getElementById('nm_sheet').innerText, sel: !!document.querySelector('.nm-ct.sel[data-nmavd="' + NM.av.from + '"]') }; });
   ck(/ليلة/.test(nt.t) && /متاح/.test(nt.t) && nt.sel, 'دوسة على ليلة ⇒ نافذة تحت فيها المتاح، والليلة عليها إطار');
   ck(nt.sum === nt.booked && nt.booked > 0, 'نافذة الليلة: حجوزاتها ومجموع غرفها = المحجوز (' + nt.sum + ')');
-  ck(nt.add && /احجز من الليلة دي/.test(nt.t), 'نافذة الليلة: «احجز من الليلة دي»');
+  ck(nt.add && /احجز من هذه الليلة/.test(nt.t), 'نافذة الليلة: «احجز من هذه الليلة»');
   await p.evaluate(() => document.querySelector('#nm_sheet [data-nmopen]').click()); await T.wait(300);
   ck(await p.evaluate(() => /الدخول/.test(document.getElementById('nm_sheet').innerText)), 'دوسة على حجز في النافذة ⇒ تفاصيله');
   await p.evaluate(() => nmCloseSheet());
   // الملخص
   await p.click('[data-nmavv="sum"]'); await T.wait(200);
-  ck(await p.evaluate(() => /يتباع للفترة كلها/.test(document.getElementById('nm_avb').innerText) && document.querySelectorAll('.nm-mini i').length === 11 && document.querySelectorAll('.nm-minil span').length === 11), 'الملخص: يتباع للفترة كلها + عمود صغير لكل ليلة');
+  ck(await p.evaluate(() => /متاح للبيع طوال الفترة/.test(document.getElementById('nm_avb').innerText) && document.querySelectorAll('.nm-mini i').length === 11 && document.querySelectorAll('.nm-minil span').length === 11), 'الملخص: متاح للبيع طوال الفترة + عمود صغير لكل ليلة');
   // الشبكة: كل الفنادق قصاد الليالي، ودوسة على خانة توري الحاجزين
   await p.click('[data-nmavv="grid"]'); await T.wait(200);
   ck(await p.evaluate(() => document.querySelectorAll('.nm-avgr tbody tr').length === 2 && document.querySelectorAll('.nm-avgr thead th').length === 12), 'الشبكة: فندقين × 11 ليلة');

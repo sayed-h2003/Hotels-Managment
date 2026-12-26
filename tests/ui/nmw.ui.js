@@ -27,7 +27,7 @@ const seedMore = E => {
     cls: NM.w.list.filter(_nmWOpen_).map(w => w.waitlistId + ':' + _nmWCls_(w)).sort().join(',') }));
   ck(L.cards === 4 && L.fab && L.chk && L.back, 'القائمة: 4 طلبات مستنية + «＋ طلب انتظار» + ⚡ + رجوع');
   ck(L.cls === 'W0001:متاح كاملة,W0002:متاح جزء من العدد,W0003:متاح جزء من الفترة,W0004:نشط', 'الحالة محسوبة من المتاح دلوقتي (' + L.cls + ')');
-  ck(/4\s*طلب مستني/.test(L.kp) && /3\s*فيها إمكانية/.test(L.kp) && /37/.test(L.kp), 'فوق: 4 مستني · 3 فيها إمكانية · 37 غرفة');
+  ck(/4\s*طلب بالانتظار/.test(L.kp) && /3\s*تتوفر لها إمكانية/.test(L.kp) && /37/.test(L.kp), 'فوق: 4 طلب بالانتظار · 3 تتوفر لها إمكانية · 37 غرفة');
   ck(await p.evaluate(() => { const c = document.querySelector('#nm_wl > .nm-bk[data-nmwd="W0001"]'), f = document.querySelector('#nm_wl > .nm-bk'); return _nmWAv_(_nmWFind_(f.dataset.nmwd)) && c.querySelectorAll('.nm-wbar i.ok').length === 5 && !!c.querySelector('[data-nmwconv="W0001"]') && /هـ/.test(c.querySelector('.nm-hjl').textContent); }), 'الكارت: الأول اللي فيه إمكانية، شريط 5 ليالي، الهجري، و«حوّل لحجز»');
   ck(await p.evaluate(() => !!document.querySelector('[data-nmwpart="W0002"]') && !!document.querySelector('[data-nmwpart="W0003"]') && !document.querySelector('[data-nmwpart="W0004"],[data-nmwconv="W0004"]')), '«احجز المتاح بس» على الجزئي بس');
   await p.click('[data-nmwf="closed"]'); await T.wait(200);
@@ -68,7 +68,7 @@ const seedMore = E => {
   // ＋ طلب انتظار: مفيش سعة ⇒ بيتضاف
   await p.click('[data-nmwnew]'); await T.wait(1500);
   await p.evaluate(([a, b]) => { Object.assign(NMF.F, { contractId: 'K1', clientName: 'عميل انتظار جديد', acc: 'COL-1', ci: a, co: b, rooms: 30, price: '120' }); NMF.step = 3; _nmfRender_(); }, [iso(D(41)), iso(D(43))]); await T.wait(300);
-  ck(await p.evaluate(() => NMF.wl && /طلب انتظار جديد/.test(document.querySelector('#nm_sheet h4').textContent) && /أضف للانتظار/.test(document.getElementById('nmf_save').textContent) && !document.querySelector('[data-nmfst]')), '«＋ طلب انتظار»: نفس نموذج الحجز بعنوان وزرار الانتظار ومن غير حالة');
+  ck(await p.evaluate(() => NMF.wl && /طلب انتظار جديد/.test(document.querySelector('#nm_sheet h4').textContent) && /إضافة إلى الانتظار/.test(document.getElementById('nmf_save').textContent) && !document.querySelector('[data-nmfst]')), '«＋ طلب انتظار»: نفس نموذج الحجز بعنوان وزرار الانتظار ومن غير حالة');
   await p.click('#nmf_save'); await T.wait(2500);
   const ad = T.calls.filter(c => c.fn === 'addToWaitlist').pop();
   ck(ad && !ad.err && ad.args[0].contractId === 'K1' && ad.args[0].roomCount === '30' && !(await p.evaluate(() => !!NMF)) && await p.evaluate(() => NM.w.list.some(w => w.clientName === 'عميل انتظار جديد')), 'مفيش سعة ⇒ اتضاف للانتظار وظهر في القائمة');
@@ -76,7 +76,7 @@ const seedMore = E => {
   await p.click('[data-nmwnew]'); await T.wait(1500);
   await p.evaluate(([a, b]) => { Object.assign(NMF.F, { contractId: 'K1', clientName: 'عميل سعة كفاية', acc: 'COL-1', ci: a, co: b, rooms: 2, price: '120' }); NMF.step = 3; _nmfRender_(); }, [iso(D(41)), iso(D(43))]); await T.wait(300);
   await p.click('#nmf_save'); await T.wait(400);
-  ck(await p.evaluate(() => { const r = document.getElementById('nm_reason'); return !!r && /السعة كفاية/.test(r.innerText) && !!r.querySelector('[data-nmwlbook]') && !!r.querySelector('[data-nmwladd]'); }), 'السعة كفاية ⇒ بيقولك احجز على طول أو أضف برضه');
+  ck(await p.evaluate(() => { const r = document.getElementById('nm_reason'); return !!r && /السعة كافية/.test(r.innerText) && !!r.querySelector('[data-nmwlbook]') && !!r.querySelector('[data-nmwladd]'); }), 'السعة كفاية ⇒ بيقولك احجز على طول أو أضف برضه');
   const nB = T.calls.filter(c => c.fn === 'saveBooking').length;
   await p.click('[data-nmwlbook]'); await T.wait(2500);
   ck(T.calls.filter(c => c.fn === 'saveBooking').length === nB + 1 && T.calls.filter(c => c.fn === 'addToWaitlist').length === 1, '«احجز على طول» ⇒ اتسجل حجز عادي مش انتظار');

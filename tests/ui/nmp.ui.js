@@ -34,7 +34,7 @@ const last = (T, fn) => T.calls.filter(c => c.fn === fn).pop();
   // حسب الشاشة
   await p.click('[data-nmpm="v"][data-v="s"]'); await T.wait(200);
   const S = await p.evaluate(() => { const c = document.querySelector('[data-nmpmscr="bookings"]'); const r = a => c.querySelector('.r[data-a="' + a + '"]').innerText; return { v: r('canView'), a: r('canAdd'), d: r('canDelete'), nt: document.querySelector('[data-nmpmscr="notif_new_booking"]').querySelectorAll('.r').length }; });
-  ck(/موظف حجوزات تجريبي/.test(S.v) && /متابعة فندق تجريبي/.test(S.v) && /موظف حجوزات تجريبي/.test(S.a) && !/متابعة/.test(S.a) && /محدش/.test(S.d) && S.nt === 1, 'حسب الشاشة: الحجوزات (عرض: الاتنين، إضافة: res، حذف: محدش) والتنبيهات عرض بس');
+  ck(/موظف حجوزات تجريبي/.test(S.v) && /متابعة فندق تجريبي/.test(S.v) && /موظف حجوزات تجريبي/.test(S.a) && !/متابعة/.test(S.a) && /لا أحد/.test(S.d) && S.nt === 1, 'حسب الشاشة: الحجوزات (عرض: الاتنين، إضافة: res، حذف: لا أحد) والتنبيهات عرض بس');
   if (SHOTS) await p.screenshot({ path: SHOTS + '/P_byscreen.png' });
   await p.click('[data-nmpm="v"][data-v="u"]'); await T.wait(200);
   // صلاحيات res: تبديل + حفظ
@@ -63,7 +63,7 @@ const last = (T, fn) => T.calls.filter(c => c.fn === fn).pop();
   await p.click('[data-nmpm="add"]'); await T.wait(300);
   if (SHOTS) await p.screenshot({ path: SHOTS + '/P_add.png' });
   await p.fill('#nmpm_afn', 'مستخدم جديد تجريبي'); await p.fill('#nmpm_aun', 'nu1'); await p.fill('#nmpm_apw', '12'); await p.click('[data-nmpm="addsave"]'); await T.wait(200);
-  ck(await p.evaluate(() => /4 حروف/.test(document.getElementById('nmpm_err').textContent)) && !T.calls.some(c => c.fn === 'addUser'), 'كلمة مرور قصيرة ⇒ رسالة ومفيش إضافة');
+  ck(await p.evaluate(() => /4 أحرف/.test(document.getElementById('nmpm_err').textContent)) && !T.calls.some(c => c.fn === 'addUser'), 'كلمة مرور قصيرة ⇒ رسالة ومفيش إضافة');
   await p.fill('#nmpm_apw', '12345'); await p.click('[data-nmpm="addsave"]'); await T.wait(2500);
   sv = last(T, 'addUser');
   ck(sv && !sv.err && sv.args[0] === 'nu1' && sv.args[3] === 'User' && T.E.sheets.Users_Master.some(r => r[0] === 'nu1' && r[2] === 'مستخدم جديد تجريبي'), 'الإضافة بنفس addUser واتسجل في Users_Master');

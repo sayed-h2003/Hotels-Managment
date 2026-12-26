@@ -44,10 +44,10 @@ const lastLog = T => T.calls.filter(c => c.fn === 'getGlobalAuditLogPage').pop()
   ck(c && !c.err && c.args[1] === 1 && c.args[2] === 20 && c.args[0].fromDate && c.args[0].toDate === today && c.args[0].showLogin === false, 'التحميل الأول: صفحة 1 × 20، آخر 7 أيام، من غير الدخول والخروج');
   const L0 = await p.evaluate(() => ({ title: document.querySelector('.nm-top h2').innerText, days: [].map.call(document.querySelectorAll('.nm-aldh'), x => x.innerText), cards: document.querySelectorAll('.nm-al').length, first: document.querySelector('.nm-al').innerText, more: (document.querySelector('[data-nmlmore]') || {}).innerText || '', sub: document.querySelector('#nm_main > .nm-sub').innerText, per: document.querySelector('[data-nmlper="w"]').getAttribute('aria-pressed'), back: !!document.querySelector('[data-nmback]') }));
   ck(/سجل التعديلات/.test(L0.title) && L0.back, 'العنوان + زرار الرجوع للمزيد');
-  ck(/^النهارده · .*هـ/.test(L0.days[0]) && /^امبارح/.test(L0.days[1]), 'تقسيم بالأيام بالهجري: النهارده · … هـ / امبارح');
+  ck(/^اليوم · .*هـ/.test(L0.days[0]) && /^أمس/.test(L0.days[1]), 'تقسيم بالأيام بالهجري: اليوم · … هـ / أمس');
   ck(/\d\d:42/.test(L0.first) && /#B1001/.test(L0.first) && /\(3 خانات\)/.test(L0.first) && /عدد الغرف: 10 ← 12/.test(L0.first.replace(/\s+/g, ' ')), 'تعديلات نفس الدقيقة على نفس الحجز = كارت واحد (3 خانات)' + (R.last ? '' : ' :: ' + L0.first.replace(/\s+/g, ' ')));
-  ck(L0.per === 'true' && /عملية · الأحدث الأول · من غير الدخول والخروج/.test(L0.sub), 'شريحة «آخر 7 أيام» مختارة + سطر العدد');
-  ck(/تحميل 20 كمان \(20 من 2[0-9]\)/.test(L0.more) || /تحميل \d+ كمان \(20 من/.test(L0.more), '«تحميل 20 كمان» ظاهر: ' + L0.more);
+  ck(L0.per === 'true' && /عملية · الأحدث أولًا · بدون الدخول والخروج/.test(L0.sub), 'شريحة «آخر 7 أيام» مختارة + سطر العدد');
+  ck(/تحميل 20 إضافية \(20 من 2[0-9]\)/.test(L0.more) || /تحميل \d+ إضافية \(20 من/.test(L0.more), '«تحميل … إضافية» ظاهر: ' + L0.more);
   // تحميل كمان
   await p.click('[data-nmlmore]'); await T.wait(1500); c = lastLog(T);
   const L1 = await p.evaluate(() => ({ n: NM.l.rows.length, t: NM.l.total, more: !!document.querySelector('[data-nmlmore]') }));
@@ -80,7 +80,7 @@ const lastLog = T => T.calls.filter(c => c.fn === 'getGlobalAuditLogPage').pop()
   // تفاصيل الحجز (3 خانات) + فتح الحجز
   await p.click('.nm-al[data-nmlo="0"]'); await T.wait(300);
   const dt = await p.evaluate(() => { const s = document.getElementById('nm_sheet'); return { rows: s.querySelectorAll('.nm-aldif .o').length, txt: s.innerText, hotel: /فندق النور/.test(s.querySelector('.nm-shh').innerText) }; });
-  ck(dt.rows === 3 && /اللي اتغيّر/.test(dt.txt) && /380/.test(dt.txt) && /هـ/.test(dt.txt) && /فتح الحجز/.test(dt.txt), 'تفاصيل الحجز: 3 خانات قبل/بعد + الهجري + «فتح الحجز»');
+  ck(dt.rows === 3 && /التغييرات/.test(dt.txt) && /380/.test(dt.txt) && /هـ/.test(dt.txt) && /فتح الحجز/.test(dt.txt), 'تفاصيل الحجز: 3 خانات قبل/بعد + الهجري + «فتح الحجز»');
   ck(dt.hotel, 'اسم الفندق في التفاصيل (من الحجوزات المحمّلة)');
   await p.click('[data-nmlrec]'); await T.wait(2000);
   ck(await p.evaluate(() => NM.scr === 'B' && /B1001/.test(document.getElementById('nm_sheet').innerText) && document.getElementById('nm_sheet').classList.contains('on')), '«فتح الحجز» ⇒ بيانات الحجز B1001');
@@ -117,9 +117,9 @@ const lastLog = T => T.calls.filter(c => c.fn === 'getGlobalAuditLogPage').pop()
   // خطأ الخادم
   T.failNext = r => r.fn === 'getGlobalAuditLogPage';
   await p.fill('#nml_q', 'ZZ9'); await T.wait(1800);
-  ck(await p.evaluate(() => !!document.querySelector('[data-nmlr]') && /حاول تاني/.test(document.getElementById('nm_main').innerText)), 'خطأ الاتصال ⇒ «حاول تاني»');
+  ck(await p.evaluate(() => !!document.querySelector('[data-nmlr]') && /إعادة المحاولة/.test(document.getElementById('nm_main').innerText)), 'خطأ الاتصال ⇒ «إعادة المحاولة»');
   await p.click('[data-nmlr]'); await T.wait(1500);
-  ck(await p.evaluate(() => !NM.l.err && !!NM.l.rows && /مفيش عمليات/.test(document.getElementById('nm_main').innerText)), '«حاول تاني» بيحمّل تاني');
+  ck(await p.evaluate(() => !NM.l.err && !!NM.l.rows && /لا توجد عمليات/.test(document.getElementById('nm_main').innerText)), '«إعادة المحاولة» بيحمّل تاني');
   await p.fill('#nml_q', ''); await T.wait(1800);
   if (SHOTS) {
     await p.click('[data-nmlper=""]'); await T.wait(1500); await p.screenshot({ path: SHOTS + '/L_list.png' });

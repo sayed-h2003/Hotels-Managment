@@ -32,7 +32,7 @@ const seedMore = E => {
   await p.evaluate(() => nmCloseSheet()); await p.click('[data-nmnv="list"]'); await T.wait(200);
   ck(await p.evaluate(() => document.querySelectorAll('#nm_main .nm-bk[data-nmnag]').length === 2 && /هـ/.test(document.querySelector('#nm_main .nm-bk .nm-hjl').textContent)), 'الاتفاقيات: كارتين بالهجري');
   await p.click('#nm_main .nm-bk[data-nmnag="0001"]'); await T.wait(1500);
-  ck(await p.evaluate(() => { const s = document.getElementById('nm_sheet'); return /2027-1001/.test(s.innerText) && /مسجّل على الحجز #B1004 كله: 30 فرد/.test(s.innerText) && !!s.querySelector('[data-nmnedit]') && !!s.querySelector('[data-nmndel]') && !!s.querySelector('[data-nmnbk]'); }), 'تفاصيل الاتفاقية: المسجّل على الحجز + تعديل/حذف/فتح الحجز');
+  ck(await p.evaluate(() => { const s = document.getElementById('nm_sheet'); return /2027-1001/.test(s.innerText) && /مسجّل على الحجز #B1004 إجمالًا: 30 فرد/.test(s.innerText) && !!s.querySelector('[data-nmnedit]') && !!s.querySelector('[data-nmndel]') && !!s.querySelector('[data-nmnbk]'); }), 'تفاصيل الاتفاقية: المسجّل على الحجز + تعديل/حذف/فتح الحجز');
   // تعديل
   await p.click('[data-nmnedit="0001"]'); await T.wait(1500);
   ck(await p.evaluate(() => NMN && NMN.edit === '0001' && document.getElementById('nmn_p').value === '30' && !document.getElementById('nmn_q') && /الحد النظري/.test(document.getElementById('nmn_calc').innerText)), 'التعديل: النموذج متعبّي والحجز ثابت والحسبة ظاهرة');
@@ -68,7 +68,7 @@ const seedMore = E => {
   // الفلاتر
   await p.click('[data-nmnflt]'); await T.wait(300); await p.click('[data-nmnfst="مؤكد"]'); await p.click('[data-nmnfok]'); await T.wait(2000);
   const g = T.calls.filter(c => c.fn === 'getNusukGridData').pop();
-  ck(g && g.args[3].status === 'مؤكد' && await p.evaluate(() => /فلتر شغّال/.test(document.getElementById('nm_main').innerText)), 'الفلاتر بتتبعت للخادم ويظهر «فلتر شغّال»');
+  ck(g && g.args[3].status === 'مؤكد' && await p.evaluate(() => /فلتر مُفعَّل/.test(document.getElementById('nm_main').innerText)), 'الفلاتر بتتبعت للخادم ويظهر «فلتر مُفعَّل»');
   await p.click('[data-nmnfclr]'); await T.wait(1500);
   // الفترة
   await p.click('[data-nmnp="14"]'); await T.wait(1500);

@@ -7831,7 +7831,7 @@ function _davRender_() {
     + '<div class="dav-grid" id="dav_heat" style="' + cols + '">' + _davHead_(D)
     + H.map(function(h) {
       var maxCap = 0; h.cap.forEach(function(c, i) { maxCap = Math.max(maxCap, c + (h.bought[i] || 0)); });
-      return '<button type="button" class="dav-lb dav-hr' + (h.hotel === DAV.hotel ? ' on' : '') + '" data-davh=""' + _davA_(h.hotel) + '">' + _davE_(h.hotel) + ' <small>' + maxCap + ' غرفة</small></button>'
+      return '<button type="button" class="dav-lb dav-hr' + (h.hotel === DAV.hotel ? ' on' : '') + '" data-davh="' + _davA_(h.hotel) + '">' + _davE_(h.hotel) + ' <small>' + maxCap + ' غرفة</small></button>'
         + D.map(function(iso, i) {
           var av = h.avail[i], cap = h.cap[i] + (h.bought[i] || 0), inR = DAV.rs != null && h.hotel === DAV.hotel && i >= Math.min(DAV.rs, DAV.re) && i <= Math.max(DAV.rs, DAV.re);
           return '<div class="dav-cell ' + _davCls_(av, cap) + (iso === T ? ' tc' : '') + (DAV.day === i && h.hotel === DAV.hotel ? ' sel' : '') + (inR ? ' rng' : '') + '" tabindex="0" data-davc="' + _davA_(h.hotel) + '|' + i + '" title="' + _davA_(h.hotel + ' — ' + _davWd_(iso) + ' ' + _davDm_(iso) + ': ' + (av < 0 ? 'أوفر ' + (-av) : av + ' متاح من ' + cap)) + '">' + (cap === 0 && av === 0 ? '—' : av < 0 ? '−' + (-av) : av) + '</div>';
@@ -8613,7 +8613,7 @@ document.addEventListener('click', function(e) {
   else if (x === 'pay') { _dsmClose_(); DAC.ptab = 'p'; _dacPanel_(); } else if (x === 'full') { _dsmClose_(); _dacFull_(); }
 });
 document.addEventListener('change', function(e) { if (!DSM.open || !e.target.closest || !e.target.closest('#dsm_modal')) return; var k = e.target.getAttribute('data-dsmt'); if (k) { DSM[k] = e.target.checked; _dsmRender_(); } });
-document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && DSM.open && !document.querySelector('#globalDatePickerPopup[style*="block"]') && !document.querySelector('.modal-overlay.open')) { _dsmClose_(); } });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && DSM.open && !document.querySelector('#globalDatePickerPopup[style*="block"]') && !document.querySelector('.modal-overlay.open')) { _dsmClose_(); e.preventDefault(); } });
 function _dacWaText_(p, items) {
   return 'السلام عليكم ' + p.partyName + '\nرصيدكم المستحق: ' + _dacN_(p.balance) + ' ريال\n' + items.map(function(b) { return '• ' + b.ds.split(' — ').slice(0, 2).join(' — ') + ' — المتبقي ' + _dacN_(b.rem); }).join('\n') + '\nشكراً لكم — شركة منف للسياحة الدولية';
 }
@@ -8744,7 +8744,7 @@ document.addEventListener('change', function(e) {
 });
 document.addEventListener('keydown', function(e) {
   if (!DAC.on) return; var s = document.getElementById('Accounts_Screen'); if (!s || !s.classList.contains('active-screen') || document.querySelector('.modal-overlay.open')) return;
-  if (e.key === 'Escape' && DAC.sel) { DAC.sel = null; DAC.pay = null; _dacRender_(); }
+  if (e.key === 'Escape' && DAC.sel && !e.defaultPrevented) { DAC.sel = null; DAC.pay = null; _dacRender_(); }
   if (e.key === 'Enter' && e.target.matches && e.target.matches('#dac_root tr.dbk-r[data-dacid]')) _dacOpen_(e.target.dataset.dacid, 'l');
 });
 // ═══════════════════════════════════════════════════════════════

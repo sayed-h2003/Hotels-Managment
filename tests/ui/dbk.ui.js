@@ -13,12 +13,12 @@ const R = reporter('dbk.ui'), ck = R.ck;
   const s0 = await p.evaluate(() => ({ on: document.getElementById('Bookings_Screen').classList.contains('dbk-on'), oldHidden: getComputedStyle(document.getElementById('bookingsTable')).display === 'none' || !document.getElementById('bookingsTable').offsetParent,
     rows: document.querySelectorAll('#dbk_body tr.dbk-r').length, groups: [...document.querySelectorAll('#dbk_body tr.dbk-g')].map(t => t.innerText.split(' · ')[0]), kpi: [...document.querySelectorAll('.dbk-kpi b')].map(b => +b.innerText), live: _bkAll.filter(b => !_bkIsCancelled_(b)).length }));
   ck(s0.on && s0.oldHidden, 'الشكل الجديد هو الأساسي على الكمبيوتر، والقديم مستخبي');
-  ck(s0.rows > 0 && s0.groups[0] === 'وصول النهارده', 'التجميع حسب اليوم بيبدأ بوصول النهارده (' + s0.groups.join('، ') + ')');
+  ck(s0.rows > 0 && s0.groups[0] === 'وصول اليوم', 'التجميع حسب اليوم بيبدأ بوصول اليوم (' + s0.groups.join('، ') + ')');
   const kin = await p.evaluate(() => _bkAll.filter(b => !_bkIsCancelled_(b) && Number(b.roomCount) > 0 && b.checkInIso === _bkTodayIso()).length);
-  ck(s0.kpi[0] === kin, 'رقم «وصول النهارده» صح (' + s0.kpi[0] + ')');
+  ck(s0.kpi[0] === kin, 'رقم «وصول اليوم» صح (' + s0.kpi[0] + ')');
   await p.click('[data-dbkk="in"]'); await A.wait(200);
   const s1 = await p.evaluate(() => ({ n: document.querySelectorAll('#dbk_body tr.dbk-r').length, pill: document.getElementById('dbk_pills').innerText }));
-  ck(s1.n === kin && /وصول النهارده/.test(s1.pill), 'الضغط على الرقم بيفلتر وبيظهر كبسولة');
+  ck(s1.n === kin && /وصول اليوم/.test(s1.pill), 'الضغط على الرقم بيفلتر وبيظهر كبسولة');
   await p.click('[data-dbkrm="k"]'); await A.wait(200);
   ck(await p.evaluate(() => document.querySelectorAll('#dbk_body tr.dbk-r').length) === s0.rows, 'شيل الكبسولة بيرجّع الكل');
   // البحث
@@ -28,8 +28,8 @@ const R = reporter('dbk.ui'), ck = R.ck;
   await p.fill('#dbk_q', ''); await A.wait(200);
   // لوحة التفاصيل + الأسهم + Esc
   await p.click('#dbk_body tr.dbk-r'); await A.wait(200);
-  const pn = await p.evaluate(() => ({ open: document.querySelector('.dbk-wrap').classList.contains('po'), sel: DBK.sel, txt: document.getElementById('dbk_panel').innerText, first: document.querySelector('#dbk_body tr.dbk-r').dataset.dbkid }));
-  ck(pn.open && pn.sel === pn.first && /قيمة الحجز/.test(pn.txt) && /اتسجّل بواسطة/.test(pn.txt) && /تعديل/.test(pn.txt), 'الضغط على الحجز بيفتح لوحة التفاصيل جنب الجدول');
+  const pn = await p.evaluate(() => ({ open: document.querySelector('.dbk-wrap').classList.contains('po'), fw: document.getElementById('dbk_panel').classList.contains('fwin') && getComputedStyle(document.getElementById('dbk_panel')).position === 'fixed' && !!document.getElementById('dbk_panel').offsetWidth, sel: DBK.sel, txt: document.getElementById('dbk_panel').innerText, first: document.querySelector('#dbk_body tr.dbk-r').dataset.dbkid }));
+  ck(pn.open && pn.fw && pn.sel === pn.first && /قيمة الحجز/.test(pn.txt) && /سُجّل بواسطة/.test(pn.txt) && /تعديل/.test(pn.txt), 'الضغط على الحجز بيفتح لوحة التفاصيل (نافذة عائمة)');
   await p.keyboard.press('ArrowDown'); await A.wait(150);
   const sec = await p.evaluate(() => document.querySelectorAll('#dbk_body tr.dbk-r')[1].dataset.dbkid);
   ck(await p.evaluate(() => DBK.sel) === sec, 'السهم لتحت بينقل للحجز اللي بعده');

@@ -25,20 +25,20 @@ const seedMore = E => { const t = E.fresh().loginUser('admin', 'x', {}).token; E
   await p.click('[data-nmbn="B"]'); await T.wait(300);
   T.calls.length = 0;
   await p.evaluate(() => nmOpenForm());
-  ck(await p.evaluate(() => NMF && NMF.boot && NMF.boot.contracts.length === 2 && !/جاري التحميل/.test(document.getElementById('nm_sheet').innerText)), '«حجز جديد» بيفتح جاهز فوراً (القوائم من الجهاز)');
+  ck(await p.evaluate(() => NMF && NMF.boot && NMF.boot.contracts.length === 2 && !/جارٍ التحميل/.test(document.getElementById('nm_sheet').innerText)), '«حجز جديد» بيفتح جاهز فوراً (القوائم من الجهاز)');
   await p.evaluate(() => { NMF.F.contractId = 'K1'; NMF.step = 1; _nmfRender_(); });
-  ck(await p.evaluate(() => NMF.avail && typeof NMF.avail.min === 'number' && /متاح \d+ غرفة طول الفترة/.test(document.getElementById('nmf_body').innerText)), 'المتاح في النموذج فوري من الجهاز');
+  ck(await p.evaluate(() => NMF.avail && typeof NMF.avail.min === 'number' && /متاح \d+ غرفة طوال الفترة/.test(document.getElementById('nmf_body').innerText)), 'المتاح في النموذج فوري من الجهاز');
   await p.evaluate(() => nmCloseForm());
   const eid = await p.evaluate(() => NM.rows.find(b => b.status !== 'ملغي' && Number(b.roomCount) > 0).bookingId);
   await p.evaluate(i => nmOpenForm(i), eid);
-  ck(await p.evaluate(i => NMF && NMF.edit === i && NMF.F.contractId && NMF.F.clientName && !/جاري التحميل/.test(document.getElementById('nm_sheet').innerText), eid) && !T.calls.some(c => c.fn === 'getBookingModalBootstrap' && c.args[1]), 'التعديل بيفتح فوراً من بيانات الحجز اللي في القائمة');
+  ck(await p.evaluate(i => NMF && NMF.edit === i && NMF.F.contractId && NMF.F.clientName && !/جارٍ التحميل/.test(document.getElementById('nm_sheet').innerText), eid) && !T.calls.some(c => c.fn === 'getBookingModalBootstrap' && c.args[1]), 'التعديل بيفتح فوراً من بيانات الحجز اللي في القائمة');
   await p.evaluate(() => nmCloseForm());
   // الحفظ في الخلفية
   await p.evaluate(() => nmOpenForm(null, { clientName: 'عميل سريع', contractId: 'K1', acc: 'COL-1', rooms: 1 }));
-  const st = await p.evaluate(() => { NMF.step = 3; _nmfRender_(); document.querySelector('[data-nmfsave]').click(); const r = NM.rows[0]; return { closed: !NMF, pend: !!r._pending, name: r.clientName, tmp: /^TMP-/.test(r.bookingId), flag: /جاري الحفظ/.test(document.getElementById('nm_main').innerText) }; });
-  ck(st.closed && st.pend && st.name === 'عميل سريع' && st.tmp && st.flag, 'الحفظ: النموذج اتقفل والحجز ظهر فوراً «⏳ جاري الحفظ»');
+  const st = await p.evaluate(() => { NMF.step = 3; _nmfRender_(); document.querySelector('[data-nmfsave]').click(); const r = NM.rows[0]; return { closed: !NMF, pend: !!r._pending, name: r.clientName, tmp: /^TMP-/.test(r.bookingId), flag: /جارٍ الحفظ/.test(document.getElementById('nm_main').innerText) }; });
+  ck(st.closed && st.pend && st.name === 'عميل سريع' && st.tmp && st.flag, 'الحفظ: النموذج اتقفل والحجز ظهر فوراً «⏳ جارٍ الحفظ»');
   await T.wait(3000);
-  ck(await p.evaluate(() => { const r = NM.rows.find(b => b.clientName === 'عميل سريع'); return r && !r._pending && /^[A-Z]/.test(String(r.bookingId)) && !/^TMP-/.test(r.bookingId) && NM.pending === 0; }), 'بعد رد الخادم: رقم الحجز الحقيقي ومفيش «جاري الحفظ»');
+  ck(await p.evaluate(() => { const r = NM.rows.find(b => b.clientName === 'عميل سريع'); return r && !r._pending && /^[A-Z]/.test(String(r.bookingId)) && !/^TMP-/.test(r.bookingId) && NM.pending === 0; }), 'بعد رد الخادم: رقم الحجز الحقيقي ومفيش «جارٍ الحفظ»');
   ck(T.E.sheets.Bookings_Master.some(r => r[2] === 'عميل سريع'), 'الحجز اتسجل فعلاً في الشيت');
   // الخادم يرفض ⇒ رجوع
   const n0 = await p.evaluate(() => NM.rows.length);
@@ -51,7 +51,7 @@ const seedMore = E => { const t = E.fresh().loginUser('admin', 'x', {}).token; E
   const before = await p.evaluate(i => JSON.stringify(NM.rows.find(b => b.bookingId === i)), eid);
   await p.evaluate(i => nmOpenForm(i), eid);
   await p.evaluate(() => { NMF.F.notes = 'ن'.repeat(2001); NMF.step = 3; _nmfRender_(); document.querySelector('[data-nmfsave]').click(); });
-  ck(await p.evaluate(i => NM.rows.find(b => b.bookingId === i)._pending, eid), 'التعديل ظهر فوراً «جاري الحفظ»');
+  ck(await p.evaluate(i => NM.rows.find(b => b.bookingId === i)._pending, eid), 'التعديل ظهر فوراً «جارٍ الحفظ»');
   await T.wait(2500);
   ck(await p.evaluate(([i, b]) => JSON.stringify(NM.rows.find(x => x.bookingId === i)) === b && NMF && NMF.edit === i, [eid, before]), 'التعديل اترفض ⇒ الحجز رجع زي ما كان بالظبط والنموذج اتفتح تاني');
   await p.evaluate(() => nmCloseForm());
@@ -70,7 +70,7 @@ const seedMore = E => { const t = E.fresh().loginUser('admin', 'x', {}).token; E
   await p.click('[data-nmrmh="فندق النور"]'); await T.wait(200);
   const rid = await p.evaluate(() => document.querySelector('#nm_rmb [data-nmrmo]') && NM.rm.data.rows.find(r => r.bookingId === document.querySelector('#nm_rmb [data-nmrmo]').dataset.nmrmo && r.assigned === 0) ? document.querySelector('#nm_rmb [data-nmrmo]').dataset.nmrmo : NM.rm.data.rows.find(r => r.hotel === 'فندق النور' && r.assigned === 0 && /مؤكد/.test(r.status) && r.coIso > _nmToday_()).bookingId);
   await p.evaluate(i => nmRmOpen(i), rid); await T.wait(1500);
-  ck(await p.evaluate(i => { NMR.step = 2; _nmRmRender_(); document.querySelector('[data-nmrmsave]').click(); return !NMR && NM.rm.data.rows.find(r => r.bookingId === i)._pending && /جاري الحفظ/.test(document.getElementById('nm_rmb').innerText); }, rid), 'حفظ التسكين: اتقفل والقائمة بيّنت «جاري الحفظ» فوراً');
+  ck(await p.evaluate(i => { NMR.step = 2; _nmRmRender_(); document.querySelector('[data-nmrmsave]').click(); return !NMR && NM.rm.data.rows.find(r => r.bookingId === i)._pending && /جارٍ الحفظ/.test(document.getElementById('nm_rmb').innerText); }, rid), 'حفظ التسكين: اتقفل والقائمة بيّنت «جارٍ الحفظ» فوراً');
   await T.wait(3000);
   ck(await p.evaluate(i => { const r = NM.rm.data.rows.find(x => x.bookingId === i); return r && !r._pending && r.assigned > 0; }, rid), 'بعد رد الخادم: الحجز مسكّن');
   const rid2 = await p.evaluate(() => NM.rm.data.rows.find(r => r.hotel === 'فندق النور' && r.assigned === 0 && /مؤكد/.test(r.status) && r.coIso > _nmToday_()).bookingId);

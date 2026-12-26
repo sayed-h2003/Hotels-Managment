@@ -19,7 +19,7 @@ const seedMore = E => {
   await p.click('[data-nmbn="R"]'); await T.wait(1500);
   ck(await p.evaluate(() => NM.scr === 'R' && !document.body.classList.contains('nm-old-tmp') && NM.rm.data && NM.rm.data.rows.length > 0), 'زرار «التسكين» بيفتح الشاشة الجديدة بالحجوزات');
   // V4.02 — زي المعاينة: شرايح الفنادق + يحتاج تسكين / موقف اليوم / رف الغرف
-  ck(await p.evaluate(() => Array.from(document.querySelectorAll('[data-nmrmv]')).map(b => b.innerText).join(',') === 'يحتاج تسكين,موقف اليوم,رف الغرف' && document.querySelectorAll('[data-nmrmh]').length >= 2 && !document.querySelector('[data-nmrmh=""]')), 'شرايح الفنادق (من غير «كل الفنادق») + 3 طرق عرض');
+  ck(await p.evaluate(() => Array.from(document.querySelectorAll('[data-nmrmv]')).map(b => b.innerText).join(',') === 'يحتاج إلى تسكين,موقف اليوم,رف الغرف' && document.querySelectorAll('[data-nmrmh]').length >= 2 && !document.querySelector('[data-nmrmh=""]')), 'شرايح الفنادق (من غير «كل الفنادق») + 3 طرق عرض');
   await p.click('[data-nmrmh="فندق النور"]'); await T.wait(200);
   ck(await p.evaluate(() => /متوسط التسكين في فندق النور/.test(document.getElementById('nm_rmb').innerText) && document.querySelectorAll('#nm_rmb .nm-gh').length > 0 && Array.from(document.querySelectorAll('#nm_rmb [data-nmrmo]')).every(b => NM.rm.data.rows.find(r => r.bookingId === b.dataset.nmrmo).hotel === 'فندق النور')), '«يحتاج تسكين»: كروت الفندق المختار متجمّعة باليوم + متوسط التسكين');
   const id = await p.evaluate(() => NM.rm.data.rows.find(r => r.hotel === 'فندق النور' && r.rooms >= 2 && r.assigned === 0 && /مؤكد/.test(r.status)).bookingId);
@@ -47,7 +47,7 @@ const seedMore = E => {
   ck(await p.evaluate(() => NMR.step === 1 && document.querySelectorAll('[data-nmgn$="|n"]').length === _nmRmOn_().reduce((t, x) => t + x.pax, 0)), 'النزلاء: اسم ورقم جواز لكل فرد');
   await p.fill('[data-nmgn="' + firstNo + '|0|n"]', 'نزيل تجريبي ب'); await p.fill('[data-nmgn="' + firstNo + '|0|p"]', 'P000001');
   await p.click('[data-nmrmnext]'); await T.wait(200);
-  ck(await p.evaluate(() => NMR.step === 2 && /1 اسم متسجّل/.test(document.getElementById('nmr_body').innerText) && /غرف متسكّنة/.test(document.getElementById('nmr_body').innerText) && !!document.querySelector('[data-nmrmprint]')), 'المراجعة: قبل الحفظ + الغرف + نموذج التسكين للعميل');
+  ck(await p.evaluate(() => NMR.step === 2 && /1 اسم مسجّل/.test(document.getElementById('nmr_body').innerText) && /غرف مُسكَّنة/.test(document.getElementById('nmr_body').innerText) && !!document.querySelector('[data-nmrmprint]')), 'المراجعة: قبل الحفظ + الغرف + نموذج التسكين للعميل');
   await p.fill('#nmr_ref', 'HTL-55');
   const sel = await p.evaluate(() => _nmRmOn_().map(x => ({ roomId: x.roomId, pax: x.pax })));
   await p.click('[data-nmrmsave]'); await T.wait(3000);
@@ -60,13 +60,13 @@ const seedMore = E => {
   // موقف اليوم
   await p.click('[data-nmrmv="day"]'); await T.wait(1500);
   const dv = await p.evaluate(i => ({ tiles: document.querySelectorAll('.nm-rtile').length, mine: document.querySelectorAll('.nm-rtile[data-nmrmo="' + i + '"]').length, chips: document.querySelectorAll('[data-nmrmday]').length, t: document.getElementById('nm_rmb').innerText }), id);
-  ck(dv.tiles === 14 && dv.chips === 14 && /تأكيد التسكين يوم/.test(dv.t) && /فاضية/.test(dv.t), 'موقف اليوم: 14 غرفة بحالتها + أيام + الأعداد');
+  ck(dv.tiles === 14 && dv.chips === 14 && /تأكيد التسكين يوم/.test(dv.t) && /متاحة/.test(dv.t), 'موقف اليوم: 14 غرفة بحالتها + أيام + الأعداد');
   const ci = await p.evaluate(i => NM.rm.data.rows.find(r => r.bookingId === i).ciIso, id);
   if (await p.$('[data-nmrmday="' + ci + '"]')) { await p.click('[data-nmrmday="' + ci + '"]'); await T.wait(200);
     ck(await p.evaluate(i => document.querySelectorAll('.nm-rtile.s-arr[data-nmrmo="' + i + '"]').length > 0, id), 'يوم وصول الحجز: غرفه «وصول»'); }
   ck(await p.evaluate(() => !!document.querySelector('[data-nmrmdue]') && !!document.querySelector('[data-nmrmlist]')), 'زراير «تأكيد الوصول والمغادرة» و«توزيعة اليوم»');
   await p.click('[data-nmrmdue]'); await T.wait(300);
-  ck(await p.evaluate(() => /وصول لسه ما اتأكدش/.test(document.getElementById('nm_sheet').innerText) && /مغادرة لسه ما اتأكدتش/.test(document.getElementById('nm_sheet').innerText)), 'تأكيد اليوم: الوصول والمغادرة');
+  ck(await p.evaluate(() => /وصول لم يُؤكَّد بعد/.test(document.getElementById('nm_sheet').innerText) && /مغادرة لم تُؤكَّد بعد/.test(document.getElementById('nm_sheet').innerText)), 'تأكيد اليوم: الوصول والمغادرة');
   await p.evaluate(() => nmCloseSheet());
   // رف الغرف
   await p.click('[data-nmrmv="rack"]'); await T.wait(300);
@@ -113,7 +113,7 @@ const seedMore = E => {
   await p.click('[data-nmbn="R"]'); await T.wait(1500);
   await p.evaluate(() => nmRmOpen(NM.rm.data.rows.find(r => r.hotel === 'فندق النور').bookingId)); await T.wait(1500);
   await p.evaluate(() => { NMR.step = 2; _nmRmRender_(); });
-  ck(await p.evaluate(() => !document.querySelector('[data-nmrmsave]') && !document.querySelector('[data-nmrmdel]') && /مش من صلاحيتك/.test(document.getElementById('nmr_body').innerText)), 'مشاهدة بس: من غير حفظ ولا إلغاء، ورسالة واضحة');
+  ck(await p.evaluate(() => !document.querySelector('[data-nmrmsave]') && !document.querySelector('[data-nmrmdel]') && /ليس ضمن صلاحياتك/.test(document.getElementById('nmr_body').innerText)), 'مشاهدة بس: من غير حفظ ولا إلغاء، ورسالة واضحة');
   await T.close();
   T = await start(Object.assign({ browser }, M)); p = T.page;
   await p.evaluate(() => localStorage.setItem('ha_ui_v1', 'new'));
