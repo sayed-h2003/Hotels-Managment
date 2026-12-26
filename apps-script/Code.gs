@@ -9279,6 +9279,8 @@ function _hotelSchedulesFifo_(allowed, onlyHotel) {
     });
     // V3.78 — كل دفعات الفندق المسددة (للتعديل/النقل/الحذف من مستوى الفندق ككل) + تعاقداته (لقائمة النقل)
     var dueByPid = {}; H.items.forEach(function(it) { if (it.paymentId) dueByPid[it.paymentId] = it; });
+    var instN = {}, dueLabs = H.items.map(function(it) { if (it.kind === "installment") { instN[it.contractId] = (instN[it.contractId] || 0) + 1; return { label: "قسط " + instN[it.contractId] + " — " + it.contractId, amount: it.amount }; } return { label: "باقي قيمة " + it.contractId, amount: it.amount }; });
+    var receiptsAlloc = _fifoAlloc_(dueLabs, H.receipts.map(function(x) { return { id: x.id, amount: x.amount }; }));
     var receiptsOut = H.receipts.map(function(x) {
       var inst = dueByPid[x.paymentId];
       return { receiptId: x.id, amount: r2(x.amount), payDate: fmt(x.t), payDateIso: x.t ? _fmtDate_(new Date(x.t), tz, "yyyy-MM-dd") : "",
@@ -9294,7 +9296,7 @@ function _hotelSchedulesFifo_(allowed, onlyHotel) {
     // V3.82 — دفتر واحد مرتب زمنياً: الأقساط بتواريخ استحقاقها والدفعات بتواريخ سدادها، ومعه الرصيد التراكمي بعد كل سطر
     // (الأقساط − الدفعات حتى ذلك السطر). عند تساوي التاريخ تسبق الدفعةُ القسطَ (كما في كشف المستخدم). بنود الخصم بالأقدمية (items) كما هي.
     var ledRaw = [];
-    receiptsOut.forEach(function(o, i) { o._t = H.receipts[i].t || 0; });
+    receiptsOut.forEach(function(o, i) { o._t = H.receipts[i].t || 0; o.alloc = receiptsAlloc[o.receiptId] || []; });
     receiptsOut = _payMergeHotelParts_(receiptsOut, "receiptId", ["amount"], function(o) { return _payPayerName_(payerMapS, o.linkedAccountPaymentId); }); // V3.92
     receiptsOut.forEach(function(o) { if (o.merged) { var ins = dueByPid[o.paymentId]; o.installmentDue = ins ? fmt(ins.dueT) : ""; o.unassigned = !o.paymentId && !o.multiInstallments; o.orphan = !!o.paymentId && !ins; } });
     items.forEach(function(o, i) { ledRaw.push({ type: "due", t: H.items[i].dueT || 0, seq: i, o: o }); });
@@ -9308,7 +9310,7 @@ function _hotelSchedulesFifo_(allowed, onlyHotel) {
       return row;
     });
     out[hn] = {
-      hotel: hn, items: items, receipts: receiptsOut, ledger: ledger, contracts: contractsOut, warnings: H.warnings, today: fmt(todayT),
+      hotel: hn, items: items, receipts: receiptsOut, receiptsAlloc: receiptsAlloc, ledger: ledger, contracts: contractsOut, warnings: H.warnings, today: fmt(todayT),
       contractsCount: Object.keys(contracts).filter(function(id) { return contracts[id].hotel === hn; }).length,
       receiptsCount: H.receipts.length,
       totalDue: tot.totalDue, totalPaid: totalPaid, balance: r2(tot.totalDue - totalPaid), credit: r2(Math.max(0, totalPaid - tot.totalDue)),
@@ -9341,6 +9343,20 @@ function getHotelPaymentSchedule(hotelName, currentUser) { _apiGuard_();
 // fromIso/toIso (اختياريان) — v3.33: فلتر فترة (خلال فترة / مفتوحة البداية / مفتوحة النهاية)؛ عند التفعيل تُعرض حركات هذه الفترة فقط
 // والإجماليات/الرصيد التراكمي تخصّها هي فقط (بلا رصيد افتتاحي مرحَّل من قبلها) — لتُطابق نفس أسلوب البيان اليومي بالنظام
 // partyType="hotel" — v3.33: كشف حساب فندق (مدين = تعاقداته من Contracts_Master، دائن = سداداته الفعلية من Contract_Payment_Receipts)
+// V4.18 — عدّ عربي سليم للبيانات: غرفة واحدة / غرفتان / 3 غرف / 15 غرفة — ليلة واحدة / ليلتان / 6 ليالي / 14 ليلة
+function _arRm_(n) { n = Math.abs(Math.round(Number(n) || 0)); return n === 1 ? "غرفة واحدة" : n === 2 ? "غرفتان" : n <= 10 ? n + " غرف" : n + " غرفة"; }
+function _arNt_(n) { n = Math.abs(Math.round(Number(n) || 0)); return n === 1 ? "ليلة واحدة" : n === 2 ? "ليلتان" : n <= 10 ? n + " ليالي" : n + " ليلة"; }
+function _arCnt_(n, one, two, few, many) { n = Math.abs(Math.round(Number(n) || 0)); return n === 1 ? one : n === 2 ? two : n <= 10 ? n + " " + few : n + " " + many; }
+// توزيع مبالغ (بالترتيب) على مستحقات (بالترتيب) — يرجّع لكل دفعة قائمة «label» اللي اتخصمت منها
+function _fifoAlloc_(dues, pays) {
+  var out = {}, di = 0, left = dues.length ? dues[0].amount : 0;
+  pays.forEach(function(p) {
+    var amt = p.amount, labs = [];
+    while (amt > 0.005 && di < dues.length) { var use = Math.min(amt, left); if (use > 0.005 && labs.indexOf(dues[di].label) < 0) labs.push(dues[di].label); amt -= use; left -= use; if (left <= 0.005) { di++; left = di < dues.length ? dues[di].amount : 0; } }
+    out[p.id] = labs;
+  });
+  return out;
+}
 function getAccountStatement(partyType, partyKey, currentUser, hotelFilter, fromIso, toIso) { _apiGuard_();
   var _fn="[getAccountStatement]"; _logInfo_(_fn, "START | partyType:"+partyType+", partyKey:"+String(JSON.stringify(partyKey)||"").slice(0,80)+", hotelFilter:"+String(JSON.stringify(hotelFilter)||"").slice(0,80));
   try {
@@ -9379,8 +9395,9 @@ function getAccountStatement(partyType, partyKey, currentUser, hotelFilter, from
         kind: "contract", refId: crow[0], contractId: crow[0],
         sortKey: cKey,
         date: isNaN(sd.getTime()) ? "" : _fmtDate_(sd, tz, "dd/MM/yyyy"),
-        description: "تعاقد #" + crow[0] + " — " + _fmtNum2_(crow[6]) + " غرفة × " + _fmtNum2_((parseFloat(crow[5]) > 0) ? crow[5] : ((isNaN(sd.getTime()) || isNaN(ed.getTime())) ? 0 : Math.round((ed - sd) / 86400000))) + " ليلة × " + _fmtNum2_(crow[7]) + " ر.س/ليلة"
-          + " (" + (isNaN(sd.getTime())?"":_fmtDate_(sd,tz,"dd/MM/yyyy")) + " ← " + (isNaN(ed.getTime())?"":_fmtDate_(ed,tz,"dd/MM/yyyy")) + ")",
+        description: (function() { var nts = (parseFloat(crow[5]) > 0) ? crow[5] : ((isNaN(sd.getTime()) || isNaN(ed.getTime())) ? 0 : Math.round((ed - sd) / 86400000));
+          return "تعاقد " + crow[0] + " (" + (String(crow[14] || "") || "رئيسي") + ") (عدد " + _arRm_(crow[6]) + " × " + _arNt_(nts) + " × " + _fmtNum2_(crow[7]) + " ريال) من " + (isNaN(sd.getTime()) ? "" : _fmtDate_(sd, tz, "dd/MM/yyyy")) + " إلى " + (isNaN(ed.getTime()) ? "" : _fmtDate_(ed, tz, "dd/MM/yyyy")); })(),
+        contractType: String(crow[14] || "") || "رئيسي", rooms: parseFloat(crow[6]) || 0, price: parseFloat(crow[7]) || 0,
         debit: Math.round(val*100)/100, credit: 0
       });
     }
@@ -9412,8 +9429,10 @@ function getAccountStatement(partyType, partyKey, currentUser, hotelFilter, from
       });
     }
 
+    // V4.18 — كل سداد اتخصم من أي قسط (بالأقدم استحقاقاً على مستوى كل تعاقدات الفندق — نفس جدول الاستحقاقات)
+    try { var schH = _hotelSchedulesFifo_(allowedH, partyKey)[partyKey]; if (schH) { var allocH = schH.receiptsAlloc || {}; rowsH.forEach(function(r) { if (r.kind === "receipt" && allocH[r.refId] && allocH[r.refId].length) { r.allocText = "مخصومة من: " + allocH[r.refId].join(" / "); r.description += " — " + r.allocText; } }); } } catch (eAl) { _logError_(_fn + "alloc", eAl); }
     rowsH = _payMergeHotelParts_(rowsH, "refId", ["amount", "credit"], function(o) { return o.kind === "receipt" ? _payPayerName_(payerMapH, o.linkedAccountPaymentId) : ""; }); // V3.92
-    rowsH.forEach(function(r) { if (r.merged) r.description = "🧩 دفعة متعددة الأطراف من " + r.payersText + " — تعاقد #" + r.contractId; });
+    rowsH.forEach(function(r) { if (r.merged) r.description = "🧩 دفعة متعددة الأطراف من " + r.payersText + " — تعاقد #" + r.contractId + (r.allocText ? " — " + r.allocText : ""); });
     // التعاقد يسبق دائماً أول دفعة له (حتى لو سُجّلت الدفعة بتاريخ أقدم من تسجيل التعاقد)؛ والدفعات بترتيب تواريخها
     var firstPay = {};
     rowsH.forEach(function(r){ if (r.kind==="receipt" && r.sortKey && (!firstPay[r.contractId] || r.sortKey < firstPay[r.contractId])) firstPay[r.contractId] = r.sortKey; });
@@ -9469,11 +9488,12 @@ function getAccountStatement(partyType, partyKey, currentUser, hotelFilter, from
       refId: b[0],
       sortKey: isNaN(ci2.getTime()) ? 0 : ci2.getTime(),
       date: isNaN(ci2.getTime()) ? "" : _fmtDate_(ci2, tz, "dd/MM/yyyy"),
-      description: "حجز " + b[0] + " — " + (hn||"")
-        + (partyType==="collection" ? " — العميل: " + (b[2]||"") : " — جهة التحصيل: " + (collMap[b[3]]||b[3]||""))
-        + " — " + (b[5]||0) + " غرفة × " + (b[8]||0) + " ليلة"
-        + " (" + (isNaN(ci2.getTime())?"":_fmtDate_(ci2,tz,"dd/MM/yyyy")) + " ← " + (isNaN(co.getTime())?"":_fmtDate_(co,tz,"dd/MM/yyyy")) + ")"
-        + " — الحالة: " + (b[4]||""),
+      description: "حجز رقم " + b[0] + " (عدد " + _arRm_(b[5]) + " × " + _arNt_(b[8]) + " × " + _fmtNum2_(b[9]) + " ريال) من " + (isNaN(ci2.getTime())?"":_fmtDate_(ci2,tz,"dd/MM/yyyy")) + " إلى " + (isNaN(co.getTime())?"":_fmtDate_(co,tz,"dd/MM/yyyy"))
+        + " — " + (hn||"") + (partyType==="collection" ? " / العميل: " + (b[2]||"") : " / جهة التحصيل: " + (collMap[b[3]]||b[3]||""))
+        + (String(b[4]) && String(b[4]) !== "مؤكد" ? " — الحالة: " + b[4] : ""),
+      hotelName: hn, rooms: parseFloat(b[5]) || 0, nights: parseFloat(b[8]) || 0, price: parseFloat(b[9]) || 0, status: String(b[4] || ""),
+      clientName: String(b[2] || ""), collectionName: String(collMap[b[3]] || b[3] || ""),
+      checkInIso: isNaN(ci2.getTime()) ? "" : _fmtDate_(ci2, tz, "yyyy-MM-dd"), checkOutIso: isNaN(co.getTime()) ? "" : _fmtDate_(co, tz, "yyyy-MM-dd"),
       debit: Math.round(val*100)/100,
       credit: 0
     });
@@ -9516,6 +9536,28 @@ function getAccountStatement(partyType, partyKey, currentUser, hotelFilter, from
     });
   }
 
+  // V4.18 — كل دفعة اتخصمت من أي حجز: الحجوزات بالأقدم استحقاقاً (ميعاد الدفع وإلا يوم الدخول)، والدفعات بتاريخها — على كل التاريخ
+  try {
+    var duesA = [], paysA = [];
+    for (var ia=1; ia<bData.length; ia++) {
+      var ba = bData[ia]; if (!ba[0] || ba[14]===true || String(ba[4])==="ملغي") continue;
+      if (((partyType==="collection") ? String(ba[3]||"").trim() : String(ba[2]||"").trim()) !== partyKey) continue;
+      var hna = hotelMap[ba[1]] || ""; if (allowed && !allowed[hna]) continue; if (hotelFilter && hna !== hotelFilter) continue;
+      var va = parseFloat(ba[10]) || 0; if (!(va > 0)) continue;
+      var pda = (ba[21] !== "" && ba[21] != null) ? (ba[21] instanceof Date ? ba[21] : new Date(ba[21])) : null;
+      var dda = pda && !isNaN(pda.getTime()) ? pda : (ba[6] instanceof Date ? ba[6] : new Date(ba[6]));
+      duesA.push({ t: isNaN(dda.getTime()) ? 0 : dda.getTime(), label: "حجز " + ba[0], amount: va });
+    }
+    for (var ja=1; ja<pData.length; ja++) {
+      var pa = pData[ja]; if (!pa[0] || pa[10]===true || String(pa[1]) !== partyType || String(pa[2]||"").trim() !== partyKey) continue;
+      var pha = String(pa[11]||"").trim(); if (pha && allowed && !allowed[pha]) continue; if (hotelFilter && pha !== hotelFilter) continue;
+      var pta = pa[5] instanceof Date ? pa[5] : new Date(pa[5]);
+      paysA.push({ id: String(pa[0]), t: isNaN(pta.getTime()) ? 0 : pta.getTime(), amount: parseFloat(pa[4]) || 0 });
+    }
+    duesA.sort(function(x, y) { return x.t - y.t; }); paysA.sort(function(x, y) { return x.t - y.t; });
+    var allocA = _fifoAlloc_(duesA, paysA);
+    rows.forEach(function(r) { if (r.kind === "payment" && allocA[r.refId] && allocA[r.refId].length) { r.allocText = "مخصومة من: " + allocA[r.refId].join(" / "); r.description += " — " + r.allocText; } });
+  } catch (eAl2) { _logError_(_fn + "alloc", eAl2); }
   // ترتيب زمني تصاعدي (الحجوزات قبل الدفعات عند تساوي التاريخ) + رصيد تراكمي
   rows.sort(function(a,b){ return (a.sortKey - b.sortKey) || (a.kind==="booking" ? -1 : 1); });
   var running = 0;
