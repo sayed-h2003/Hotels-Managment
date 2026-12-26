@@ -1164,6 +1164,47 @@ tr.dct-sub td:first-child { padding-inline-start:30px; }
 .dct-gb { position:absolute; height:26px; border-radius:8px; background:#1a3d2b; color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; gap:6px; padding:0 8px; white-space:nowrap; overflow:hidden; cursor:pointer; border:0; font-family:inherit; }
 .dct-gb.sub { background:#2f7a55; } .dct-gb.sel { outline:3px solid var(--dgold); }
 .dct-gb .fill { position:absolute; inset-block:0; right:0; background:rgba(255,255,255,.24); } .dct-gb .t { position:relative; } .dct-gb small { font-weight:600; opacity:.9; }
+/* V4.17 — شاشة الحسابات للكمبيوتر (DAC) */
+#dac_root { display:none; --dg:#1a3d2b; --dg2:#24533b; --dgold:#c9a84c; --dline:#e4e0d4; --dsoft:#f6f4ee; --dmut:#6b7466; color:#1a2416; font-size:14px; }
+#Accounts_Screen.dac-on > :not(#dac_root) { display:none !important; }
+#Accounts_Screen.dac-on > #dac_root { display:block; }
+#dac_root button, #dac_root input, #dac_root select { font-family:inherit; }
+#dac_root .dav-seg { display:inline-flex; background:#fff; border:1.5px solid var(--dline); border-radius:11px; padding:2px; }
+#dac_root .dav-seg button { border:0; background:none; border-radius:8px; padding:4px 12px; font-weight:700; font-size:13px; cursor:pointer; min-height:30px; }
+#dac_root .dav-seg button[aria-pressed=true] { background:var(--dg); color:#fff; }
+.dac-age { background:#fff; border:1px solid var(--dline); border-radius:14px; padding:8px 12px; margin-bottom:10px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:13px; }
+.dac-bars { flex:1; min-width:200px; height:14px; display:flex; border-radius:8px; overflow:hidden; background:var(--dsoft); }
+.dac-bars button { border:0; padding:0; cursor:pointer; height:100%; } .dac-bars button[aria-pressed=true] { outline:3px solid var(--dg); outline-offset:-3px; }
+.dac-lg { display:flex; gap:10px; flex-wrap:wrap; } .dac-lg button { border:0; background:none; cursor:pointer; font-size:12.5px; display:inline-flex; align-items:center; gap:5px; padding:2px; color:inherit; }
+.dac-lg i { width:11px; height:11px; border-radius:3px; display:inline-block; }
+.dac-rg { display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; }
+.dac-seg { display:inline-flex; background:#fff; border:1.5px solid var(--dline); border-radius:11px; padding:2px; }
+.dac-seg button { border:0; background:none; border-radius:8px; padding:3px 10px; font-weight:700; font-size:12.5px; cursor:pointer; min-height:28px; }
+.dac-seg button[aria-pressed=true] { background:var(--dg2); color:#fff; }
+.dac-rgf { display:flex; gap:8px; flex-wrap:wrap; } .dac-rgf label { display:flex; align-items:flex-start; gap:5px; font-size:12.5px; font-weight:700; padding-top:8px; }
+.dac-df { display:flex; flex-direction:column; gap:2px; margin-top:-8px; } .dac-df .dbk-date { height:34px; width:178px; } .dac-df .dbk-date input { font-size:13px; direction:ltr; text-align:right; }
+.dac-dh { font-size:11px; color:var(--dmut); white-space:nowrap; min-height:14px; }
+.dac-panel { width:480px; } .dac-wrap.po .dbk-panel { display:flex; }
+@media (max-width:1350px) { .dac-panel { width:420px; } }
+.dac-ptabs { display:flex; gap:2px; padding:10px 14px 0; border-bottom:1px solid var(--dline); flex-wrap:wrap; }
+.dac-ptabs button { border:0; background:none; padding:7px 10px; font-weight:800; font-size:13px; cursor:pointer; color:var(--dmut); border-bottom:3px solid transparent; }
+.dac-ptabs button[aria-selected=true] { color:var(--dg); border-bottom-color:var(--dgold); }
+.dac-led { width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; }
+.dac-led th { background:var(--dsoft); color:var(--dmut); font-weight:800; padding:5px 4px; position:sticky; top:0; }
+.dac-led td { padding:5px 4px; border-bottom:1px solid var(--dline); text-align:center; white-space:nowrap; } .dac-led td.ds { white-space:normal; text-align:right; font-size:11.5px; min-width:150px; }
+.dac-led tr.cr td { background:#f0fdf4; } .dac-led tfoot td { font-weight:800; background:var(--dsoft); }
+.dac-pl { list-style:none; margin:8px 0 0; padding:0; } .dac-pl li { display:flex; gap:8px; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--dline); }
+.dac-inst { display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:8px 10px; border:1px solid var(--dline); border-radius:10px; margin-bottom:6px; font-size:13px; }
+.dac-inst > span { grid-column:1/-1; font-size:12px; color:var(--dmut); } .dac-inst.od { border-color:#fca5a5; background:#fef2f2; } .dac-inst.od > span { color:#b91c1c; font-weight:700; } .dac-inst.ok { opacity:.7; }
+.dac-pay { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 10px; } .dac-pay .dac-dh { white-space:normal; } .dac-pay .dbk-date input { min-width:0; width:100%; } .dac-pay label { min-width:0; display:flex; flex-direction:column; gap:3px; font-size:12.5px; font-weight:800; color:var(--dmut); }
+.dac-pay input:not([type=hidden]):not(.dbk-date input), .dac-pay select { height:36px; border:1.5px solid var(--dline); border-radius:9px; padding:0 8px; font-size:14px; background:#fff; color:#1a2416; }
+.dac-pay .dac-df { margin-top:0; } .dac-pay .dac-df .dbk-date { width:auto; height:36px; } #dacp_amt { font-weight:800; font-size:16px !important; direction:ltr; text-align:right; }
+.dac-up { display:block; border:1.5px dashed var(--dline); border-radius:10px; padding:10px; cursor:pointer; position:relative; font-size:13px; background:var(--dsoft); }
+.dac-up input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.dac-al { list-style:none; padding:0; margin:4px 0 0; font-size:12.5px; } .dac-al li { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px dashed var(--dline); }
+.dac-save { width:100%; height:42px; font-size:15px; }
+.dac-wa { white-space:pre-wrap; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:12px; font-size:13.5px; line-height:1.7; }
+#dac_root .dbk-pb > * + * { margin-top:10px; }
 /* V4.07 — نسك */
 .nm-nag { display:flex; gap:10px; align-items:center; }
 .nm-nag .pp { flex:none; width:58px; height:58px; border-radius:14px; background:var(--nm-nskS); color:var(--nm-nsk); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; font-size:11px; font-weight:700; }
@@ -2139,6 +2180,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
         <div class="user-dropdown-item dbk-ddi" onclick="closeUserDropdown();dbkSetUi(_dbkPref_()==='old'?'new':'old')">🖥 شكل الحجوزات: جديد / قديم</div>
         <div class="user-dropdown-item dbk-ddi" onclick="closeUserDropdown();davSetUi(_davPref_()==='old'?'new':'old')">🗓 شكل التوافر: جديد / قديم</div>
         <div class="user-dropdown-item dbk-ddi" onclick="closeUserDropdown();dctSetUi(_dctPref_()==='old'?'new':'old')">📄 شكل التعاقدات: جديد / قديم</div>
+        <div class="user-dropdown-item dbk-ddi" onclick="closeUserDropdown();dacSetUi(_dacPref_()==='old'?'new':'old')">💰 شكل الحسابات: جديد / قديم</div>
         <div class="user-dropdown-item" onclick="openChangePasswordModal();closeUserDropdown()">🔑 تغيير كلمة المرور</div>
         <div class="user-dropdown-item" onclick="testBrowserNotification();closeUserDropdown()">🔔 اختبار إشعارات المتصفح</div>
         <div class="user-dropdown-item" onclick="closeUserDropdown();logoutAllMyDevices()">📵 خروج من كل أجهزتي</div>
@@ -2585,7 +2627,9 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
 
     <!-- شاشة الحسابات (جهات التحصيل / العملاء) — كل المبالغ بالريال السعودي -->
     <div id="Accounts_Screen" class="screen">
+      <div id="dac_root"></div>
       <div class="avail-toolbar" style="flex-wrap:wrap;">
+        <button class="btn-secondary" id="dac_back_new" type="button" style="display:none;" onclick="dacSetUi('new')">✨ الشكل الجديد</button>
         <div style="display:flex;gap:0;border:1px solid var(--clr-border);border-radius:var(--radius-sm);overflow:hidden;">
           <button class="btn-secondary" id="acc_tab_collection" style="border:none;border-radius:0;background:var(--clr-primary-dark);color:#fff;font-weight:800;" onclick="accSwitchTab('collection')">🏦 حسب جهة التحصيل</button>
           <button class="btn-secondary" id="acc_tab_client" style="border:none;border-radius:0;" onclick="accSwitchTab('client')">👤 حسب العميل</button>
@@ -8080,6 +8124,7 @@ function dctAct(a, id) {
   if (a === 'av') return _dctGoAv_(c.hotelName, r.st === 's' ? r.from : _nmToday_());
   if (a === 'bk') { try { _dbkClearF_(); DBK.h = c.hotelName; } catch (e) {} switchScreen('Bookings_Screen'); setTimeout(function() { try { if (DBK.on) _dbkRender_(); } catch (e) {} }, 50); return; }
   if (a === 'pay') {
+    if (_dacWanted_()) { DAC.tab = 'hotel'; DAC.s = ''; DAC.q = ''; DAC.sel = String(c.hotelName); DAC.ptab = 'i'; DAC.st = null; switchScreen('Accounts_Screen'); var n2 = 0, t2 = setInterval(function() { n2++; if ((DAC.data.hotel || []).some(function(x) { return String(x.partyKey) === String(c.hotelName); })) { clearInterval(t2); _dacOpen_(c.hotelName, 'i'); } else if (n2 > 40) clearInterval(t2); }, 150); return; } // V4.17
     _accPartyType = 'hotel'; switchScreen('Accounts_Screen'); try { accSwitchTab('hotel'); } catch (e) {}
     var n = 0, t = setInterval(function() { n++; var ok = (_accSummaryData || []).some(function(x) { return String(x.partyKey) === String(c.hotelName); }); if (ok) { clearInterval(t); openAccountStatementModal(c.hotelName); } else if (n > 40) clearInterval(t); }, 150);
   }
@@ -8119,6 +8164,339 @@ document.addEventListener('keydown', function(e) {
   if (!DCT.on) return; var s = document.getElementById('Contracts_Screen'); if (!s || !s.classList.contains('active-screen') || document.querySelector('.modal-overlay.open')) return;
   if (e.key === 'Escape' && DCT.sel) { DCT.sel = null; _dctRender_(); }
   if (e.key === 'Enter' && e.target.matches && e.target.matches('#dct_root tr.dbk-r[data-dctid]')) { DCT.sel = e.target.dataset.dctid; _dctRender_(); }
+});
+// ═══════════════════════════════════════════════════════════════
+// V4.17 — شاشة الحسابات للكمبيوتر بالتصميم الجديد (DAC): جهات التحصيل / العملاء / الفنادق، أرقام تفلتر، أعمار الديون،
+// كشف الحساب جنب الجدول (الحركة / الأقساط / دفعة / الإيصالات / تذكير واتساب)، وفلتر تاريخ سريع للشاشة وفلتر منفصل للكشف.
+// نفس نداءات الخادم القديمة (الفنادق المسموحة والصلاحيات من الخادم)، وحسابات الفنادق لمن له صلاحية المالية بس.
+// ═══════════════════════════════════════════════════════════════
+var DAC = { tab: 'collection', q: '', s: '', so: 'b', hotel: '', hotels: null, f: { q: 'all', from: '', to: '' }, data: {}, key: 0, err: '', sel: null, ptab: 'l', st: null, sch: null, pay: null, on: false };
+function _dacPref_() { try { return localStorage.getItem('ha_dac_ui') || 'new'; } catch (e) { return 'new'; } }
+function dacSetUi(v) {
+  try { localStorage.setItem('ha_dac_ui', v); } catch (e) {}
+  _dacSync_(true); if (v === 'old') { try { loadAccountsSummary(); } catch (e) {} }
+  showToast(v === 'old' ? 'اتفتح الشكل القديم للحسابات. ترجع للجديد من زرار «✨ الشكل الجديد» أو من قايمة اسمك.' : 'اتفتح الشكل الجديد للحسابات.', 'info');
+}
+function _dacWanted_() { return _dacPref_() !== 'old' && !(typeof _mIsOn === 'function' && _mIsOn()) && !(typeof nmActive === 'function' && nmActive()); }
+function _dacSync_(load) {
+  var scr = document.getElementById('Accounts_Screen'); if (!scr) return;
+  var on = _dacWanted_(); DAC.on = on; scr.classList.toggle('dac-on', on);
+  var back = document.getElementById('dac_back_new'); if (back) back.style.display = (!on && _dacPref_() === 'old' && !(typeof _mIsOn === 'function' && _mIsOn())) ? '' : 'none';
+  if (!on) return;
+  if (DAC.tab === 'hotel' && !_bkCanViewFinance()) DAC.tab = 'collection';
+  var root = document.getElementById('dac_root'); if (root && !root.firstChild) root.innerHTML = _dacShell_();
+  if (!DAC.hotels) { DAC.hotels = []; google.script.run.withSuccessHandler(function(n) { DAC.hotels = n || []; _dacRender_(); }).withFailureHandler(function() {}).getDistinctHotelNames(sessionUser.username); }
+  if (load) _dacLoad(); else _dacRender_();
+}
+// ── حقل تاريخ: أرقام لاتيني dd/mm/yyyy + زرار تقويم، وتحته الميلادي بالأيام والهجري ──
+function _dfField_(id, iso, ph) {
+  return '<div class="dac-df"><span class="dbk-date"><input id="' + id + '_disp" placeholder="' + (ph || 'dd/mm/yyyy') + '" maxlength="10" inputmode="numeric" autocomplete="off" value="' + (iso ? iso.split('-').reverse().join('/') : '') + '" oninput="_dfTyped_(this,\'' + id + '\')" onblur="_dfBlur_(this,\'' + id + '\')" aria-label="' + (ph || 'تاريخ') + '">'
+    + '<input type="hidden" id="' + id + '" value="' + (iso || '') + '"><button type="button" onclick="openDatePicker(\'' + id + '\')" aria-label="تقويم">📅</button>' + (iso ? '<button type="button" onclick="_dfSet_(\'' + id + '\',\'\')" aria-label="مسح">✕</button>' : '') + '</span>'
+    + '<small class="dac-dh" id="' + id + '_h">' + _dfHint_(iso) + '</small></div>';
+}
+function _dfHint_(iso) { return iso ? _davWd_(iso) + ' ' + iso.split('-').reverse().join('/') + ' · ' + _nmHf_(iso) : '&nbsp;'; }
+function _dfIso_(dmy) { var m = String(dmy || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!m) return ''; var d = new Date(+m[3], +m[2] - 1, +m[1]); if (d.getDate() !== +m[1] || d.getMonth() !== +m[2] - 1) return ''; return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); }
+function _dfSet_(id, iso) { var h = document.getElementById(id); if (!h || h.value === (iso || '')) return; h.value = iso || ''; h.dispatchEvent(new Event('change', { bubbles: true })); }
+function _dfTyped_(el, id) {
+  var v = el.value.replace(/[^0-9\/]/g, ''); if (/^\d{3,}$/.test(v)) v = v.slice(0, 2) + '/' + v.slice(2); var p = v.split('/'); if (p.length === 2 && p[1].length > 2) v = p[0] + '/' + p[1].slice(0, 2) + '/' + p[1].slice(2);
+  el.value = v.slice(0, 10); var iso = _dfIso_(el.value); var hn = document.getElementById(id + '_h'); if (hn) hn.innerHTML = _dfHint_(iso);
+  if (iso) _dfSet_(id, iso);
+}
+function _dfBlur_(el, id) {
+  var v = el.value.trim(); if (!v) { if (document.getElementById(id).value) _dfSet_(id, ''); return; }
+  var p = v.split('/'); if (p.length >= 2) { var y = p[2] || String(new Date().getFullYear()); if (y.length === 2) y = '20' + y; var iso = _dfIso_(('0' + p[0]).slice(-2) + '/' + ('0' + p[1]).slice(-2) + '/' + y);
+    if (iso) { el.value = iso.split('-').reverse().join('/'); _dfSet_(id, iso); return; } }
+  showToast('اكتب التاريخ كده: يوم/شهر/سنة (مثال 05/01/2027).', 'warning');
+}
+// فلتر الفترة السريع: كل الفترات / حتى النهارده / الشهر ده / فترة (البداية أو النهاية ممكن تبقى مفتوحة)
+function _dacRange_(f) {
+  var T = _nmToday_();
+  if (f.q === 'today') return { from: '', to: T };
+  if (f.q === 'month') return { from: T.slice(0, 8) + '01', to: T };
+  if (f.q === 'custom') return { from: f.from || '', to: f.to || '' };
+  return { from: '', to: '' };
+}
+function _dacRangeBar_(f, pre) {
+  var Q = [['all', 'كل الفترات'], ['today', 'حتى النهارده'], ['month', 'الشهر ده'], ['custom', 'فترة…']];
+  return '<div class="dac-rg"><div class="dac-seg">' + Q.map(function(q) { return '<button type="button" data-dacq="' + pre + '|' + q[0] + '" aria-pressed="' + (f.q === q[0]) + '">' + q[1] + '</button>'; }).join('') + '</div>'
+    + (f.q === 'custom' ? '<div class="dac-rgf"><label>من' + _dfField_(pre + '_from', f.from, 'من البداية') + '</label><label>لـ' + _dfField_(pre + '_to', f.to, 'لحد دلوقتي') + '</label></div>' : '') + '</div>';
+}
+function _dacRangeTxt_(f) { var r = _dacRange_(f); if (!r.from && !r.to) return ''; return (r.from ? 'من ' + r.from.split('-').reverse().join('/') : 'من البداية') + ' ' + (r.to ? 'لحد ' + r.to.split('-').reverse().join('/') : 'لحد دلوقتي'); }
+function _dacShell_() {
+  return '<div class="dbk-top"><div class="dbk-ttl"><h2>الحسابات</h2><div class="dbk-sm" id="dac_sub"></div></div>'
+    + '<div class="dav-seg dac-tabs" id="dac_tabs"></div><div class="dbk-sp"></div>'
+    + '<button type="button" class="dbk-btn" data-dacx="old">الشكل القديم</button><button type="button" class="dbk-btn" data-dacx="print">🖨 طباعة</button><button type="button" class="dbk-btn" data-dacx="xls">📗 Excel</button><button type="button" class="dbk-btn" data-dacx="refresh" aria-label="تحديث">🔄</button></div>'
+    + '<div class="dbk-kpis" id="dac_kpis"></div><div class="dac-age" id="dac_age"></div>'
+    + '<div class="dbk-bar"><label class="dbk-search"><span aria-hidden="true">🔍</span><input id="dac_q" placeholder="ابحث بالاسم" aria-label="بحث في الحسابات"></label>'
+    + '<select id="dac_h" class="dct-sel" aria-label="الفندق"></select><div id="dac_rg"></div><div class="dbk-pills" id="dac_pills"></div><div class="dbk-sp"></div>'
+    + '<label class="dbk-sm">الترتيب <select id="dac_so" class="dct-sel"><option value="b">الأعلى رصيد</option><option value="o">الأقدم تأخير</option><option value="n">الاسم</option></select></label></div>'
+    + '<div class="dbk-wrap dac-wrap" id="dac_wrap"><div class="dbk-tw" id="dac_tw"></div><aside class="dbk-panel dac-panel" id="dac_panel" aria-label="كشف الحساب"></aside></div>';
+}
+function _dacLoad() {
+  var k = ++DAC.key, tab = DAC.tab, r = _dacRange_(DAC.f); DAC.err = ''; _dacRender_();
+  google.script.run.withSuccessHandler(function(d) { if (k !== DAC.key) return; DAC.data[tab] = d || []; _dacRender_(); if (DAC.sel) _dacStLoad(); })
+    .withFailureHandler(function(e) { if (k !== DAC.key) return; DAC.err = (e && e.message) || String(e); _dacRender_(); })
+    .getAccountsSummary(tab, sessionUser.username, tab === 'hotel' ? '' : DAC.hotel, r.from, r.to);
+}
+var _dacN_ = function(v) { return Math.round(Number(v) || 0).toLocaleString('en-US'); };
+var _dacE_ = function(s) { return escapeHtml(String(s == null ? '' : s)); };
+var _dacA_ = function(s) { return escapeHtmlAttr(String(s == null ? '' : s)); };
+function _dacSt_(p) {
+  if (p.balance < -0.004) return ['دائن', 'n']; if (p.balance <= 0.004) return ['مسدَّد', 'ok'];
+  if (p.age && p.age.oldest > 0) return ['متأخر ' + p.age.oldest + ' يوم', 'x']; if (p.totalPaid > 0.004) return ['جزئي', 'w']; return ['عليه', 'i'];
+}
+var DAC_SL = { bal: 'عليهم رصيد', paid: 'مسدَّدين', od: 'متأخرين', soon: 'مستحق خلال 30 يوم', f: 'لسه ما جاش ميعاده', a: 'متأخر أقل من 30 يوم', b: 'متأخر 30–60 يوم', c: 'متأخر أكتر من 60 يوم' };
+function _dacMatch_(p, s) {
+  var a = p.age || {};
+  return !s || (s === 'bal' ? p.balance > 0.004 : s === 'paid' ? p.balance <= 0.004 : s === 'od' ? a.oldest > 0 : s === 'soon' ? a.soon > 0.004 : a[s] > 0.004);
+}
+function _dacList_() {
+  var L = (DAC.data[DAC.tab] || []).filter(function(p) { return (!DAC.q || String(p.partyName).toLowerCase().indexOf(DAC.q.toLowerCase()) > -1) && _dacMatch_(p, DAC.s); });
+  var od = function(p) { return p.age ? p.age.oldest : 0; };
+  return L.sort({ b: function(a, b) { return b.balance - a.balance; }, o: function(a, b) { return od(b) - od(a) || b.balance - a.balance; }, n: function(a, b) { return String(a.partyName).localeCompare(String(b.partyName), 'ar'); } }[DAC.so]);
+}
+function _dacRender_() {
+  if (!DAC.on) return; var tw = document.getElementById('dac_tw'); if (!tw) return;
+  var T = _nmToday_(), fin = _bkCanViewFinance(), L0 = DAC.data[DAC.tab];
+  document.getElementById('dac_sub').textContent = _davWd_(T) + ' ' + T.split('-').reverse().join('/') + ' · ' + _nmHf_(T);
+  var tabs = [['collection', '🏦 جهات التحصيل'], ['client', '👤 العملاء']].concat(fin ? [['hotel', '🏨 الفنادق']] : []);
+  document.getElementById('dac_tabs').innerHTML = tabs.map(function(t) { return '<button type="button" data-dact="' + t[0] + '" aria-pressed="' + (DAC.tab === t[0]) + '">' + t[1] + '</button>'; }).join('');
+  var hs = document.getElementById('dac_h'); hs.style.display = DAC.tab === 'hotel' || !(DAC.hotels && DAC.hotels.length > 1) ? 'none' : '';
+  hs.innerHTML = '<option value="">كل الفنادق</option>' + (DAC.hotels || []).map(function(h) { return '<option value="' + _dacA_(h) + '"' + (DAC.hotel === h ? ' selected' : '') + '>' + _dacE_(h) + '</option>'; }).join('');
+  var rg = document.getElementById('dac_rg'), rgh = _dacRangeBar_(DAC.f, 'dacf'); if (rg._h !== rgh && !rg.contains(document.activeElement)) { rg.innerHTML = rgh; rg._h = rgh; }
+  var so = document.getElementById('dac_so'); if (so.value !== DAC.so) so.value = DAC.so;
+  var L = L0 || [], ranged = !!_dacRangeTxt_(DAC.f), sum = function(f) { var t = 0; L.forEach(function(p) { t += f(p) || 0; }); return t; };
+  var due = sum(function(p) { return p.totalDue; }), paid = sum(function(p) { return p.totalPaid; }), bal = sum(function(p) { return Math.max(0, p.balance); });
+  var od = sum(function(p) { return p.age ? p.age.a + p.age.b + p.age.c : 0; }), soon = sum(function(p) { return p.age ? p.age.soon : 0; }), hasAge = L.some(function(p) { return !!p.age; });
+  var K = [['bal', '💳', 'الرصيد المستحق', _dacN_(bal), ''], ['paid', '✅', 'المسدَّد', _dacN_(paid), ''], ['', '📊', 'نسبة التحصيل', (due > 0 ? Math.round(paid * 100 / due) : 0) + '%', ''],
+    ['od', '⏰', 'متأخر', hasAge ? _dacN_(od) : '—', 'bad'], ['soon', '📆', 'مستحق خلال 30 يوم', hasAge ? _dacN_(soon) : '—', 'warn']];
+  document.getElementById('dac_kpis').innerHTML = K.map(function(k) { return '<button type="button" class="dbk-kpi ' + k[4] + '"' + (k[0] ? ' data-dacs="' + k[0] + '"' : ' tabindex="-1"') + ' aria-pressed="' + (!!k[0] && DAC.s === k[0]) + '"><span class="ic" aria-hidden="true">' + k[1] + '</span><span><b>' + k[3] + '</b><small>' + k[2] + '</small></span></button>'; }).join('');
+  // أعمار الديون
+  var ag = document.getElementById('dac_age');
+  if (!hasAge) ag.innerHTML = '<b>أعمار الديون</b><span class="dbk-sm">' + (ranged ? 'بتظهر من غير فلتر فترة (محتاجة كل التاريخ علشان الخصم بالأقدم).' : L0 ? 'مفيش ديون.' : '…') + '</span>';
+  else {
+    var B = { f: 0, a: 0, b: 0, c: 0 }; L.forEach(function(p) { if (p.age) for (var k in B) B[k] += p.age[k] || 0; });
+    var tot = B.f + B.a + B.b + B.c, col = { f: '#c7d2fe', a: '#f5d48a', b: '#f59e0b', c: '#b91c1c' }, lab = { f: 'لسه ما جاش ميعاده', a: 'متأخر أقل من 30 يوم', b: '30–60 يوم', c: 'أكتر من 60 يوم' };
+    ag.innerHTML = '<b>أعمار الديون</b><div class="dac-bars">' + (tot > 0 ? Object.keys(B).map(function(k) { return B[k] > 0.004 ? '<button type="button" data-dacs="' + k + '" aria-pressed="' + (DAC.s === k) + '" title="' + lab[k] + ': ' + _dacN_(B[k]) + '" style="width:' + (B[k] * 100 / tot) + '%;background:' + col[k] + '"></button>' : ''; }).join('') : '') + '</div>'
+      + '<div class="dac-lg">' + Object.keys(B).map(function(k) { return '<button type="button" data-dacs="' + k + '"><i style="background:' + col[k] + '"></i>' + lab[k] + ' <b>' + _dacN_(B[k]) + '</b></button>'; }).join('') + '</div>';
+  }
+  document.getElementById('dac_pills').innerHTML = DAC.s ? '<span class="dbk-pill">' + DAC_SL[DAC.s] + '<button type="button" data-dacs="' + DAC.s + '" aria-label="شيل الفلتر">✕</button></span>' : '';
+  if (DAC.err) { tw.innerHTML = '<div class="dbk-empty" style="color:#b91c1c">' + _dacE_(DAC.err) + '</div>'; _dacPanel_(); return; }
+  if (!L0) { tw.innerHTML = '<div class="dbk-empty">جاري التحميل…</div>'; _dacPanel_(); return; }
+  var LL = _dacList_(), lb = { collection: 'جهة التحصيل', client: 'العميل', hotel: 'الفندق' }[DAC.tab], canPay = _dacCanPay_();
+  var h = '<div class="dbk-tsc"><table class="dbk-t"><thead><tr><th>' + lb + '</th><th>' + (DAC.tab === 'hotel' ? 'التعاقدات' : 'الحجوزات') + '</th><th>المستحق</th><th>المسدَّد</th><th>التحصيل</th><th>الرصيد</th><th>الحالة</th><th></th></tr></thead><tbody>';
+  if (!LL.length) h += '<tr><td colspan="8" class="dbk-empty">مفيش نتايج.</td></tr>';
+  LL.forEach(function(p) {
+    var s = _dacSt_(p), pc = p.totalDue > 0 ? Math.min(100, Math.round(p.totalPaid * 100 / p.totalDue)) : (p.totalPaid > 0 ? 100 : 0), k = _dacA_(p.partyKey);
+    h += '<tr class="dbk-r' + (DAC.sel === String(p.partyKey) ? ' sel' : '') + '" tabindex="0" data-dacid="' + k + '"><td><span class="dbk-nm">' + _dacE_(p.partyName) + '</span></td><td>' + (p.bookingsCount || 0) + '</td>'
+      + '<td class="dbk-money">' + _dacN_(p.totalDue) + '</td><td class="dbk-money dct-g">' + _dacN_(p.totalPaid) + '</td>'
+      + '<td><div class="dct-ub"><div class="dct-tr"><i class="g" style="width:' + pc + '%"></i></div><b>' + pc + '%</b></div></td>'
+      + '<td><b class="' + (p.balance > 0.004 ? 'dbk-ov' : 'dct-g') + '">' + _dacN_(p.balance) + '</b></td><td><span class="dbk-st ' + s[1] + '">' + s[0] + '</span></td>'
+      + '<td><div class="dbk-acts">' + (canPay ? '<button type="button" class="dbk-ab" data-dacp="' + k + '" title="دفعة" aria-label="دفعة">＋</button>' : '') + '<button type="button" class="dbk-ab" data-dacid="' + k + '" title="كشف الحساب" aria-label="كشف الحساب">📑</button>'
+      + (DAC.tab !== 'hotel' ? '<button type="button" class="dbk-ab" data-dacw="' + k + '" title="تذكير واتساب" aria-label="تذكير واتساب">💬</button>' : '') + '</div></td></tr>';
+  });
+  var d2 = 0, p2 = 0; LL.forEach(function(p) { d2 += p.totalDue; p2 += p.totalPaid; });
+  tw.innerHTML = h + '</tbody></table></div><div class="dbk-foot"><span><b>' + LL.length + '</b> ' + lb + '</span><span>المستحق <b>' + _dacN_(d2) + '</b></span><span>المسدَّد <b class="dct-g">' + _dacN_(p2) + '</b></span><span>الرصيد <b class="dbk-ov">' + _dacN_(d2 - p2) + '</b> ر.س</span>' + (ranged ? '<span class="dbk-sm">📅 ' + _dacRangeTxt_(DAC.f) + '</span>' : '') + '</div>';
+  _dacPanel_();
+}
+function _dacCanPay_() { return DAC.tab === 'hotel' ? _bkCanViewFinance() : _accCan('canAdd'); }
+function _dacParty_() { return (DAC.data[DAC.tab] || []).filter(function(p) { return String(p.partyKey) === DAC.sel; })[0] || null; }
+// ── كشف الحساب (بفلتر فترة منفصل عن الشاشة) ──
+function _dacOpen_(key, ptab) {
+  DAC.sel = String(key); DAC.ptab = ptab || 'l';
+  DAC.st = { key: '', data: null, err: '', f: { q: DAC.f.q, from: DAC.f.q === 'custom' ? DAC.f.from : '', to: DAC.f.q === 'custom' ? DAC.f.to : '' }, kind: 'all' }; DAC.sch = null; DAC.pay = null;
+  _dacRender_(); _dacStLoad();
+}
+function _dacStLoad() {
+  var S = DAC.st, p = _dacParty_(); if (!S || !p) return; var r = _dacRange_(S.f), k = [DAC.tab, p.partyKey, r.from, r.to, Date.now()].join('|'); S.key = k; S.data = null; S.err = ''; _dacPanel_();
+  google.script.run.withSuccessHandler(function(d) { if (DAC.st !== S || S.key !== k) return; S.data = d; _dacPanel_(); })
+    .withFailureHandler(function(e) { if (DAC.st !== S || S.key !== k) return; S.err = (e && e.message) || String(e); _dacPanel_(); })
+    .getAccountStatement(DAC.tab, p.partyKey, sessionUser.username, DAC.tab === 'hotel' ? '' : DAC.hotel, r.from, r.to);
+  if (DAC.tab === 'hotel') _dacSchLoad();
+}
+function _dacSchLoad() {
+  var p = _dacParty_(); if (!p) return; var key = p.partyKey; DAC.sch = { busy: 1, key: key };
+  google.script.run.withSuccessHandler(function(d) { if (!DAC.sch || DAC.sch.key !== key) return; DAC.sch = d || { items: [] }; DAC.sch.key = key; _dacPanel_(); })
+    .withFailureHandler(function(e) { if (!DAC.sch || DAC.sch.key !== key) return; DAC.sch = { err: (e && e.message) || String(e), key: key }; _dacPanel_(); }).getHotelPaymentSchedule(key, sessionUser.username);
+}
+// المفتوح على كل حجز بالأقدم الأول (للمتابعة والتذكير ومعاينة توزيع الدفعة)
+function _dacOpenItems_() {
+  var S = DAC.st; if (!S || !S.data) return null; var rows = S.data.rows || [], paid = 0, deb = [];
+  rows.forEach(function(r) { if (r.credit > 0) paid += r.credit; if (r.debit > 0 && r.kind !== 'opening') deb.push({ id: r.refId, ds: r.description, date: r.date, v: r.debit }); });
+  return deb.map(function(b) { var u = Math.min(paid, b.v); paid -= u; return { id: b.id, ds: b.ds, date: b.date, rem: Math.round((b.v - u) * 100) / 100 }; }).filter(function(b) { return b.rem > 0.004; });
+}
+function _dacPanel_() {
+  var wrap = document.getElementById('dac_wrap'), el = document.getElementById('dac_panel'); if (!wrap || !el) return;
+  var p = DAC.sel ? _dacParty_() : null; wrap.classList.toggle('po', !!p); if (!p) { el.innerHTML = ''; return; }
+  var s = _dacSt_(p), S = DAC.st || {}, isH = DAC.tab === 'hotel', canPay = _dacCanPay_();
+  var tabs = [['l', 'الحركة']].concat(isH ? [['i', 'الأقساط']] : []).concat(canPay ? [['p', '＋ دفعة']] : []).concat([['r', 'الإيصالات']]).concat(!isH ? [['w', '💬 تذكير']] : []);
+  if (!tabs.some(function(t) { return t[0] === DAC.ptab; })) DAC.ptab = 'l';
+  var body = '';
+  if (DAC.ptab === 'l' || DAC.ptab === 'r') {
+    body = _dacRangeBar_(S.f, 'dacs');
+    if (S.err) body += '<div class="dbk-empty" style="color:#b91c1c">' + _dacE_(S.err) + '</div>';
+    else if (!S.data) body += '<div class="dbk-empty">جاري تحميل الكشف…</div>';
+    else if (DAC.ptab === 'l') {
+      var rows = S.data.rows || [];
+      body += '<table class="dac-led"><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>' + (rows.length ? rows.map(function(r) {
+        return '<tr' + (r.credit > 0 ? ' class="cr"' : '') + '><td>' + _dacE_(r.date) + '</td><td class="ds">' + _dacE_(r.description) + '</td><td>' + (r.debit ? _dacN_(r.debit) : '') + '</td><td class="dct-g">' + (r.credit ? _dacN_(r.credit) : '') + '</td><td><b>' + _dacN_(r.runningBalance) + '</b></td></tr>'; }).join('') : '<tr><td colspan="5" class="dbk-empty">مفيش حركة في الفترة دي.</td></tr>')
+        + '</tbody><tfoot><tr><td colspan="2">الإجمالي' + (_dacRangeTxt_(S.f) ? ' · ' + _dacRangeTxt_(S.f) : '') + '</td><td>' + _dacN_(S.data.totalDue) + '</td><td class="dct-g">' + _dacN_(S.data.totalPaid) + '</td><td><b>' + _dacN_(S.data.balance) + '</b></td></tr></tfoot></table>';
+    } else {
+      var pays = (S.data.rows || []).filter(function(r) { return r.credit > 0; });
+      body += pays.length ? '<ul class="dac-pl">' + pays.map(function(r) { var kind = r.kind === 'receipt' ? 'receipt' : 'account', id = r.refId;
+        return '<li><div><b>' + _dacN_(r.credit) + ' ر.س</b> <span class="dbk-sm">· ' + _dacE_(r.date) + '</span><div class="dbk-sm">' + _dacE_(r.description) + '</div></div><button type="button" class="dbk-btn" data-dacatt="' + kind + '|' + _dacA_(id) + '">📎 ' + (r.attCount ? r.attCount + ' إيصال' : 'إيصال') + '</button></li>'; }).join('') + '</ul>' : '<div class="dbk-empty">مفيش دفعات في الفترة دي.</div>';
+    }
+  } else if (DAC.ptab === 'i') {
+    var D = DAC.sch;
+    body = !D || D.busy ? '<div class="dbk-empty">جاري تحميل الأقساط…</div>' : D.err ? '<div class="dbk-empty" style="color:#b91c1c">' + _dacE_(D.err) + '</div>' : (D.items || []).length ? (D.items || []).map(function(it) {
+      var cls = it.remaining <= 0.004 ? 'ok' : it.overdue ? 'od' : '';
+      return '<div class="dac-inst ' + cls + '"><div><b>' + _dacE_(it.contractLabel) + '</b><div class="dbk-sm">' + (it.kind === 'installment' ? 'قسط' : 'غير مجدول') + ' · ' + _dacE_(it.dueDate) + '</div></div><b>' + _dacN_(it.amount) + '</b><span>' + (it.remaining <= 0.004 ? '✅ اتدفع' : it.overdue ? '⚠️ متأخر ' + it.overdueDays + ' يوم · باقي ' + _dacN_(it.remaining) : 'باقي ' + _dacN_(it.remaining)) + '</span></div>'; }).join('') : '<div class="dbk-empty">مفيش أقساط.</div>';
+  } else if (DAC.ptab === 'p') body = _dacPayForm_(p);
+  else if (DAC.ptab === 'w') {
+    var items = _dacOpenItems_();
+    if (!items) { body = '<div class="dbk-empty">جاري التحميل…</div>'; if (!S.data && !S.key) _dacStLoad(); }
+    else { var t = _dacWaText_(p, items); body = '<div class="dac-wa" id="dac_wa_t">' + _dacE_(t) + '</div><div class="dbk-pa" style="padding:8px 0 0;border:0"><button type="button" class="dbk-btn" data-dacx="wacopy">📋 نسخ</button><button type="button" class="dbk-btn pri" data-dacx="waopen">💬 افتح واتساب</button></div>'; }
+  }
+  var ae = document.activeElement, fid = ae && el.contains(ae) && ae.id && ae.tagName === 'INPUT' && ae.type !== 'file' ? ae.id : '', sel = fid ? [ae.selectionStart, ae.selectionEnd] : null; // ما نكسرش الكتابة
+  el.innerHTML = '<div class="dbk-ph"><button type="button" class="dbk-x" data-dacx="pclose" aria-label="قفل">✕</button><small>كشف حساب · ' + { collection: 'جهة تحصيل', client: 'عميل', hotel: 'فندق' }[DAC.tab] + '</small><h3>' + _dacE_(p.partyName) + '</h3><span class="dbk-st ' + s[1] + '">' + s[0] + '</span></div>'
+    + '<div class="dbk-box dct-big" style="margin:10px 14px 0"><div><small>المستحق</small><b>' + _dacN_(p.totalDue) + '</b></div><div><small>المسدَّد</small><b class="dct-g">' + _dacN_(p.totalPaid) + '</b></div><div><small>الرصيد</small><b class="' + (p.balance > 0.004 ? 'dbk-ov' : 'dct-g') + '">' + _dacN_(p.balance) + '</b></div></div>'
+    + '<div class="dac-ptabs" role="tablist">' + tabs.map(function(t) { return '<button type="button" role="tab" aria-selected="' + (DAC.ptab === t[0]) + '" data-dacpt="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'
+    + '<div class="dbk-pb">' + body + '</div>'
+    + '<div class="dbk-pa"><button type="button" class="dbk-btn" data-dacx="stprint">🖨 طباعة الكشف</button><button type="button" class="dbk-btn" data-dacx="stfull">📑 الكشف الكامل (تعديل/حذف)</button></div>';
+  if (fid) { var n = document.getElementById(fid); if (n) { n.focus(); try { n.setSelectionRange(sel[0], sel[1]); } catch (eS) {} } }
+}
+function _dacWaText_(p, items) {
+  return 'السلام عليكم ' + p.partyName + '\nرصيدكم المستحق: ' + _dacN_(p.balance) + ' ر.س\n' + items.map(function(b) { return '• ' + b.ds.split(' — ').slice(0, 2).join(' — ') + ' — باقي ' + _dacN_(b.rem); }).join('\n') + '\nشكراً لكم — شركة منف للسياحة الدولية';
+}
+// ── دفعة من اللوحة ──
+function _dacPayInit_() {
+  if (DAC.pay) return DAC.pay;
+  DAC.pay = { amount: '', date: _nmToday_(), method: _NM_PMETH[0], notes: '', hotel: DAC.hotel || '', file: null, contractId: '', paymentId: '', statement: '', saving: false };
+  if (!DAC.st || !DAC.st.data) _dacStLoad();
+  if (DAC.tab === 'hotel' && !DAC.sch) _dacSchLoad();
+  return DAC.pay;
+}
+function _dacPayForm_(p) {
+  var P = _dacPayInit_(), isH = DAC.tab === 'hotel', amt = parseFloat(String(P.amount).replace(/,/g, '')) || 0, h = '';
+  h += '<div class="dac-pay"><label>المبلغ (ر.س)<input id="dacp_amt" inputmode="decimal" autocomplete="off" value="' + _dacA_(P.amount) + '" placeholder="0"></label><label>التاريخ' + _dfField_('dacp_date', P.date) + '</label>';
+  if (!isH) {
+    h += '<label>الطريقة<select id="dacp_m">' + _NM_PMETH.map(function(m) { return '<option' + (P.method === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>'
+      + '<label>الفندق (اختياري)<select id="dacp_h"><option value="">—</option>' + (DAC.hotels || []).map(function(x) { return '<option value="' + _dacA_(x) + '"' + (P.hotel === x ? ' selected' : '') + '>' + _dacE_(x) + '</option>'; }).join('') + '</select></label>';
+  } else {
+    var D = DAC.sch, cs = D && D.contracts || [], its = D && D.items ? D.items.filter(function(it) { return it.paymentId && String(it.contractId) === String(P.contractId) && it.remaining > 0.004; }) : [];
+    if (!P.contractId && cs.length) P.contractId = String(cs[0].contractId);
+    h += '<label>التعاقد<select id="dacp_c">' + cs.map(function(c) { return '<option value="' + _dacA_(c.contractId) + '"' + (String(P.contractId) === String(c.contractId) ? ' selected' : '') + '>' + _dacE_(c.label) + '</option>'; }).join('') + '</select></label>'
+      + '<label>القسط<select id="dacp_i"><option value="">من غير قسط (بيتخصم من الأقدم)</option>' + its.map(function(it) { return '<option value="' + _dacA_(it.paymentId) + '"' + (P.paymentId === it.paymentId ? ' selected' : '') + '>' + _dacE_(it.dueDate) + ' · باقي ' + _dacN_(it.remaining) + '</option>'; }).join('') + '</select></label>'
+      + '<label style="grid-column:1/-1">بيان (اختياري)<input id="dacp_st" maxlength="300" value="' + _dacA_(P.statement) + '" placeholder="مثال: تحويل بنكي"></label>';
+  }
+  h += '<label style="grid-column:1/-1">ملاحظات<input id="dacp_n" maxlength="500" value="' + _dacA_(P.notes) + '" placeholder="رقم إيصال أو مرجع تحويل"></label></div>';
+  if (p.balance > 0.004) h += '<div class="dct-chips"><button type="button" data-dacamt="' + p.balance + '">الرصيد كله ' + _dacN_(p.balance) + '</button><button type="button" data-dacamt="' + Math.round(p.balance / 2) + '">النص ' + _dacN_(p.balance / 2) + '</button></div>';
+  h += '<label class="dac-up">' + (P.file ? '🧾 <b>' + _dacE_(P.file.name) + '</b> <span class="dbk-sm">(' + Math.max(1, Math.round(P.file.size / 1024)) + ' ك.ب)</span>' : '📎 <b>ارفع الإيصال</b> <span class="dbk-sm">صورة أو PDF · اختياري</span>') + '<input type="file" id="dacp_file" accept="image/*,application/pdf"></label>';
+  // معاينة التوزيع
+  var items = isH ? (DAC.sch && DAC.sch.items ? DAC.sch.items.filter(function(it) { return it.remaining > 0.004; }).map(function(it) { return { ds: it.contractLabel + ' · ' + it.dueDate, rem: it.remaining }; }) : null)
+    : (_dacOpenItems_() || null);
+  h += '<div><div class="dbk-lab">هيتوزّع كده (الأقدم الأول)</div>';
+  if (!items) h += '<div class="dbk-sm">جاري الحساب…</div>';
+  else if (!amt) h += '<div class="dbk-sm">اكتب المبلغ علشان تشوف التوزيع.</div>';
+  else { var rem = amt, al = []; items.forEach(function(b) { if (rem <= 0.004) return; var x = Math.min(b.rem, rem); rem -= x; al.push([b.ds.split(' — ').slice(0, 2).join(' — '), x]); });
+    h += '<ul class="dac-al">' + al.map(function(x) { return '<li><span>' + _dacE_(x[0]) + '</span><b>' + _dacN_(x[1]) + '</b></li>'; }).join('') + (rem > 0.004 ? '<li><span>زيادة (رصيد له)</span><b class="dct-g">' + _dacN_(rem) + '</b></li>' : '') + '</ul>'
+      + (isH && P.paymentId ? '<div class="dbk-sm">اخترت قسط معيّن: الدفعة هتتسجل عليه.</div>' : ''); }
+  h += '</div><div id="dac_uplp" class="dbk-sm"></div><button type="button" class="dbk-btn gold dac-save" data-dacx="paysave"' + (P.saving ? ' disabled' : '') + '>' + (P.saving ? 'جاري الحفظ…' : '💾 حفظ الدفعة') + '</button>'
+    + '<button type="button" class="dbk-lnk" data-dacx="stfullpay">خيارات أكتر (دفعة مزدوجة / أكتر من طرف) ›</button>';
+  return h;
+}
+function _dacPayCollect_() {
+  var P = DAC.pay; if (!P) return; var g = function(id) { var e = document.getElementById(id); return e ? e.value : null; };
+  if (g('dacp_amt') != null) P.amount = g('dacp_amt'); if (g('dacp_date') != null) P.date = g('dacp_date'); if (g('dacp_m') != null) P.method = g('dacp_m'); if (g('dacp_h') != null) P.hotel = g('dacp_h');
+  if (g('dacp_n') != null) P.notes = g('dacp_n'); if (g('dacp_st') != null) P.statement = g('dacp_st'); if (g('dacp_c') != null) P.contractId = g('dacp_c'); if (g('dacp_i') != null) P.paymentId = g('dacp_i');
+}
+function _dacPaySave_() {
+  var P = DAC.pay, p = _dacParty_(); if (!P || !p || P.saving) return; _dacPayCollect_();
+  var amt = parseFloat(String(P.amount).replace(/,/g, '')) || 0; if (amt <= 0) { showToast('اكتب مبلغ الدفعة.', 'warning'); return; }
+  if (!P.date) { showToast('حدد تاريخ الدفعة.', 'warning'); return; }
+  var file = P.file, done = function(ref, msg) {
+    DAC.pay = null; DAC.ptab = 'l'; showToast(msg, 'success'); try { invalidateScreenCache('Accounts_Screen'); _ccInvalidateData_(); } catch (e) {}
+    if (file && ref && ref.id) _attUploadFiles_(ref.kind, ref.id, [file], 'dac_uplp', function(ok, errs) { if (errs.length) showToast('الدفعة اتحفظت، بس الإيصال ما اترفعش: ' + errs.join(' | '), 'error'); else showToast('اترفع الإيصال.', 'success'); if (DAC.st) _dacStLoad(); });
+    _dacLoad();
+  };
+  var fail = function(e) { if (DAC.pay) { DAC.pay.saving = false; _dacPanel_(); } showToast((e && e.message) || String(e), 'error'); };
+  P.saving = true; _dacPanel_();
+  if (DAC.tab === 'hotel') {
+    if (!P.contractId) { P.saving = false; _dacPanel_(); showToast('اختار التعاقد.', 'warning'); return; }
+    google.script.run.withSuccessHandler(function(res) { done(res && res.receiptId ? { kind: 'receipt', id: res.receiptId } : null, 'اتسجل السداد.'); }).withFailureHandler(fail)
+      .recordContractPaymentReceipt({ contractId: P.contractId, paymentId: P.paymentId || '', amount: amt, payDate: P.date, statement: P.statement, notes: P.notes }, sessionUser.username);
+    return;
+  }
+  google.script.run.withSuccessHandler(function(res) { done(res && res.paymentId ? { kind: 'account', id: res.paymentId } : null, 'اتحفظت الدفعة.'); }).withFailureHandler(fail)
+    .saveAccountPayment({ editId: '', partyType: DAC.tab, partyKey: p.partyKey, partyName: p.partyName, amount: amt, paymentDate: P.date, method: P.method, notes: P.notes, hotelName: P.hotel }, sessionUser.username);
+}
+// فتح الكشف القديم الكامل (فيه تعديل/حذف الدفعات والدفعة المزدوجة ومتعددة الأطراف)
+function _dacFull_(focusPay) {
+  var p = _dacParty_(); if (!p) return;
+  _accPartyType = DAC.tab; _accSummaryData = DAC.data[DAC.tab] || [];
+  try { var hf = document.getElementById('acc_hotel_filter'); if (hf) { if (DAC.hotel && ![].some.call(hf.options, function(o) { return o.value === DAC.hotel; })) hf.insertAdjacentHTML('beforeend', '<option value="' + _dacA_(DAC.hotel) + '">' + _dacE_(DAC.hotel) + '</option>'); hf.value = DAC.tab === 'hotel' ? '' : DAC.hotel; } } catch (e) {}
+  openAccountStatementModal(p.partyKey, !!focusPay);
+}
+function _dacPrintSt_() {
+  var p = _dacParty_(), S = DAC.st; if (!p || !S || !S.data) { showToast('استنى الكشف يحمّل.', 'info'); return; }
+  var rows = (S.data.rows || []).map(function(r) { return '<tr><td>' + _dacE_(r.date) + '</td><td style="text-align:right">' + _dacE_(r.description) + '</td><td>' + (r.debit ? _dacN_(r.debit) : '') + '</td><td>' + (r.credit ? _dacN_(r.credit) : '') + '</td><td><b>' + _dacN_(r.runningBalance) + '</b></td></tr>'; }).join('');
+  var doc = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كشف حساب</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,Tahoma,sans-serif;margin:0}h2{margin:0 0 4px;color:#1a3d2b}.m{font-size:9pt;color:#555;margin-bottom:8px}table{width:100%;border-collapse:collapse;font-size:9pt}th,td{border:1px solid #bbb;padding:4px 6px;text-align:center}th{background:#1a3d2b;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}tfoot td{font-weight:800;background:#f6f4ee}</style></head><body>'
+    + '<h2>📑 كشف حساب — ' + _dacE_(p.partyName) + '</h2><div class="m">' + { collection: 'جهة تحصيل', client: 'عميل', hotel: 'فندق' }[DAC.tab] + (_dacRangeTxt_(S.f) ? ' · ' + _dacRangeTxt_(S.f) : ' · كل الفترات') + (DAC.hotel && DAC.tab !== 'hotel' ? ' · ' + _dacE_(DAC.hotel) : '') + ' · اتطبع ' + _fmtNowLatin_() + '</div>'
+    + '<table><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td colspan="2">الإجمالي</td><td>' + _dacN_(S.data.totalDue) + '</td><td>' + _dacN_(S.data.totalPaid) + '</td><td>' + _dacN_(S.data.balance) + '</td></tr></tfoot></table></body></html>';
+  _openReportPrintAndShare(doc, 'كشف_' + p.partyName);
+}
+function _dacPrint_() {
+  var L = _dacList_(), lb = { collection: 'جهة التحصيل', client: 'العميل', hotel: 'الفندق' }[DAC.tab];
+  var rows = L.map(function(p) { return '<tr><td style="text-align:right">' + _dacE_(p.partyName) + '</td><td>' + (p.bookingsCount || 0) + '</td><td>' + _dacN_(p.totalDue) + '</td><td>' + _dacN_(p.totalPaid) + '</td><td><b>' + _dacN_(p.balance) + '</b></td><td>' + _dacSt_(p)[0] + '</td></tr>'; }).join('');
+  var doc = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>الحسابات</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,Tahoma,sans-serif;margin:0}h2{margin:0 0 4px;color:#1a3d2b}.m{font-size:9pt;color:#555;margin-bottom:8px}table{width:100%;border-collapse:collapse;font-size:9.5pt}th,td{border:1px solid #bbb;padding:4px 6px;text-align:center}th{background:#1a3d2b;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>'
+    + '<h2>💰 الحسابات — ' + lb + '</h2><div class="m">' + L.length + ' · ' + (_dacRangeTxt_(DAC.f) || 'كل الفترات') + (DAC.hotel && DAC.tab !== 'hotel' ? ' · ' + _dacE_(DAC.hotel) : '') + ' · اتطبع ' + _fmtNowLatin_() + '</div>'
+    + '<table><thead><tr><th>' + lb + '</th><th>' + (DAC.tab === 'hotel' ? 'التعاقدات' : 'الحجوزات') + '</th><th>المستحق</th><th>المسدَّد</th><th>الرصيد</th><th>الحالة</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>';
+  _openReportPrintAndShare(doc, 'الحسابات');
+}
+function _dacXls_() {
+  var L = _dacList_(), x = function(s) { return String(s == null ? '' : s).replace(/[&<>]/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+  var html = '<html><head><meta charset="UTF-8"></head><body dir="rtl"><table><tr><th>الاسم</th><th>العدد</th><th>المستحق</th><th>المسدد</th><th>الرصيد</th><th>الحالة</th><th>متأخر (يوم)</th></tr>' + L.map(function(p) { return '<tr>' + [p.partyName, p.bookingsCount || 0, p.totalDue, p.totalPaid, p.balance, _dacSt_(p)[0], p.age ? p.age.oldest : ''].map(function(v) { return '<td>' + x(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></body></html>';
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel' })); a.download = 'الحسابات_' + _nmToday_() + '.xls'; document.body.appendChild(a); a.click(); setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+document.addEventListener('click', function(e) {
+  if (!DAC.on || !e.target.closest) return; var root = document.getElementById('dac_root'); if (!root || !root.contains(e.target)) return;
+  var t = e.target.closest('[data-dact],[data-dacs],[data-dacq],[data-dacp],[data-dacw],[data-dacpt],[data-dacamt],[data-dacatt],[data-dacx],[data-dacid]'); if (!t) return; var d = t.dataset;
+  if (d.dact) { if (DAC.tab !== d.dact) { DAC.tab = d.dact; DAC.sel = null; DAC.s = ''; _dacLoad(); } return; }
+  if (d.dacs != null) { DAC.s = DAC.s === d.dacs ? '' : d.dacs; _dacRender_(); return; }
+  if (d.dacq) { var q = d.dacq.split('|'), F = q[0] === 'dacf' ? DAC.f : (DAC.st && DAC.st.f); if (!F) return; F.q = q[1];
+    if (q[0] === 'dacf') { var rg0 = document.getElementById('dac_rg'); rg0.innerHTML = rg0._h = _dacRangeBar_(DAC.f, 'dacf'); if (q[1] !== 'custom' || F.from || F.to) _dacLoad(); else _dacRender_(); } else { if (q[1] !== 'custom' || F.from || F.to) _dacStLoad(); else _dacPanel_(); } return; }
+  if (d.dacp) { _dacOpen_(d.dacp, 'p'); return; }
+  if (d.dacw) { _dacOpen_(d.dacw, 'w'); return; }
+  if (d.dacpt) { _dacPayCollect_(); DAC.ptab = d.dacpt; _dacPanel_(); return; }
+  if (d.dacamt) { _dacPayCollect_(); DAC.pay.amount = String(Math.round(+d.dacamt * 100) / 100); _dacPanel_(); return; }
+  if (d.dacatt) { var a = d.dacatt.split('|'); _attOpen_(a[0], a[1], _dacCanPay_(), _dacParty_() ? _dacParty_().partyName : ''); return; }
+  if (d.dacx) { var x = d.dacx;
+    if (x === 'old') dacSetUi('old'); else if (x === 'print') _dacPrint_(); else if (x === 'xls') _dacXls_(); else if (x === 'refresh') { try { _ccInvalidateData_(); } catch (eC) {} _dacLoad(); }
+    else if (x === 'pclose') { DAC.sel = null; DAC.pay = null; _dacRender_(); } else if (x === 'paysave') _dacPaySave_(); else if (x === 'stprint') _dacPrintSt_(); else if (x === 'stfull') _dacFull_(false); else if (x === 'stfullpay') _dacFull_(true);
+    else if (x === 'wacopy' || x === 'waopen') { var tx = (document.getElementById('dac_wa_t') || {}).textContent || ''; try { if (navigator.clipboard) navigator.clipboard.writeText(tx); } catch (eW) {} if (x === 'waopen') { try { window.open('https://wa.me/?text=' + encodeURIComponent(tx), '_blank'); } catch (eO) {} } else showToast('اتنسخت الرسالة.', 'success'); }
+    return; }
+  if (d.dacid) { if (DAC.sel === d.dacid && !t.classList.contains('dbk-ab')) { DAC.sel = null; DAC.pay = null; _dacRender_(); } else _dacOpen_(d.dacid, 'l'); }
+});
+document.addEventListener('input', function(e) {
+  if (!DAC.on) return; var id = e.target.id;
+  if (id === 'dac_q') { DAC.q = e.target.value.trim(); _dacRender_(); }
+  else if (id === 'dacp_amt') { _dacPayCollect_(); _dacPanel_(); }
+});
+document.addEventListener('change', function(e) {
+  if (!DAC.on) return; var id = e.target.id;
+  if (id === 'dac_h') { DAC.hotel = e.target.value; _dacLoad(); }
+  else if (id === 'dac_so') { DAC.so = e.target.value; _dacRender_(); }
+  else if (id === 'dacf_from' || id === 'dacf_to') { DAC.f[id === 'dacf_from' ? 'from' : 'to'] = e.target.value; var hh = document.getElementById(id + '_h'); if (hh) hh.innerHTML = _dfHint_(e.target.value); var dp = document.getElementById(id + '_disp'); if (dp && document.activeElement !== dp) dp.value = e.target.value ? e.target.value.split('-').reverse().join('/') : ''; _dacLoad(); }
+  else if ((id === 'dacs_from' || id === 'dacs_to') && DAC.st) { DAC.st.f[id === 'dacs_from' ? 'from' : 'to'] = e.target.value; var hh2 = document.getElementById(id + '_h'); if (hh2) hh2.innerHTML = _dfHint_(e.target.value); var dp2 = document.getElementById(id + '_disp'); if (dp2 && document.activeElement !== dp2) dp2.value = e.target.value ? e.target.value.split('-').reverse().join('/') : ''; _dacStLoad(); }
+  else if (id === 'dacp_date') { _dacPayCollect_(); var hh3 = document.getElementById('dacp_date_h'); if (hh3) hh3.innerHTML = _dfHint_(e.target.value); var dp3 = document.getElementById('dacp_date_disp'); if (dp3 && document.activeElement !== dp3) dp3.value = e.target.value ? e.target.value.split('-').reverse().join('/') : ''; }
+  else if (id === 'dacp_c') { _dacPayCollect_(); DAC.pay.paymentId = ''; _dacPanel_(); }
+  else if (id === 'dacp_i' || id === 'dacp_m' || id === 'dacp_h') { _dacPayCollect_(); }
+  else if (id === 'dacp_file') { _dacPayCollect_(); var f = e.target.files && e.target.files[0]; if (f && f.size > 10 * 1024 * 1024) { showToast('الملف أكبر من 10 ميجا.', 'warning'); return; } DAC.pay.file = f || null; _dacPanel_(); }
+});
+document.addEventListener('keydown', function(e) {
+  if (!DAC.on) return; var s = document.getElementById('Accounts_Screen'); if (!s || !s.classList.contains('active-screen') || document.querySelector('.modal-overlay.open')) return;
+  if (e.key === 'Escape' && DAC.sel) { DAC.sel = null; DAC.pay = null; _dacRender_(); }
+  if (e.key === 'Enter' && e.target.matches && e.target.matches('#dac_root tr.dbk-r[data-dacid]')) _dacOpen_(e.target.dataset.dacid, 'l');
 });
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 // V3.98 — الدفعة 2 (السرعة من الجذر): كل نداء للخادم بياخد 2.5–3 ث ذهاب وإياب حتى لو الخادم خلّص في 150 مللي
@@ -10521,7 +10899,7 @@ function switchScreen(screenId) {
   if (screenId === 'FinancialReport_Screen')   initFinancialReportScreen();
   if (screenId === 'Nusuk_Screen')             initNusukScreen();
   if (screenId === 'Rooming_Screen')           initRoomingScreen(); // V3.88
-  if (screenId === 'Accounts_Screen')          loadAccountsSummary();
+  if (screenId === 'Accounts_Screen')          { if (_dacWanted_()) _dacSync_(true); else { _dacSync_(false); loadAccountsSummary(); } } // V4.17
 }
 
 // ═══ الصلاحيات ═══
@@ -17317,6 +17695,7 @@ function _accLoadHotelFilterOnce(afterCb) {
 
 // v3.33 — يمرّر الآن أيضاً فلتر الفترة (من/إلى، كل منهما اختياري لفترة مفتوحة من تلك الجهة) مع نوع الطرف والفندق
 function loadAccountsSummary() {
+  if (typeof DAC !== 'undefined' && DAC.on) { try { _dacLoad(); } catch (eD) {} } // V4.17 — بعد أي تعديل من الكشف الكامل
   // تبويب "حسب الفندق" يكشف بيانات مالية حساسة (قيم تعاقدات) — يظهر فقط لمن يملك صلاحية الجانب المالي
   var hotelTabBtn = document.getElementById('acc_tab_hotel');
   if (hotelTabBtn) {

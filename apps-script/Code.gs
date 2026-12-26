@@ -9081,7 +9081,8 @@ function getAccountsSummary(partyType, currentUser, hotelFilter, fromIso, toIso)
     if (!fromDate && !toDate) {
       try {
         var sch = _hotelSchedulesFifo_(allowed, null);
-        outH.forEach(function(o) { var s = sch[o.partyKey]; if (s) o.sched = { overdue: s.overdue, overdueCount: s.overdueCount, oldestOverdue: s.oldestOverdue, next30: s.next30, nextDue: s.nextDue }; });
+        outH.forEach(function(o) { var s = sch[o.partyKey]; if (s) { o.sched = { overdue: s.overdue, overdueCount: s.overdueCount, oldestOverdue: s.oldestOverdue, next30: s.next30, nextDue: s.nextDue };
+          o.age = _ageFromItems_((s.items || []).map(function(it) { return { rem: it.remaining, days: it.future ? -1 : (it.overdueDays || 0), dueIso: it.dueIso }; })); o.age.soon = s.next30 || 0; } }); // V4.17
       } catch (eS) { _logError_("[getAccountsSummary→sched]", eS); }
     }
     outH.sort(function(a,b){ return String(a.partyName).localeCompare(String(b.partyName), 'ar'); });
@@ -9114,9 +9115,41 @@ function getAccountsSummary(partyType, currentUser, hotelFilter, fromIso, toIso)
     if (!o.bookingsCount) { o.paymentsCount = paidMap[k] ? paidMap[k].count : 0; o.cancelledCount = extra.cancelled[k] || 0; o.deletedCount = extra.deleted[k] || 0; }
     out.push(o);
   });
+  // V4.17 — أعمار الديون لكل طرف (بلا فلتر فترة بس: الخصم بالأقدمية محتاج كل التاريخ)
+  if (!fromDate && !toDate) { try { _accountsAging_(partyType, allowed, hotelFilter, out); } catch (eA) { _logError_("[getAccountsSummary→aging]", eA); } }
   out.sort(function(a,b){ return String(a.partyName).localeCompare(String(b.partyName), 'ar'); });
   return out;
   } catch(e) { _logError_(_fn, e); throw e; }
+}
+// V4.17 — أعمار الديون: المسدَّد بيتخصم من الحجوزات بالأقدم استحقاقاً (ميعاد الدفع لو متسجل، وإلا يوم الدخول)، والباقي من كل حجز
+// بيتقسم: لسه ما جاش ميعاده (f) / متأخر 1–30 (a) / 31–60 (b) / أكتر من 60 (c)، ومعاه أقدم تأخير بالأيام والمستحق خلال 30 يوم.
+function _ageFromItems_(items) {
+  var r2 = function(x) { return Math.round(x * 100) / 100; }, g = { f: 0, a: 0, b: 0, c: 0, oldest: 0, soon: 0 };
+  items.forEach(function(it) {
+    var rem = it.rem; if (!(rem > 0.005)) return;
+    if (it.days < 0) { g.f += rem; if (it.soon) g.soon += rem; }
+    else if (it.days <= 30) g.a += rem; else if (it.days <= 60) g.b += rem; else g.c += rem;
+    if (it.days >= 0 && it.days > g.oldest) g.oldest = it.days;
+  });
+  ['f', 'a', 'b', 'c', 'soon'].forEach(function(k) { g[k] = r2(g[k]); });
+  return g;
+}
+function _accountsAging_(partyType, allowed, hotelFilter, out) {
+  var data = _getSheetValues_("Bookings_Master"), hotelMap = _buildContractHotelMap_(), today = _dateOnly_(new Date()).getTime(), DAY = 86400000, by = {};
+  for (var i = 1; i < data.length; i++) {
+    var row = data[i]; if (!row[0] || row[14] === true || String(row[4]) === "ملغي") continue;
+    var hn = hotelMap[row[1]] || ""; if (allowed && !allowed[hn]) continue; if (hotelFilter && hn !== hotelFilter) continue;
+    var key = String((partyType === "collection" ? row[3] : row[2]) || "").trim(); if (!key) continue;
+    var v = parseFloat(row[10]) || 0; if (!(v > 0)) continue;
+    var pd = (row[21] !== "" && row[21] != null) ? (row[21] instanceof Date ? row[21] : new Date(row[21])) : null;
+    var dd = pd && !isNaN(pd.getTime()) ? pd : (row[6] instanceof Date ? row[6] : new Date(row[6])); if (isNaN(dd.getTime())) continue;
+    (by[key] = by[key] || []).push({ t: _dateOnly_(dd).getTime(), v: v });
+  }
+  out.forEach(function(o) {
+    var L = (by[o.partyKey] || []).sort(function(a, b) { return a.t - b.t; }), paid = Math.max(0, o.totalPaid || 0);
+    o.age = _ageFromItems_(L.map(function(b) { var use = Math.min(paid, b.v); paid -= use; var days = Math.round((today - b.t) / DAY);
+      return { rem: b.v - use, days: b.t >= today ? -1 : days, soon: b.t >= today && b.t < today + 30 * DAY }; }));
+  });
 }
 
 // ══════════════════════════════════════════════════════════════════════════════════════════════════
