@@ -13501,87 +13501,35 @@ function _bkRowPlainValue(b, key) {
 }
 
 // تقرير طباعة/PDF احترافي: يحترم أعمدة العرض المخصَّصة حالياً + ملخص الفلاتر بسطر واحد + ترقيم صفحات وتاريخ طباعة عبر ترويسة/تذييل المتصفح الأصلي
-function printFilteredBookings() {
+function printFilteredBookings() { // V4.21 — نفس قالب الطباعة الموحّد: رأس الشركة، ترقيم حقيقي أسفل كل صفحة، رأس الجدول بيتكرر، والإجمالي في آخر سطر بس
   var list=_lastFilteredBookings&&_lastFilteredBookings.length?_lastFilteredBookings:_allBookingsRaw;
   if (!list.length) { showAppAlert('لا توجد بيانات لطباعتها.'); return; }
   var canFin = _bkCanViewFinance();
-  // نفس أعمدة العرض المخصَّصة حالياً بالجدول (باستثناء عمود الإجراءات الذي لا معنى له بالطباعة)
-  var printCols = BK_COL_DEFS.filter(function(c){
-    return c.k!=='actions' && _bkVisibleCols.indexOf(c.k)>-1 && (canFin || (c.k!=='salePrice'&&c.k!=='bookingValue'));
-  });
-
+  var cols = BK_COL_DEFS.filter(function(c){ return c.k!=='actions' && _bkVisibleCols.indexOf(c.k)>-1 && (canFin || (c.k!=='salePrice'&&c.k!=='bookingValue')); });
+  cols = cols.filter(function(c){ return !({ notes:1, lastEdit:1, paymentDate:1, collectionAccount:1 })[c.k] || list.some(function(b){ return String(_bkRowPlainValue(b,c.k) || '').trim(); }); }); // عمود فاضي في كل الحجوزات ما يتطبعش
+  var NUM = { roomCount:1, nights:1, salePrice:1, bookingValue:1 }, TXT = { clientName:1, collectionAccount:1, hotelName:1, notes:1, lastEdit:1, createdBy:1, status:1 };
+  var live = list.filter(function(b){ return !_bkIsCancelled_(b); });
+  var sumOf = function(k){ return live.reduce(function(t,b){ return t + (Number(b[k])||0); }, 0); };
   var rows = list.map(function(b){
-    return '<tr>' + printCols.map(function(c){ return '<td>'+escapeHtml(String(_bkRowPlainValue(b,c.k)))+'</td>'; }).join('') + '</tr>';
-  }).join('');
-
-  var totalValueCol = printCols.some(function(c){return c.k==='bookingValue';});
-  var totalValue = list.reduce(function(s,b){return s+Number(b.bookingValue||0);},0);
-
-  var filterLine = window._lastFilterSummaryText ? ('<div class="meta">🔍 الفلاتر المطبقة: '+escapeHtml(window._lastFilterSummaryText)+'</div>') : '';
-  var printDateStr = _fmtNowLatin_();
-
-  var html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير الحجوزات</title>'
-    +'<style>'
-    // A4 أفقي إجباري + هوامش تكفي لتذييل ثابت أسفل كل صفحة (يفرض الملاءمة الأفقية بغض النظر عن إعدادات الطابعة الافتراضية)
-    +'@page { size: A4 landscape; margin: 12mm 10mm 18mm 10mm; }'
-    +'* { box-sizing:border-box; }'
-    +'body{font-family:Arial,Tahoma,sans-serif;padding:0;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
-    +'.report-wrap{padding:6px 12px;}'
-    +'h2{text-align:center;margin:0 0 6px;color:#0f2419;}'
-    +'.meta{font-size:8pt;color:#555;text-align:center;margin-bottom:8px;}'
-    +'table{width:100%;border-collapse:collapse;font-size:7.6pt;table-layout:auto;}'
-    +'th,td{border:1px solid #999;padding:4px 5px;text-align:center;white-space:nowrap;}'
-    +'th{background:#0f2419;color:#fff;}'
-    +'tfoot td{font-weight:bold;background:#f0f4f0;}'
-    // تذييل ثابت يتكرر تلقائياً أسفل كل صفحة مطبوعة (تاريخ الطباعة + اسم التقرير)
-    +'.print-fixed-footer{position:fixed;bottom:4mm;left:10mm;right:10mm;font-size:6.8pt;color:#888;border-top:1px solid #ddd;padding-top:3px;display:flex;justify-content:space-between;}'
-    +'.page-num-badge{position:absolute;font-size:6.8pt;color:#888;background:#fff;padding:1px 4px;}'
-    +'@media screen{ .print-fixed-footer,.page-num-badge{display:none;} }'
-    +'@media print{'
-    +'  .noprint{display:none;}'
-    +'  table{page-break-inside:auto;} tr{page-break-inside:avoid;page-break-after:auto;}'
-    +'  thead{display:table-header-group;}' // تكرار رأس الجدول أعلى كل صفحة تلقائياً
-    +'}'
-    +'</style></head><body><div class="report-wrap" id="reportWrap">'
-    +'<h2>تقرير الحجوزات</h2>'
-    +filterLine
-    +'<div class="meta">عدد السجلات: '+list.length+'</div>'
-    +'<table id="reportTable"><thead><tr>'+printCols.map(function(c){return '<th>'+c.l+'</th>';}).join('')+'</tr></thead>'
-    +'<tbody>'+rows+'</tbody>'
-    +(totalValueCol ? ('<tfoot><tr><td colspan="'+(printCols.length-1)+'">الإجمالي</td><td>'+totalValue.toLocaleString('en-US',{minimumFractionDigits:2})+'</td></tr></tfoot>') : '')
-    +'</table>'
-    +'</div>'
-    +'<div class="print-fixed-footer">'
-    +'<span>تاريخ الطباعة: '+printDateStr+'</span>'
-    +'<span id="pageInfoFooter">صفحة 1 من 1</span>'
-    +'</div>'
-    +'<div class="noprint" style="text-align:center;margin-top:16px;">'
-    +'<button onclick="window.print()" style="padding:8px 20px;font-size:10pt;background:#0f2419;color:#fff;border:none;border-radius:6px;cursor:pointer;">🖨️ طباعة / حفظ كـ PDF</button>'
-    +'</div>'
-    +'<script>'
-    // تقدير عدد الصفحات بناءً على ارتفاع محتوى الصفحة الفعلي (A4 أفقي بعد الهوامش) وإدراج علامات "صفحة N من M" في مواضعها التقريبية
-    +'(function(){'
-    +'  var PAGE_H_MM = 210 - 12 - 18;' // ارتفاع المحتوى المتاح للصفحة الواحدة بالمليمتر (بعد الهوامش)
-    +'  var PAGE_H_PX = PAGE_H_MM * 3.7795275591;'
-    +'  var wrap = document.getElementById("reportWrap");'
-    +'  var totalH = wrap.scrollHeight;'
-    +'  var totalPages = Math.max(1, Math.ceil(totalH / PAGE_H_PX));'
-    +'  document.getElementById("pageInfoFooter").textContent = "صفحة 1 من " + totalPages;'
-    +'  for (var i = 1; i < totalPages; i++) {'
-    +'    var badge = document.createElement("div");'
-    +'    badge.className = "page-num-badge";'
-    +'    badge.style.top = (i * PAGE_H_PX + 4) + "px";'
-    +'    badge.style.left = "10mm";'
-    +'    badge.textContent = "صفحة " + (i+1) + " من " + totalPages;'
-    +'    document.body.appendChild(badge);'
-    +'  }'
-    +'})();'
-    +'<\/script>'
-    +'</body></html>';
-  var w=window.open('','_blank');
-  w.document.open(); w.document.write(html); w.document.close();
-  // فتح مربع الطباعة تلقائياً بمجرد تحميل الصفحة بدلاً من انتظار ضغطة زر إضافية
-  w.onload = function(){ setTimeout(function(){ try{ w.print(); } catch(e){} }, 600); };
+    return { cls: _bkIsCancelled_(b) ? 'cx' : '', h: cols.map(function(c){ return '<td class="' + (TXT[c.k] ? 'n' : 'v') + '">' + escapeHtml(String(_bkRowPlainValue(b,c.k) == null ? '' : _bkRowPlainValue(b,c.k))) + '</td>'; }).join('') };
+  });
+  // سطر الإجمالي: الأرقام تحت أعمدتها (الغرف/الليالي/القيمة) — من غير الملغاة
+  var firstNum = -1; cols.forEach(function(c,i){ if (firstNum < 0 && (c.k==='roomCount'||c.k==='nights'||c.k==='bookingValue')) firstNum = i; });
+  var last = '';
+  if (firstNum !== 0) {
+    var lead = firstNum < 0 ? cols.length : firstNum;
+    last = '<tr class="tt"><td colspan="' + lead + '" class="n">الإجمالي · ' + list.length + ' حجز' + (live.length !== list.length ? ' (منها ' + (list.length - live.length) + ' ملغي بدون قيمة)' : '') + '</td>'
+      + cols.slice(lead).map(function(c){ return '<td class="v">' + (c.k==='roomCount'||c.k==='nights'||c.k==='bookingValue' ? sumOf(c.k).toLocaleString('en-US') : '') + '</td>'; }).join('') + '</tr>';
+  }
+  var pills = []; try { if (typeof DBK !== 'undefined' && DBK.on) pills = [].map.call(document.querySelectorAll('#dbk_pills .dbk-pill'), function(x){ return x.textContent.replace(/✕/g,'').trim(); }).filter(Boolean); } catch (e) {}
+  if (!pills.length && window._lastFilterSummaryText) pills = [window._lastFilterSummaryText];
+  var doc = _rpDoc_({ landscape: true, fs: 7.8, title: 'تقرير الحجوزات', short: 'تقرير الحجوزات',
+    sub: list.length + ' حجز' + (cols.some(function(c){ return c.k==='bookingValue'; }) ? ' · إجمالي القيمة ' + sumOf('bookingValue').toLocaleString('en-US') + ' ريال' : ''),
+    chips: pills.length ? ['الفلاتر: ' + pills.join(' · ')] : [],
+    head: '<tr>' + cols.map(function(c){ return '<th' + (TXT[c.k] ? ' class="n"' : '') + '>' + c.l + '</th>'; }).join('') + '</tr>', rows: rows, last: last,
+    css: 'table.t tr.cx td{color:#9a9a9a}table.t td{white-space:nowrap}table.t td.n{white-space:normal}table.t tbody tr:nth-child(even):not(.tt) td{background:#faf8f2}',
+    foot: 'المبالغ بالريال السعودي · الحجوزات الملغاة بدون قيمة' });
+  _openReportPrintAndShare(doc, 'تقرير_الحجوزات');
 }
 
 // ═══════════════════════════════════════════════════════════════
