@@ -560,6 +560,7 @@ function _apiTable_() {
     getPrefetchBundle: { f: getPrefetchBundle, u: 0 },
     getUsersScreenData: { f: getUsersScreenData, u: 0 },
     getBookingsAll: { f: getBookingsAll, u: 0 },
+    getBookingFlags: { f: getBookingFlags, u: 0 },
     getBookingFullDetails: { f: getBookingFullDetails, u: 1 },
     saveBooking: { f: saveBooking, u: 1 },
     deleteBooking: { f: deleteBooking, u: 1 },
@@ -9120,6 +9121,38 @@ function getAccountsSummary(partyType, currentUser, hotelFilter, fromIso, toIso)
   out.sort(function(a,b){ return String(a.partyName).localeCompare(String(b.partyName), 'ar'); });
   return out;
   } catch(e) { _logError_(_fn, e); throw e; }
+}
+// V4.18 — مؤشرات لفلاتر شاشة الحجوزات: «غير مدفوع» و«بدون تسكين».
+// unpaid: المتبقي على كل حجز بعد خصم دفعات جهة التحصيل بالأقدم استحقاقاً (نفس قاعدة أعمار الديون) — لمن له الحسابات + المالي فقط.
+// rm: عدد الغرف المسكَّنة لكل حجز (من Room_Assignments غير المحذوفة).
+function getBookingFlags(currentUser) { _apiGuard_();
+  var _fn = "[getBookingFlags]";
+  try {
+    _requirePermission_(currentUser, "bookings", "canView");
+    var allowed = _getUserAllowedHotels_(currentUser), hotelMap = _buildContractHotelMap_(), out = { unpaid: null, rm: {} };
+    try {
+      var a = _getSheetValues_("Room_Assignments");
+      for (var i = 1; i < a.length; i++) { var r = a[i]; if (!r[0] || r[14] === true || String(r[14]).toUpperCase() === "TRUE") continue; var bid = String(r[1] || ""); if (!bid) continue; out.rm[bid] = (out.rm[bid] || 0) + 1; }
+    } catch (eR) { _logError_(_fn + "rm", eR); }
+    var canAcc = true; try { _requirePermission_(currentUser, "accounts", "canView"); } catch (eP) { canAcc = false; }
+    if (canAcc && _canViewFinance_(currentUser)) {
+      var paidMap = _buildAccountsPaidMap_("collection", allowed, "", null, null), data = _getSheetValues_("Bookings_Master"), by = {};
+      for (var j = 1; j < data.length; j++) {
+        var row = data[j]; if (!row[0] || row[14] === true || _isCancelledStatus_(row[4])) continue;
+        var hn = hotelMap[row[1]] || ""; if (allowed && !allowed[hn]) continue;
+        var key = String(row[3] || "").trim(), v = parseFloat(row[10]) || 0; if (!key || !(v > 0)) continue;
+        var pd = (row[21] !== "" && row[21] != null) ? (row[21] instanceof Date ? row[21] : new Date(row[21])) : null;
+        var dd = pd && !isNaN(pd.getTime()) ? pd : (row[6] instanceof Date ? row[6] : new Date(row[6])); if (isNaN(dd.getTime())) continue;
+        (by[key] = by[key] || []).push({ id: String(row[0]), t: dd.getTime(), v: v });
+      }
+      out.unpaid = {};
+      Object.keys(by).forEach(function(k) {
+        var paid = Math.max(0, paidMap[k] ? paidMap[k].totalPaid : 0);
+        by[k].sort(function(x, y) { return x.t - y.t; }).forEach(function(b) { var use = Math.min(paid, b.v); paid -= use; var rem = Math.round((b.v - use) * 100) / 100; if (rem > 0.005) out.unpaid[b.id] = rem; });
+      });
+    }
+    return out;
+  } catch (e) { _logError_(_fn, e); throw e; }
 }
 // V4.17 — أعمار الديون: المسدَّد بيتخصم من الحجوزات بالأقدم استحقاقاً (ميعاد الدفع لو متسجل، وإلا يوم الدخول)، والباقي من كل حجز
 // بيتقسم: لسه ما جاش ميعاده (f) / متأخر 1–30 (a) / 31–60 (b) / أكتر من 60 (c)، ومعاه أقدم تأخير بالأيام والمستحق خلال 30 يوم.

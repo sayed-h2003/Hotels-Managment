@@ -1053,6 +1053,13 @@ body.nm-old-tmp .nm-back { display:block; }
 .dbk-date input { border:0; outline:0; background:transparent; flex:1; padding:0 10px; font-size:14px; font-family:monospace; min-width:0; }
 .dbk-date button { border:0; background:none; cursor:pointer; padding:0 10px; height:100%; }
 .dbk-chips { display:flex; flex-wrap:wrap; gap:6px; }
+/* V4.18 — فلاتر الحجوزات الكاملة */
+.dbk-seg { display:inline-flex; border:1.5px solid var(--dline); border-radius:10px; overflow:hidden; background:#fff; flex:none; }
+.dbk-seg button { border:0; background:transparent; padding:6px 12px; font-weight:700; font-size:12.5px; cursor:pointer; font-family:inherit; color:#1a2416; white-space:nowrap; }
+.dbk-seg button + button { border-inline-start:1px solid var(--dline); } .dbk-seg button[aria-pressed=true] { background:var(--dg); color:#fff; }
+.dbk-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.dbk-in { height:40px; border:1.5px solid var(--dline); border-radius:10px; background:#faf9f5; padding:0 10px; font-size:14px; font-family:inherit; min-width:0; }
+.dbk-chk { display:flex; flex-wrap:wrap; gap:8px 16px; } .dbk-drawer .dbk-pb .dbk-chk label { flex-direction:row; align-items:center; gap:6px; color:#1a2416; cursor:pointer; }
 .dbk-chips button { border:1.5px solid var(--dline); background:#fff; border-radius:18px; padding:3px 12px; cursor:pointer; font-weight:700; font-size:13px; }
 .dbk-chips button[aria-pressed=true] { background:var(--dg); color:#fff; border-color:var(--dg); }
 .dbk-nb { margin-inline-start:auto; background:#c9a84c; color:#1a3d2b; border-radius:8px; font-size:11px; font-weight:800; padding:0 6px; }
@@ -7350,7 +7357,7 @@ function cuDeskExcel() {
 // أرقام اليوم كفلاتر سريعة، تجميع حسب اليوم، لوحة تفاصيل جنب الجدول، تحديد أكتر من حجز، فلاتر محفوظة،
 // والرجوع للشكل القديم لأي مستخدم (ha_dbk_ui = 'old'). لو الحجوزات أكبر من حد المتصفح بيفضل الشكل القديم.
 // ═══════════════════════════════════════════════════════════════
-var DBK = { k: '', q: '', h: '', c: '', st: null, from: '', to: '', o: 'ci', grp: true, page: 1, sel: null, chk: {}, saved: null, savedLoaded: false, on: false };
+var DBK = { k: '', q: '', h: '', c: '', st: null, from: '', to: '', o: 'ci', grp: true, id: '', cl: '', ct: '', dt: 'ci', per: 'cur', ov: false, up: false, nr: false, flags: null, flagsBusy: false, page: 1, sel: null, chk: {}, saved: null, savedLoaded: false, on: false };
 var DBK_WD = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
 var DBK_PH = { in: 'وصول النهارده', out: 'مغادرة النهارده', stay: 'نزلاء حالياً', up: 'قادم', done: 'خلص', x: 'ملغي' };
 function _dbkPrefKey_() { return 'ha_dbk_ui'; }
@@ -7387,6 +7394,14 @@ function _dbkKpi_(k, b) {
 }
 function _dbkStatuses_() { var s = {}; (_bkAll || []).forEach(function(b) { s[_bkStatusDisplay(b)] = 1; }); return Object.keys(s); }
 function _dbkDefSt_() { return _dbkStatuses_().filter(function(s) { return s !== 'ملغي' && s !== 'لاغي'; }); }
+function _dbkIsoTs_(ts) { var d = new Date(Number(ts)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// مؤشرات «غير مدفوع» و«بدون تسكين» من الخادم — بتتحمّل أول ما المستخدم يفعّل أي فلتر منهم
+function _dbkFlags_() {
+  if (DBK.flags || DBK.flagsBusy) return; DBK.flagsBusy = true;
+  google.script.run.withSuccessHandler(function(r) { DBK.flagsBusy = false; DBK.flags = r || { unpaid: null, rm: {} }; if (DBK.up && !DBK.flags.unpaid) { DBK.up = false; showToast('فلتر «غير مدفوع» يتطلب صلاحية الحسابات والبيانات المالية.', 'warning'); } _dbkRender_(); try { _dbkFillDrawer_(); } catch (e) {} })
+    .withFailureHandler(function(e) { DBK.flagsBusy = false; DBK.up = DBK.nr = false; showToast('تعذّر تحميل حالة الدفع والتسكين: ' + ((e && e.message) || e), 'error'); _dbkRender_(); })
+    .getBookingFlags(sessionUser.username);
+}
 function _dbkList_() {
   var q = DBK.q.trim().toLowerCase(), st = DBK.st;
   var L = (_bkAll || []).filter(function(b) {
@@ -7394,9 +7409,19 @@ function _dbkList_() {
     else { var d = _bkStatusDisplay(b); if (st ? st.indexOf(d) < 0 : (d === 'ملغي' || d === 'لاغي')) return false; }
     if (DBK.h && b.hotelName !== DBK.h) return false;
     if (DBK.c && (b.collectionAccount || '') !== DBK.c) return false;
-    var ci = b.checkInIso || _nmIso_(b.checkIn);
-    if (DBK.from && ci < DBK.from) return false;
-    if (DBK.to && ci > DBK.to) return false;
+    if (DBK.ct && String(b.contractId) !== DBK.ct) return false;
+    if (DBK.id && String(b.bookingId).toLowerCase().indexOf(DBK.id.toLowerCase()) < 0) return false;
+    if (DBK.cl && String(b.clientName || '').toLowerCase().indexOf(DBK.cl.toLowerCase()) < 0) return false;
+    if (DBK.ov && !b.overCapacity) return false;
+    var ci = b.checkInIso || _nmIso_(b.checkIn), co = b.checkOutIso || _nmIso_(b.checkOut), T0 = _dbkT_();
+    // الفترة: الحالية والقادمة (اللي لسه ما خرجتش) / السابقة (خرجت قبل النهارده) / الكل
+    if (DBK.per === 'cur' && co < T0) return false; if (DBK.per === 'past' && co >= T0) return false;
+    if (DBK.up && DBK.flags && DBK.flags.unpaid && !DBK.flags.unpaid[b.bookingId]) return false;
+    if (DBK.nr && DBK.flags && (Number(b.roomCount) < 0 || _bkIsCancelled_(b) || DBK.flags.rm[b.bookingId])) return false;
+    if (DBK.from || DBK.to) {
+      if (DBK.dt === 'stay') { if ((DBK.to && ci > DBK.to) || (DBK.from && co <= DBK.from)) return false; }
+      else { var dv = DBK.dt === 'co' ? co : DBK.dt === 'cr' ? (b.createdTs ? _dbkIsoTs_(b.createdTs) : '') : ci; if (DBK.from && dv < DBK.from) return false; if (DBK.to && dv > DBK.to) return false; }
+    }
     if (q && (b.bookingId + ' ' + b.clientName + ' ' + b.hotelName + ' ' + (b.collectionAccount || '') + ' ' + (b.notes || '')).toLowerCase().indexOf(q) < 0) return false;
     return true;
   });
@@ -7501,15 +7526,19 @@ function _dbkShell_() {
     + '<div class="dbk-kpis" id="dbk_kpis"></div>'
     + '<div class="dbk-bar"><label class="dbk-search">🔎<input id="dbk_q" placeholder="رقم الحجز أو العميل أو الفندق أو جهة التحصيل" aria-label="بحث"></label>'
     + '<button type="button" class="dbk-btn" data-dbkx="flt">⚙ فلاتر <span id="dbk_fn"></span></button><button type="button" class="dbk-btn" data-dbkx="save" title="احفظ الفلتر ده">⭐ احفظ الفلتر</button>'
-    + '<span id="dbk_pills" class="dbk-pills"></span><div class="dbk-sp"></div><label class="dbk-sm dbk-grp"><input type="checkbox" id="dbk_grp" checked> تجميع حسب اليوم</label></div>'
+    + '<span id="dbk_pills" class="dbk-pills"></span><div class="dbk-sp"></div><div class="dbk-seg" id="dbk_per" role="group" aria-label="الفترة"></div><label class="dbk-sm dbk-grp"><input type="checkbox" id="dbk_grp" checked> تجميع حسب اليوم</label></div>'
     + '<div id="dbk_saved" class="dbk-saved"></div><div id="dbk_bulk" class="dbk-bulk" style="display:none"></div>'
     + '<div class="dbk-wrap"><div class="dbk-tw"><div class="dbk-tsc"><table class="dbk-t"><thead id="dbk_head"></thead><tbody id="dbk_body"></tbody></table></div><div class="dbk-foot" id="dbk_foot"></div></div>'
     + '<aside class="dbk-panel fwin" data-fw="dbk" id="dbk_panel" aria-label="تفاصيل الحجز"></aside></div>'
     + '<div class="dbk-scrim" id="dbk_scrim"></div><aside class="dbk-drawer" id="dbk_drawer" aria-label="الفلاتر"><div class="dbk-ph"><button type="button" class="dbk-x" data-dbkx="fclose" aria-label="قفل">✕</button><small>كل الفلاتر</small><h3>فلترة الحجوزات</h3></div>'
-    + '<div class="dbk-pb"><label>الفندق<select id="dbk_fh"></select></label><label>جهة التحصيل<select id="dbk_fc"></select></label>'
+    + '<div class="dbk-pb"><div><div class="dbk-lab">الفترة</div><div class="dbk-seg" id="dbk_fper"></div></div>'
+    + '<div class="dbk-2"><label>رقم الحجز<input id="dbk_fid" class="dbk-in" placeholder="مثال: B1020"></label><label>العميل<input id="dbk_fcl" class="dbk-in" placeholder="جزء من الاسم"></label></div>'
+    + '<label>الفندق<select id="dbk_fh"></select></label><label>التعاقد<select id="dbk_fct"></select></label><label>جهة التحصيل<select id="dbk_fc"></select></label>'
     + '<div><div class="dbk-lab">الحالة</div><div class="dbk-chips" id="dbk_fs"></div></div>'
-    + '<label>الدخول من<span class="dbk-date"><input id="dbk_from_disp" placeholder="dd/mm/yyyy" maxlength="10" oninput="avail_onDateTyped(this,\'dbk_from\');_dbkDate_()" onblur="avail_onDateBlur(this,\'dbk_from\');_dbkDate_()"><input type="hidden" id="dbk_from" onchange="_dbkDate_()"><button type="button" onclick="openDatePicker(\'dbk_from\')" aria-label="تقويم">📅</button></span></label>'
-    + '<label>الدخول لحد<span class="dbk-date"><input id="dbk_to_disp" placeholder="dd/mm/yyyy" maxlength="10" oninput="avail_onDateTyped(this,\'dbk_to\');_dbkDate_()" onblur="avail_onDateBlur(this,\'dbk_to\');_dbkDate_()"><input type="hidden" id="dbk_to" onchange="_dbkDate_()"><button type="button" onclick="openDatePicker(\'dbk_to\')" aria-label="تقويم">📅</button></span></label>'
+    + '<div class="dbk-chk"><label><input type="checkbox" id="dbk_fov"> أوفر فقط</label><label id="dbk_fup_l"><input type="checkbox" id="dbk_fup"> غير مدفوع</label><label><input type="checkbox" id="dbk_fnr"> بدون تسكين</label></div>'
+    + '<label>نوع التاريخ<select id="dbk_fdt"><option value="ci">الوصول</option><option value="co">المغادرة</option><option value="stay">داخل الإقامة</option><option value="cr">تاريخ الإنشاء</option></select></label>'
+    + '<label>من<span class="dbk-date"><input id="dbk_from_disp" placeholder="dd/mm/yyyy" maxlength="10" oninput="avail_onDateTyped(this,\'dbk_from\');_dbkDate_()" onblur="avail_onDateBlur(this,\'dbk_from\');_dbkDate_()"><input type="hidden" id="dbk_from" onchange="_dbkDate_()"><button type="button" onclick="openDatePicker(\'dbk_from\')" aria-label="تقويم">📅</button></span></label>'
+    + '<label>إلى<span class="dbk-date"><input id="dbk_to_disp" placeholder="dd/mm/yyyy" maxlength="10" oninput="avail_onDateTyped(this,\'dbk_to\');_dbkDate_()" onblur="avail_onDateBlur(this,\'dbk_to\');_dbkDate_()"><input type="hidden" id="dbk_to" onchange="_dbkDate_()"><button type="button" onclick="openDatePicker(\'dbk_to\')" aria-label="تقويم">📅</button></span></label>'
     + '<label>الترتيب<select id="dbk_fo"><option value="ci">تاريخ الدخول (الأقرب الأول)</option><option value="ciD">تاريخ الدخول (الأبعد الأول)</option><option value="new">الأحدث تسجيلاً</option><option value="id">رقم الحجز</option><option value="val">القيمة (الأعلى الأول)</option></select></label></div>'
     + '<div class="dbk-pa"><button type="button" class="dbk-btn" data-dbkx="fclr">مسح الكل</button><button type="button" class="dbk-btn pri" data-dbkx="fclose">عرض النتائج</button></div></aside>';
 }
@@ -7520,6 +7549,12 @@ function _dbkFillDrawer_() {
   document.getElementById('dbk_fh').innerHTML = opt(hs, DBK.h, 'كل الفنادق');
   document.getElementById('dbk_fc').innerHTML = opt(cs, DBK.c, 'كل الجهات');
   document.getElementById('dbk_fo').value = DBK.o;
+  var cts = {}; (_bkAll || []).forEach(function(b) { if (b.contractId && (!DBK.h || b.hotelName === DBK.h)) cts[b.contractId] = b.hotelContractLabel || b.contractId; });
+  document.getElementById('dbk_fct').innerHTML = '<option value="">كل التعاقدات</option>' + Object.keys(cts).sort().map(function(k) { return '<option value="' + _dbkA_(k) + '"' + (k === DBK.ct ? ' selected' : '') + '>' + _dbkE_(cts[k]) + '</option>'; }).join('');
+  document.getElementById('dbk_fper').innerHTML = [['cur', 'الحالية والقادمة'], ['past', 'السابقة'], ['all', 'الكل']].map(function(x) { return '<button type="button" data-dbkper2="' + x[0] + '" aria-pressed="' + (DBK.per === x[0]) + '">' + x[1] + '</button>'; }).join('');
+  document.getElementById('dbk_fid').value = DBK.id; document.getElementById('dbk_fcl').value = DBK.cl; document.getElementById('dbk_fdt').value = DBK.dt;
+  document.getElementById('dbk_fov').checked = DBK.ov; document.getElementById('dbk_fup').checked = DBK.up; document.getElementById('dbk_fnr').checked = DBK.nr;
+  var upl = document.getElementById('dbk_fup_l'); if (upl) upl.style.display = (_bkCanViewFinance() && _accCan('canView') && !(DBK.flags && DBK.flags.unpaid === null)) ? '' : 'none';
   var st = DBK.st || _dbkDefSt_();
   document.getElementById('dbk_fs').innerHTML = _dbkStatuses_().map(function(s) { return '<button type="button" data-dbkst="' + _dbkA_(s) + '" aria-pressed="' + (st.indexOf(s) > -1) + '">' + _dbkE_(s) + '</button>'; }).join('');
 }
@@ -7527,12 +7562,18 @@ function _dbkPills_() {
   var p = [], dmy = function(i) { return i.split('-').reverse().join('/'); };
   if (DBK.k) p.push(['k', DBK_KP.filter(function(x) { return x[0] === DBK.k; })[0][2]]);
   if (DBK.h) p.push(['h', DBK.h]); if (DBK.c) p.push(['c', DBK.c]);
-  if (DBK.from) p.push(['from', 'من ' + dmy(DBK.from)]); if (DBK.to) p.push(['to', 'لحد ' + dmy(DBK.to)]);
+  var DTL = { ci: 'الوصول', co: 'المغادرة', stay: 'الإقامة', cr: 'الإنشاء' }[DBK.dt];
+  if (DBK.from) p.push(['from', DTL + ' من ' + dmy(DBK.from)]); if (DBK.to) p.push(['to', DTL + ' إلى ' + dmy(DBK.to)]);
+  if (DBK.per !== 'cur') p.push(['per', DBK.per === 'past' ? 'الفترة: السابقة' : 'الفترة: الكل']);
+  if (DBK.id) p.push(['id', 'رقم: ' + DBK.id]); if (DBK.cl) p.push(['cl', 'العميل: ' + DBK.cl]);
+  if (DBK.ct) { var ctb = (_bkAll || []).filter(function(b) { return String(b.contractId) === DBK.ct; })[0]; p.push(['ct', 'التعاقد: ' + (ctb ? ctb.hotelContractLabel : DBK.ct)]); }
+  if (DBK.ov) p.push(['ov', 'أوفر فقط']); if (DBK.up) p.push(['up', 'غير مدفوع']); if (DBK.nr) p.push(['nr', 'بدون تسكين']);
   if (DBK.st && !DBK.k) p.push(['st', 'الحالة: ' + (DBK.st.length ? DBK.st.join('، ') : 'ولا حالة')]);
   document.getElementById('dbk_pills').innerHTML = p.map(function(x) { return '<span class="dbk-pill">' + _dbkE_(x[1]) + '<button type="button" data-dbkrm="' + x[0] + '" aria-label="شيل الفلتر">×</button></span>'; }).join('') + (p.length > 1 ? '<button type="button" class="dbk-lnk" data-dbkx="fclr">مسح الكل</button>' : '');
-  var n = [DBK.h, DBK.c, DBK.from, DBK.to].filter(Boolean).length + (DBK.st ? 1 : 0); document.getElementById('dbk_fn').textContent = n ? '(' + n + ')' : '';
+  var n = [DBK.h, DBK.c, DBK.from, DBK.to, DBK.id, DBK.cl, DBK.ct, DBK.ov, DBK.up, DBK.nr].filter(Boolean).length + (DBK.st ? 1 : 0) + (DBK.per !== 'cur' ? 1 : 0); document.getElementById('dbk_fn').textContent = n ? '(' + n + ')' : '';
   var t = new Date(), ti = _dbkT_(); var el = document.getElementById('dbk_today'); if (el) el.textContent = DBK_WD[t.getDay()] + ' ' + ti.split('-').reverse().join('/');
   _dbkSavedRender_();
+  var per = document.getElementById('dbk_per'); if (per) { var ph = [['cur', 'الحالية والقادمة'], ['past', 'السابقة'], ['all', 'الكل']].map(function(x) { return '<button type="button" data-dbkper2="' + x[0] + '" aria-pressed="' + (DBK.per === x[0]) + '">' + x[1] + '</button>'; }).join(''); if (per._h !== ph) { per._h = ph; per.innerHTML = ph; } }
 }
 // ── تحديد أكتر من حجز ──
 function _dbkChecked_() { return (_bkAll || []).filter(function(b) { return DBK.chk[b.bookingId]; }); }
@@ -7548,7 +7589,7 @@ function _dbkLoadSaved_() {
   DBK.savedLoaded = true;
   google.script.run.withSuccessHandler(function(v) { try { DBK.saved = v ? JSON.parse(v) : []; } catch (e) { DBK.saved = []; } if (DBK.on) _dbkSavedRender_(); }).withFailureHandler(function() { DBK.saved = []; }).getUserPreference(sessionUser.username, 'dbk_saved_filters');
 }
-function _dbkSnap_() { return { k: DBK.k, q: DBK.q, h: DBK.h, c: DBK.c, st: DBK.st, from: DBK.from, to: DBK.to, o: DBK.o }; }
+function _dbkSnap_() { return { k: DBK.k, q: DBK.q, h: DBK.h, c: DBK.c, st: DBK.st, from: DBK.from, to: DBK.to, o: DBK.o, id: DBK.id, cl: DBK.cl, ct: DBK.ct, dt: DBK.dt, per: DBK.per, ov: DBK.ov, up: DBK.up, nr: DBK.nr }; }
 function _dbkSavePersist_() { google.script.run.withFailureHandler(function(e) { showToast('ما اتحفظش: ' + ((e && e.message) || e), 'error'); }).saveUserPreference(sessionUser.username, 'dbk_saved_filters', JSON.stringify(DBK.saved || [])); }
 function _dbkSavedRender_() {
   var el = document.getElementById('dbk_saved'); if (!el) return; var S = DBK.saved || [];
@@ -7565,6 +7606,7 @@ function _dbkSaveAsk_() {
 function _dbkApplySaved_(i) {
   var s = (DBK.saved || [])[i]; if (!s) return; var f = s.f || {};
   DBK.k = f.k || ''; DBK.q = f.q || ''; DBK.h = f.h || ''; DBK.c = f.c || ''; DBK.st = f.st || null; DBK.from = f.from || ''; DBK.to = f.to || ''; DBK.o = f.o || 'ci'; DBK.page = 1;
+  DBK.id = f.id || ''; DBK.cl = f.cl || ''; DBK.ct = f.ct || ''; DBK.dt = f.dt || 'ci'; DBK.per = f.per || 'cur'; DBK.ov = !!f.ov; DBK.up = !!f.up; DBK.nr = !!f.nr; if (DBK.up || DBK.nr) _dbkFlags_();
   var q = document.getElementById('dbk_q'); if (q) q.value = DBK.q;
   _dbkSetDateFields_(); _dbkRender_();
 }
@@ -7592,17 +7634,18 @@ function _dbkPanel_() {
     + (_canViewAuditFor('bookings') ? '<button type="button" class="dbk-lnk" data-dbka="h" data-id="' + _dbkA_(b.bookingId) + '">السجل كله ›</button>' : '') + ' <button type="button" class="dbk-lnk" data-dbka="v" data-id="' + _dbkA_(b.bookingId) + '">كل التفاصيل ›</button></div>'
     + '</div><div class="dbk-pa">' + acts.map(function(x, i) { return '<button type="button" class="dbk-btn' + (i === 0 ? ' pri' : '') + (x[0] === 'd' ? ' del' : '') + '" data-dbka="' + x[0] + '" data-id="' + _dbkA_(b.bookingId) + '">' + x[1] + ' ' + x[2] + '</button>'; }).join('') + '</div>';
 }
-function _dbkClearF_() { DBK.k = ''; DBK.h = ''; DBK.c = ''; DBK.st = null; DBK.from = ''; DBK.to = ''; DBK.page = 1; _dbkSetDateFields_(); }
+function _dbkClearF_() { DBK.k = ''; DBK.h = ''; DBK.c = ''; DBK.st = null; DBK.from = ''; DBK.to = ''; DBK.id = ''; DBK.cl = ''; DBK.ct = ''; DBK.dt = 'ci'; DBK.per = 'cur'; DBK.ov = DBK.up = DBK.nr = false; DBK.page = 1; _dbkSetDateFields_(); }
 document.addEventListener('click', function(e) {
   if (!DBK.on || !e.target.closest) return;
   var root = document.getElementById('dbk_root'); if (!root || !root.contains(e.target)) return;
-  var t = e.target.closest('[data-dbkk],[data-dbka],[data-dbkx],[data-dbkrm],[data-dbkpg],[data-dbkst],[data-dbks],[data-dbksv],[data-dbksvd],[data-dbkchk],[data-dbkall],[data-dbkid],#dbk_scrim');
+  var t = e.target.closest('[data-dbkk],[data-dbka],[data-dbkx],[data-dbkrm],[data-dbkpg],[data-dbkst],[data-dbks],[data-dbksv],[data-dbksvd],[data-dbkchk],[data-dbkall],[data-dbkid],[data-dbkper2],#dbk_scrim');
   if (!t) return; var d = t.dataset;
   if (d.dbkchk != null) { if (t.checked) DBK.chk[d.dbkchk] = 1; else delete DBK.chk[d.dbkchk]; _dbkBulk_(); return; }
   if (t.hasAttribute('data-dbkall')) { var on = t.checked, L = _dbkList_(), per = _pgSize_('bookings'); L.slice((DBK.page - 1) * per, DBK.page * per).forEach(function(b) { if (on) DBK.chk[b.bookingId] = 1; else delete DBK.chk[b.bookingId]; }); _dbkRender_(); return; }
   if (d.dbkk) { DBK.k = DBK.k === d.dbkk ? '' : d.dbkk; DBK.page = 1; _dbkRender_(); return; }
   if (d.dbka) { dbkAct(d.dbka, d.id); return; }
-  if (d.dbkrm) { var k = d.dbkrm; if (k === 'st') DBK.st = null; else DBK[k] = ''; if (k === 'from' || k === 'to') _dbkSetDateFields_(); DBK.page = 1; _dbkRender_(); return; }
+  if (d.dbkper2) { DBK.per = d.dbkper2; DBK.page = 1; _dbkRender_(); _dbkFillDrawer_(); return; }
+  if (d.dbkrm) { var k = d.dbkrm; if (k === 'st') DBK.st = null; else if (k === 'per') DBK.per = 'cur'; else if (k === 'ov' || k === 'up' || k === 'nr') DBK[k] = false; else DBK[k] = ''; if (k === 'from' || k === 'to') _dbkSetDateFields_(); DBK.page = 1; _dbkRender_(); return; }
   if (d.dbkpg) { DBK.page = +d.dbkpg; _dbkRender_(); return; }
   if (d.dbkst) { var s = d.dbkst, cur = (DBK.st || _dbkDefSt_()).slice(); cur = cur.indexOf(s) > -1 ? cur.filter(function(x) { return x !== s; }) : cur.concat(s); DBK.st = cur; DBK.page = 1; _dbkRender_(); _dbkFillDrawer_(); return; }
   if (d.dbks) { var m = { ci: 'ci', val: 'val', id: 'new', client: 'client', hotel: 'hotel' }[d.dbks]; DBK.o = (DBK.o === m && m === 'ci') ? 'ciD' : m; _dbkRender_(); return; }
@@ -7624,13 +7667,16 @@ document.addEventListener('click', function(e) {
   if (d.dbkid != null && !e.target.closest('.dbk-ck,.dbk-acts')) { DBK.sel = DBK.sel === d.dbkid ? null : d.dbkid; _dbkRender_(); }
 });
 function _dbkDrawer_(open) { if (open) _dbkFillDrawer_(); document.getElementById('dbk_drawer').classList.toggle('open', open); document.getElementById('dbk_scrim').classList.toggle('open', open); }
-document.addEventListener('input', function(e) { if (DBK.on && e.target.id === 'dbk_q') { DBK.q = e.target.value; DBK.page = 1; _dbkRender_(); } });
+document.addEventListener('input', function(e) { if (!DBK.on) return; var id = e.target.id; if (id === 'dbk_q') { DBK.q = e.target.value; DBK.page = 1; _dbkRender_(); } else if (id === 'dbk_fid' || id === 'dbk_fcl') { DBK[id.slice(5)] = e.target.value.trim(); DBK.page = 1; _dbkRender_(); } });
 document.addEventListener('change', function(e) {
   if (!DBK.on) return; var id = e.target.id;
   if (id === 'dbk_grp') { DBK.grp = e.target.checked; _dbkRender_(); }
   else if (id === 'dbk_fh') { DBK.h = e.target.value; DBK.page = 1; _dbkRender_(); }
   else if (id === 'dbk_fc') { DBK.c = e.target.value; DBK.page = 1; _dbkRender_(); }
   else if (id === 'dbk_fo') { DBK.o = e.target.value; _dbkRender_(); }
+  else if (id === 'dbk_fct') { DBK.ct = e.target.value; DBK.page = 1; _dbkRender_(); }
+  else if (id === 'dbk_fdt') { DBK.dt = e.target.value; DBK.page = 1; _dbkRender_(); }
+  else if (id === 'dbk_fov' || id === 'dbk_fup' || id === 'dbk_fnr') { DBK[id.slice(5)] = e.target.checked; DBK.page = 1; if ((DBK.up || DBK.nr) && !DBK.flags) _dbkFlags_(); _dbkRender_(); }
   else if (e.target.hasAttribute && e.target.hasAttribute('data-dbkper')) { DBK.page = 1; _pgChangeSize('bookings', e.target.value); }
 });
 document.addEventListener('keydown', function(e) {
