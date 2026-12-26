@@ -1058,6 +1058,72 @@ body.nm-old-tmp .nm-back { display:block; }
 .dbk-nb { margin-inline-start:auto; background:#c9a84c; color:#1a3d2b; border-radius:8px; font-size:11px; font-weight:800; padding:0 6px; }
 @media (max-width:1250px) { .dbk-kpi .ic { display:none; } .dbk-panel { width:310px; } }
 @media (prefers-reduced-motion:reduce) { .dbk-drawer, .dbk-acts { transition:none; } }
+/* V4.16 — شاشة التوافر للكمبيوتر بالتصميم الجديد */
+#dav_root { display:none; --dg:#1a3d2b; --dg2:#24533b; --dgold:#c9a84c; --dline:#e4e0d4; --dsoft:#f6f4ee; --dmut:#6b7466; color:#1a2416; font-size:14px; position:relative; }
+#Availability_Screen.dav-on > :not(#dav_root) { display:none !important; }
+#Availability_Screen.dav-on > #dav_root { display:block; }
+#dav_root button, #dav_root input { font-family:inherit; }
+.dav-top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+.dav-top h2 { margin:0; font-size:22px; font-weight:900; color:var(--dg); }
+.dav-per { display:flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--dline); border-radius:11px; padding:2px 6px; }
+.dav-per > button { border:0; background:var(--dsoft); border-radius:8px; width:30px; height:30px; cursor:pointer; font-weight:900; font-size:15px; }
+.dav-pt b { font-size:14px; } .dav-pt small { color:var(--dmut); font-size:12px; margin-inline-start:6px; }
+.dav-dt { height:30px !important; border-radius:8px !important; width:150px; }
+.dav-seg { display:inline-flex; background:#fff; border:1.5px solid var(--dline); border-radius:11px; padding:2px; }
+.dav-seg button { border:0; background:none; border-radius:8px; padding:4px 11px; font-weight:700; font-size:13px; cursor:pointer; min-height:30px; }
+.dav-seg button[aria-pressed=true] { background:var(--dg); color:#fff; }
+.dav-card { background:#fff; border:1px solid var(--dline); border-radius:14px; overflow:hidden; margin-bottom:10px; }
+.dav-ch { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--dline); background:var(--dsoft); flex-wrap:wrap; }
+.dav-ch h3 { margin:0; font-size:14px; font-weight:900; }
+.dav-lg { display:flex; gap:10px; font-size:12px; color:var(--dmut); margin-inline-start:auto; flex-wrap:wrap; }
+.dav-lg i { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:middle; margin-inline-end:4px; }
+.dav-lg i.c0 { background:#dcfce7; } .dav-lg i.c1 { background:#fef3c7; } .dav-lg i.c2 { background:#fde2e2; } .dav-lg i.c3 { background:#b91c1c; }
+.dav-lg i.b-ok { background:#1a3d2b; } .dav-lg i.b-n { background:#2f7a55; } .dav-lg i.b-w { background:#f5d48a; } .dav-lg i.b-i { background:#c7d2fe; } .dav-lg i.b-ov { background:#b91c1c; } .dav-lg i.b-buy { background:#ddd6fe; }
+.dav-msg { padding:30px; text-align:center; color:var(--dmut); } .dav-msg.err { color:#b91c1c; }
+.dav-grid { display:grid; overflow-x:auto; position:relative; }
+.dav-hd { background:var(--dsoft); font-size:11.5px; font-weight:700; color:var(--dmut); text-align:center; line-height:1.25; padding:4px 0; border-bottom:1px solid var(--dline); border-inline-start:1px solid var(--dline); white-space:nowrap; }
+.dav-hd b { display:block; color:#1a2416; font-size:13px; } .dav-hd small { display:block; font-size:10.5px; font-weight:600; }
+.dav-hd.t { background:var(--dg); color:#d7e4da; } .dav-hd.t b { color:#fff; } .dav-hd.t small { color:#d7e4da; }
+.dav-hd.wk { color:#7a5a12; }
+.dav-corner { position:sticky; right:0; z-index:3; }
+.dav-lb { position:sticky; right:0; z-index:2; background:#fff; border:0; border-bottom:1px solid var(--dline); text-align:start; padding:4px 10px; font-weight:800; font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer; min-height:34px; }
+.dav-lb small { color:var(--dmut); font-weight:600; font-size:11.5px; }
+.dav-lb.on { background:#eef5f0; box-shadow:inset -3px 0 0 var(--dgold); }
+.dav-lb.st { cursor:default; color:var(--dmut); font-weight:700; font-size:12px; }
+.dav-cell { font-size:12.5px; font-weight:800; text-align:center; border-bottom:1px solid var(--dline); border-inline-start:1px solid var(--dline); display:grid; place-items:center; min-height:34px; cursor:pointer; user-select:none; }
+.dav-cell.c0 { background:#dcfce7; color:#15803d; } .dav-cell.c1 { background:#fef3c7; color:#b45309; } .dav-cell.c2 { background:#fde2e2; color:#b91c1c; } .dav-cell.c3 { background:#b91c1c; color:#fff; } .dav-cell.cx { background:#f3f4f6; color:#9ca3af; }
+.dav-cell.tc { box-shadow:inset 0 0 0 2px var(--dg); }
+.dav-cell.sel { outline:3px solid var(--dgold); outline-offset:-3px; }
+.dav-cell.rng { background:#fdf6e3 !important; color:#7a5a12 !important; box-shadow:inset 0 0 0 2px var(--dgold); }
+.dav-cell:focus-visible, .dav-bar:focus-visible, .dav-lb:focus-visible { outline:3px solid var(--dgold); outline-offset:-2px; }
+.dav-gw .dav-gsc { overflow:auto; max-height:calc(100vh - 420px); min-height:200px; }
+.dav-gantt .dav-hd { position:sticky; top:0; z-index:2; }
+.dav-gantt .dav-corner { z-index:4; }
+.dav-lane { border-bottom:1px solid #f0ede4; border-inline-start:1px solid #f0ede4; min-height:33px; }
+.dav-lane.t { background:#f3f8f4; }
+.dav-tc { direction:ltr; font-size:12px; font-weight:700; text-align:center; border-bottom:1px solid var(--dline); border-inline-start:1px solid var(--dline); padding:5px 0; }
+.dav-tc.g, .dav-gt .g { color:#15803d; } .dav-tc.w { color:#b45309; } .dav-tc.r, .dav-ovn .r, .dav-pl .r, .dav-rbar .r { color:#b91c1c; }
+.dav-tc.f { background:#fffbef; }
+.dav-hidden { padding:10px; color:var(--dmut); font-size:13px; border-bottom:1px solid var(--dline); text-align:center; }
+.dav-bar { position:absolute; height:25px; border-radius:7px; font-size:12px; font-weight:800; padding:0 8px; display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.14); border:0; z-index:1; font-family:inherit; }
+.dav-bar small { font-weight:600; opacity:.85; }
+.dav-bar.ok { background:#1a3d2b; color:#fff; } .dav-bar.n { background:#2f7a55; color:#fff; } .dav-bar.w { background:#f5d48a; color:#5c4210; } .dav-bar.i { background:#c7d2fe; color:#3730a3; } .dav-bar.ov { background:#b91c1c; color:#fff; } .dav-bar.buy { background:#ddd6fe; color:#5b21b6; }
+.dav-bar:hover { filter:brightness(1.08); } .dav-bar.hl { outline:3px solid var(--dgold); }
+.dav-fin { font-size:12.5px; display:flex; gap:6px; align-items:center; cursor:pointer; }
+.dav-gt { width:100%; border-collapse:collapse; } .dav-gt th, .dav-gt td { padding:8px 12px; border-bottom:1px solid var(--dline); text-align:start; font-size:13.5px; } .dav-gt th { background:var(--dsoft); color:var(--dmut); font-size:12px; }
+.dav-panel { position:fixed; top:0; bottom:0; left:0; width:360px; background:#fff; box-shadow:10px 0 40px rgba(0,0,0,.18); transform:translateX(-105%); transition:transform .2s; z-index:1501; display:flex; flex-direction:column; }
+.dav-panel.open { transform:none; }
+.dav-panel .dbk-ph small { display:block; }
+#dav_root .dbk-scrim { background:rgba(15,36,25,.18); }
+.dav-k3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; gap:6px; } .dav-k3 b { display:block; font-size:20px; } .dav-k3 span { font-size:12px; color:var(--dmut); }
+.dav-pl { list-style:none; margin:0; padding:0; font-size:13.5px; } .dav-pl li { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--dline); gap:8px; }
+.dav-li { display:flex; justify-content:space-between; width:100%; border:0; background:none; cursor:pointer; padding:0; gap:8px; text-align:start; font-size:13.5px; }
+.dav-li:hover { color:var(--dg2); text-decoration:underline; }
+.dav-ovn { background:#fee2e2; color:#991b1b; border-radius:10px; padding:8px 10px; font-weight:800; font-size:13px; }
+.dav-rbar { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--dg); color:#fff; border-radius:14px; padding:8px 10px 8px 16px; display:none; align-items:center; gap:10px; box-shadow:0 8px 30px rgba(0,0,0,.25); z-index:1400; font-size:14px; }
+.dav-rbar.open { display:flex; } .dav-rbar .r { color:#fecaca; }
+.dav-ghost { background:transparent !important; color:#fff !important; border-color:rgba(255,255,255,.4) !important; }
+@media (prefers-reduced-motion:reduce) { .dav-panel { transition:none; } }
 /* V4.07 — نسك */
 .nm-nag { display:flex; gap:10px; align-items:center; }
 .nm-nag .pp { flex:none; width:58px; height:58px; border-radius:14px; background:var(--nm-nskS); color:var(--nm-nsk); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; font-size:11px; font-weight:700; }
@@ -2031,6 +2097,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
         <div class="user-dropdown-item" id="m_view_switch" onclick="_mCycleViewMode();closeUserDropdown()">📱 عرض الموبايل</div>
         <div class="user-dropdown-item" onclick="closeUserDropdown();nmSetUi('new')">✨ التصميم الجديد للموبايل</div>
         <div class="user-dropdown-item dbk-ddi" onclick="closeUserDropdown();dbkSetUi(_dbkPref_()==='old'?'new':'old')">🖥 شكل الحجوزات: جديد / قديم</div>
+        <div class="user-dropdown-item dbk-ddi" onclick="closeUserDropdown();davSetUi(_davPref_()==='old'?'new':'old')">🗓 شكل التوافر: جديد / قديم</div>
         <div class="user-dropdown-item" onclick="openChangePasswordModal();closeUserDropdown()">🔑 تغيير كلمة المرور</div>
         <div class="user-dropdown-item" onclick="testBrowserNotification();closeUserDropdown()">🔔 اختبار إشعارات المتصفح</div>
         <div class="user-dropdown-item" onclick="closeUserDropdown();logoutAllMyDevices()">📵 خروج من كل أجهزتي</div>
@@ -2194,6 +2261,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
 
     <!-- شاشة التوافر -->
     <div id="Availability_Screen" class="screen active-screen">
+      <div id="dav_root"></div>
       <div class="avail-toolbar">
         <div class="form-group" style="margin:0;min-width:220px;">
           <label>الفندق</label>
@@ -2230,6 +2298,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
           </div>
         </div>
         <button class="btn-secondary" style="height:38px;" onclick="loadAvailabilityData()">🔄 تحديث</button>
+        <button class="btn-secondary" id="dav_back_new" type="button" style="height:38px;display:none;" onclick="davSetUi('new')">✨ الشكل الجديد</button>
         <button class="avail-toggle-btn" id="avail_panel_toggle" title="إخفاء/إظهار بيانات الحجوزات" style="height:38px;" onclick="toggleAvailPanel()">◄</button>
         <button class="btn-secondary" style="height:38px;" onclick="openAvailColumnsModal()">⚙️ أعمدة</button>
         <button class="btn-secondary" style="height:38px;" onclick="printAvailabilityChart()">🖨️ طباعة</button>
@@ -7444,6 +7513,334 @@ document.addEventListener('keydown', function(e) {
   var rows = [].slice.call(document.querySelectorAll('#dbk_body tr.dbk-r')), i = rows.map(function(r) { return r.dataset.dbkid; }).indexOf(DBK.sel), n = rows[i + (e.key === 'ArrowDown' ? 1 : -1)];
   if (n) { e.preventDefault(); DBK.sel = n.dataset.dbkid; _dbkRender_(); var r = document.querySelector('#dbk_body tr.dbk-r.sel'); if (r) r.focus(); }
 });
+// ═══════════════════════════════════════════════════════════════
+// V4.16 — شاشة التوافر للكمبيوتر بالتصميم الجديد (DAV): خريطة الفنادق المسموحة يوم بيوم (getNightlyAvailability)،
+// وحجوزات الفندق المختار كأشرطة + المتعاقد/المحجوز/الفاضي + المالي (getAvailabilityDataMulti — نفس صلاحيات الشاشة القديمة:
+// الفنادق المسموحة، بيانات الحجز، المالية)، لوحة اليوم، لوحة الحجز، سحب فترة فاضية للحجز، الفراغات، الطباعة،
+// والرجوع للشكل القديم لأي مستخدم (ha_dav_ui = 'old').
+// ═══════════════════════════════════════════════════════════════
+var DAV = { from: '', n: 14, hotel: '', day: null, rs: null, re: null, drag: false, fin: false, view: 'chart', heat: null, hd: null, err: '', key: 0, hkey: 0, bar: null, on: false, cache: {} };
+function _davPref_() { try { return localStorage.getItem('ha_dav_ui') || 'new'; } catch (e) { return 'new'; } }
+function davSetUi(v) {
+  try { localStorage.setItem('ha_dav_ui', v); } catch (e) {}
+  _davSync_(true);
+  if (v === 'old' && typeof initAvailabilityScreen === 'function') { try { initAvailabilityScreen(); _avSyncHScrollProxy(); } catch (e) {} }
+  showToast(v === 'old' ? 'اتفتح الشكل القديم للتوافر. ترجع للجديد من زرار «✨ الشكل الجديد» أو من قايمة اسمك.' : 'اتفتح الشكل الجديد للتوافر.', 'info');
+}
+function _davWanted_() { return _davPref_() !== 'old' && !(typeof _mIsOn === 'function' && _mIsOn()) && !(typeof nmActive === 'function' && nmActive()); }
+function _davSync_(load) {
+  var scr = document.getElementById('Availability_Screen'); if (!scr) return;
+  var on = _davWanted_(); DAV.on = on; scr.classList.toggle('dav-on', on);
+  var back = document.getElementById('dav_back_new'); if (back) back.style.display = (!on && _davPref_() === 'old' && !(typeof _mIsOn === 'function' && _mIsOn())) ? '' : 'none';
+  if (!on) return;
+  try { _avHideHScrollProxy(); } catch (e) {}
+  var root = document.getElementById('dav_root'); if (root && !root.firstChild) root.innerHTML = _davShell_();
+  if (!DAV.from) DAV.from = _nmToday_();
+  if (load) _davLoad(false); else _davRender_();
+}
+function _davDays_() { var a = []; for (var i = 0; i < DAV.n; i++) a.push(_nmAdd_(DAV.from, i)); return a; }
+function _davHotels_() { return DAV.heat ? DAV.heat.hotels : []; }
+function _davHeatOf_(h) { return _davHotels_().filter(function(x) { return x.hotel === h; })[0] || null; }
+function _davLoad(force) {
+  var k = ++DAV.key, key = DAV.from + '|' + DAV.n, c = DAV.cache['h|' + key];
+  if (c && !force) { DAV.heat = c; _davAfterHeat_(force); return; }
+  if (!DAV.heat || DAV.heat.fromIso !== DAV.from || DAV.heat.nights !== DAV.n) { DAV.heat = null; DAV.hd = null; }
+  DAV.err = ''; _davRender_();
+  google.script.run.withSuccessHandler(function(d) { if (k !== DAV.key) return; DAV.cache['h|' + key] = d; DAV.heat = d; _davAfterHeat_(force); })
+    .withFailureHandler(function(e) { if (k !== DAV.key) return; DAV.err = (e && e.message) || String(e); _davRender_(); })
+    .getNightlyAvailability(DAV.from, DAV.n, sessionUser.username);
+}
+function _davAfterHeat_(force) {
+  var hs = _davHotels_().map(function(h) { return h.hotel; });
+  if (hs.indexOf(DAV.hotel) < 0) DAV.hotel = hs[0] || '';
+  _davRender_(); _davLoadHotel(force);
+}
+function _davMonths_() {
+  var d = _davDays_(), out = [], seen = {};
+  d.forEach(function(iso) { var y = +iso.slice(0, 4), m = +iso.slice(5, 7), k = y + '-' + m; if (!seen[k]) { seen[k] = 1; out.push({ year: y, month: m }); } });
+  return out;
+}
+function _davLoadHotel(force) {
+  if (!DAV.hotel) return;
+  var hk = ++DAV.hkey, key = DAV.hotel + '|' + DAV.from + '|' + DAV.n, c = DAV.cache['d|' + key];
+  if (c && !force) { DAV.hd = c; _davRender_(); return; }
+  if (!DAV.hd || DAV.hd.key !== key) DAV.hd = null;
+  _davRender_();
+  var hotel = DAV.hotel, months = _davMonths_();
+  google.script.run.withSuccessHandler(function(res) {
+    if (hk !== DAV.hkey) return;
+    var D = _davDays_(), idx = {}; D.forEach(function(iso, i) { idx[iso] = i; });
+    var z = function() { return D.map(function() { return 0; }); };
+    var hd = { key: key, hotel: hotel, cap: z(), booked: z(), sales: z(), cost: z(), rows: [], bookingHidden: false, financeHidden: false };
+    var seen = {};
+    (res || []).forEach(function(r, mi) {
+      if (!r) return; var y = months[mi].year, m = months[mi].month;
+      if (r.bookingDataHidden) hd.bookingHidden = true; if (r.financeHidden) hd.financeHidden = true;
+      (r.dayHeaders || []).forEach(function(h, di) {
+        var iso = y + '-' + String(m).padStart(2, '0') + '-' + String(h.day).padStart(2, '0'), i = idx[iso]; if (i == null) return;
+        hd.cap[i] = Number((r.dailyCapacity || [])[di]) || 0; hd.booked[i] = Number((r.dailyBooked || [])[di]) || 0;
+        hd.sales[i] = Number((r.dailySales || [])[di]) || 0; hd.cost[i] = Number((r.dailyCost || [])[di]) || 0;
+      });
+      (r.bookingRows || []).forEach(function(b) {
+        if (seen[b.bookingId]) return; var ci = _nmIso_(b.checkIn), co = _nmIso_(b.checkOut);
+        if (!ci || !co || co <= D[0] || ci > D[D.length - 1]) return;
+        seen[b.bookingId] = 1; b._ci = ci; b._co = co; hd.rows.push(b);
+      });
+    });
+    hd.rows.sort(function(a, b) { return a._ci < b._ci ? -1 : a._ci > b._ci ? 1 : (Number(b.roomCount) - Number(a.roomCount)); });
+    DAV.cache['d|' + key] = hd; DAV.hd = hd; _davRender_();
+  }).withFailureHandler(function(e) { if (hk !== DAV.hkey) return; DAV.hd = { key: key, err: (e && e.message) || String(e), rows: [] }; _davRender_(); })
+    .getAvailabilityDataMulti(hotel, months, sessionUser.username);
+}
+function _davE_(s) { return escapeHtml(String(s == null ? '' : s)); }
+function _davA_(s) { return escapeHtmlAttr(String(s == null ? '' : s)); }
+var DAV_WD = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+function _davDm_(iso) { return (+iso.slice(8, 10)) + '/' + (+iso.slice(5, 7)); }
+function _davWd_(iso) { return DAV_WD[new Date(iso + 'T00:00:00').getDay()]; }
+function _davCls_(av, cap) { return av < 0 ? 'c3' : av === 0 ? (cap > 0 ? 'c2' : 'cx') : av <= Math.max(1, Math.ceil(cap * 0.25)) ? 'c1' : 'c0'; }
+function _davBarCls_(b) { if (Number(b.roomCount) < 0) return 'buy'; if (b.overCapacity) return 'ov'; return { 'مؤكد': 'ok', 'مؤكد نسك': 'n', 'انتظار': 'w', 'مبدئي': 'i' }[b.status] || 'i'; }
+function _davShell_() {
+  return '<div class="dav-top"><h2>التوافر</h2>'
+    + '<div class="dav-per"><button type="button" data-davx="prev" aria-label="الفترة اللي فاتت">›</button><div class="dav-pt"><b id="dav_perT"></b><small id="dav_perH"></small></div><button type="button" data-davx="next" aria-label="الفترة الجاية">‹</button>'
+    + '<span class="dbk-date dav-dt"><input id="dav_from_disp" placeholder="dd/mm/yyyy" maxlength="10" aria-label="من يوم" oninput="avail_onDateTyped(this,\'dav_from\');_davDate_()" onblur="avail_onDateBlur(this,\'dav_from\');_davDate_()"><input type="hidden" id="dav_from" onchange="_davDate_()"><button type="button" onclick="openDatePicker(\'dav_from\')" aria-label="تقويم">📅</button></span></div>'
+    + '<div class="dav-seg" id="dav_len">' + [7, 14, 21, 30].map(function(n) { return '<button type="button" data-davn="' + n + '">' + n + ' ' + (n > 10 ? 'ليلة' : 'ليالي') + '</button>'; }).join('') + '</div>'
+    + '<button type="button" class="dbk-btn" data-davx="today">النهارده</button><div class="dbk-sp"></div>'
+    + '<div class="dav-seg" id="dav_view"><button type="button" data-davv="chart">الشارت</button><button type="button" data-davv="gaps">الفراغات</button></div>'
+    + '<button type="button" class="dbk-btn" data-davx="old">الشكل القديم</button><button type="button" class="dbk-btn" data-davx="print">🖨 طباعة</button><button type="button" class="dbk-btn" data-davx="refresh" aria-label="تحديث">🔄</button>'
+    + '<button type="button" class="dbk-btn gold" id="dav_add" data-davx="add">＋ حجز جديد</button></div>'
+    + '<div id="dav_body"></div><div class="dav-rbar" id="dav_rbar"></div>'
+    + '<div class="dbk-scrim" id="dav_scrim"></div><aside class="dav-panel" id="dav_panel" aria-label="التفاصيل"></aside>';
+}
+function _davHead_(D) {
+  var T = _nmToday_();
+  return '<div class="dav-hd dav-corner"></div>' + D.map(function(iso) { var wd = new Date(iso + 'T00:00:00').getDay();
+    return '<div class="dav-hd' + (iso === T ? ' t' : wd === 5 ? ' wk' : '') + '">' + DAV_WD[wd] + '<b>' + _davDm_(iso) + '</b><small>' + _davE_(_nmH_(iso)) + '</small></div>'; }).join('');
+}
+function _davRender_() {
+  if (!DAV.on) return; var body = document.getElementById('dav_body'); if (!body) return;
+  var D = _davDays_(), last = _nmAdd_(DAV.from, DAV.n);
+  document.getElementById('dav_perT').textContent = 'من ' + _davDm_(DAV.from) + ' لـ ' + _davDm_(last);
+  document.getElementById('dav_perH').textContent = _nmH_(DAV.from) + ' ← ' + _nmH_(last);
+  var fd = document.getElementById('dav_from_disp'), fh = document.getElementById('dav_from'); if (fh && fh.value !== DAV.from) { fh.value = DAV.from; if (fd && document.activeElement !== fd) fd.value = DAV.from.split('-').reverse().join('/'); }
+  [].forEach.call(document.querySelectorAll('#dav_len [data-davn]'), function(b) { b.setAttribute('aria-pressed', +b.dataset.davn === DAV.n); });
+  [].forEach.call(document.querySelectorAll('#dav_view [data-davv]'), function(b) { b.setAttribute('aria-pressed', b.dataset.davv === DAV.view); });
+  var add = document.getElementById('dav_add'); if (add) add.style.display = _bkCanAdd() ? '' : 'none';
+  if (DAV.err) { body.innerHTML = '<div class="dav-card dav-msg err">' + _davE_(DAV.err) + '</div>'; return; }
+  if (!DAV.heat) { body.innerHTML = '<div class="dav-card dav-msg">جاري حساب التوافر…</div>'; return; }
+  var H = _davHotels_();
+  if (!H.length) { body.innerHTML = '<div class="dav-card dav-msg">مفيش فنادق متعاقد معاها في الفترة دي ضمن صلاحياتك.</div>'; _davPanel_(); return; }
+  var cols = 'grid-template-columns:190px repeat(' + DAV.n + ',minmax(52px,1fr))', T = _nmToday_();
+  var heat = '<div class="dav-card"><div class="dav-ch"><h3>الفنادق — الغرف الفاضية كل ليلة</h3><div class="dav-lg"><span><i class="c0"></i>فاضي كتير</span><span><i class="c1"></i>قرب يخلص</span><span><i class="c2"></i>مليان</span><span><i class="c3"></i>أوفر</span></div></div>'
+    + '<div class="dav-grid" id="dav_heat" style="' + cols + '">' + _davHead_(D)
+    + H.map(function(h) {
+      var maxCap = 0; h.cap.forEach(function(c, i) { maxCap = Math.max(maxCap, c + (h.bought[i] || 0)); });
+      return '<button type="button" class="dav-lb' + (h.hotel === DAV.hotel ? ' on' : '') + '" data-davh="' + _davA_(h.hotel) + '">' + _davE_(h.hotel) + ' <small>' + maxCap + ' غرفة</small></button>'
+        + D.map(function(iso, i) {
+          var av = h.avail[i], cap = h.cap[i] + (h.bought[i] || 0), inR = DAV.rs != null && h.hotel === DAV.hotel && i >= Math.min(DAV.rs, DAV.re) && i <= Math.max(DAV.rs, DAV.re);
+          return '<div class="dav-cell ' + _davCls_(av, cap) + (iso === T ? ' tc' : '') + (DAV.day === i && h.hotel === DAV.hotel ? ' sel' : '') + (inR ? ' rng' : '') + '" tabindex="0" data-davc="' + _davA_(h.hotel) + '|' + i + '" title="' + _davA_(h.hotel + ' — ' + _davWd_(iso) + ' ' + _davDm_(iso) + ': ' + (av < 0 ? 'أوفر ' + (-av) : av + ' فاضي من ' + cap)) + '">' + (cap === 0 && av === 0 ? '—' : av < 0 ? '−' + (-av) : av) + '</div>';
+        }).join('');
+    }).join('') + '</div></div>';
+  body.innerHTML = heat + (DAV.view === 'gaps' ? _davGaps_(D) : _davGantt_(D, cols));
+  if (DAV.view === 'chart') requestAnimationFrame(_davBars_);
+  _davPanel_(); _davRbar_();
+}
+function _davGantt_(D, cols) {
+  var hd = DAV.hd, h = _davHeatOf_(DAV.hotel);
+  var head = '<div class="dav-ch"><h3>' + _davE_(DAV.hotel) + (hd && hd.rows && !hd.bookingHidden ? ' — ' + hd.rows.length + ' حجز في الفترة' : '') + '</h3>'
+    + '<div class="dav-lg"><span><i class="b-ok"></i>مؤكد</span><span><i class="b-n"></i>مؤكد نسك</span><span><i class="b-w"></i>انتظار</span><span><i class="b-i"></i>مبدئي</span><span><i class="b-ov"></i>أوفر</span><span><i class="b-buy"></i>شراء</span></div><div class="dbk-sp"></div>'
+    + (hd && !hd.err && !hd.financeHidden && hd.rows ? '<label class="dav-fin"><input type="checkbox" id="dav_fin"' + (DAV.fin ? ' checked' : '') + '> البيانات المالية</label>' : '') + '</div>';
+  if (!hd) return '<div class="dav-card">' + head + '<div class="dav-msg">جاري تحميل حجوزات الفندق…</div></div>';
+  if (hd.err) return '<div class="dav-card">' + head + '<div class="dav-msg err">' + _davE_(hd.err) + '</div></div>';
+  var lanes = [], rows = hd.bookingHidden ? [] : hd.rows;
+  rows.forEach(function(b) { var l = -1; for (var i = 0; i < lanes.length; i++) if (lanes[i] <= b._ci) { l = i; break; } if (l < 0) { l = lanes.length; lanes.push(''); } lanes[l] = b._co; b._lane = l; });
+  var nl = Math.max(lanes.length, hd.bookingHidden ? 0 : 2), T = _nmToday_(), g = _davHead_(D);
+  for (var r = 0; r < nl; r++) g += '<div class="dav-lb st">' + (r === 0 ? 'الحجوزات' : '') + '</div>' + D.map(function(iso) { return '<div class="dav-lane' + (iso === T ? ' t' : '') + '"></div>'; }).join('');
+  if (hd.bookingHidden) g += '<div class="dav-lb st">الحجوزات</div><div class="dav-hidden" style="grid-column:span ' + DAV.n + '">تفاصيل الحجوزات مش ضمن صلاحياتك — الأرقام تحت متاحة.</div>';
+  var tot = function(lab, arr, cls) { return '<div class="dav-lb st">' + lab + '</div>' + D.map(function(iso, i) { var v = arr(i); return '<div class="dav-tc ' + (cls ? cls(v) : '') + '">' + v.toLocaleString('en-US') + '</div>'; }).join(''); };
+  g += tot('المتعاقد', function(i) { return h ? h.cap[i] + (h.bought[i] || 0) : hd.cap[i]; })
+    + tot('المحجوز', function(i) { return h ? h.booked[i] : hd.booked[i]; })
+    + tot('الفاضي', function(i) { return h ? h.avail[i] : hd.cap[i] - hd.booked[i]; }, function(v) { return v < 0 ? 'r' : v === 0 ? 'w' : 'g'; });
+  if (DAV.fin && !hd.financeHidden) {
+    g += tot('💰 المبيعات', function(i) { return Math.round(hd.sales[i]); }, function() { return 'f'; }) + tot('💰 التكلفة', function(i) { return Math.round(hd.cost[i]); }, function() { return 'f'; })
+      + tot('💰 الربح', function(i) { return Math.round(hd.sales[i] - hd.cost[i]); }, function(v) { return 'f ' + (v < 0 ? 'r' : 'g'); });
+  }
+  return '<div class="dav-card dav-gw">' + head + '<div class="dav-gsc"><div class="dav-grid dav-gantt" id="dav_gantt" style="' + cols + '">' + g + '</div></div></div>';
+}
+function _davBars_() {
+  var g = document.getElementById('dav_gantt'), hd = DAV.hd; if (!g || !hd || hd.bookingHidden || !hd.rows) return;
+  [].forEach.call(g.querySelectorAll('.dav-bar'), function(x) { x.remove(); }); // كل رسم سابق جدول rAF — بدون تكرار الأشرطة
+  var D = _davDays_(), hds = g.querySelectorAll('.dav-hd'), top = hds[1] ? hds[1].offsetHeight : 40;
+  hd.rows.forEach(function(b) {
+    var s = Math.max(0, _nmDiff_(D[0], b._ci)), e = Math.min(DAV.n, _nmDiff_(D[0], b._co)); if (e <= s) return;
+    var a = hds[1 + s], z = hds[e]; if (!a || !z) return;
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'dav-bar ' + _davBarCls_(b) + (DAV.bar === String(b.bookingId) ? ' hl' : ''); x.setAttribute('data-davb', b.bookingId);
+    var right = g.clientWidth - (a.offsetLeft + a.offsetWidth), w = a.offsetLeft + a.offsetWidth - z.offsetLeft;
+    x.style.cssText = 'top:' + (top + 4 + b._lane * 33) + 'px;right:' + (right + 2) + 'px;width:' + Math.max(18, w - 4) + 'px';
+    x.innerHTML = _davE_(b.clientName) + ' <small>' + Math.abs(Number(b.roomCount) || 0) + ' غ · ' + b.nights + ' ل</small>';
+    x.title = '#' + b.bookingId + ' — ' + b.clientName + ' — ' + (Number(b.roomCount) < 0 ? 'شراء' : b.status) + (b.overCapacity ? ' — أوفر' : '') + ' — ' + b.checkIn + ' ← ' + b.checkOut;
+    g.appendChild(x);
+  });
+}
+// الفراغات: فترات متصلة فيها غرف فاضية في كل فندق
+function _davGaps_(D) {
+  var out = [];
+  _davHotels_().forEach(function(h) {
+    var s = -1;
+    for (var i = 0; i <= D.length; i++) {
+      var ok = i < D.length && h.avail[i] > 0;
+      if (ok && s < 0) s = i;
+      if (!ok && s >= 0) { var mn = Math.min.apply(null, h.avail.slice(s, i)), mx = Math.max.apply(null, h.avail.slice(s, i)); out.push({ hotel: h.hotel, s: s, e: i - 1, n: i - s, min: mn, max: mx }); s = -1; }
+    }
+  });
+  out.sort(function(a, b) { return (b.n * b.min) - (a.n * a.min); });
+  return '<div class="dav-card"><div class="dav-ch"><h3>الفراغات — فترات فيها غرف فاضية</h3><span class="dbk-sm">مرتّبة بالأكبر (ليالي × أقل فاضي)</span></div>'
+    + (out.length ? '<table class="dav-gt"><thead><tr><th>الفندق</th><th>من</th><th>لـ</th><th>الليالي</th><th>أقل فاضي</th><th>أكتر فاضي</th><th></th></tr></thead><tbody>' + out.map(function(x, k) {
+      return '<tr><td><b>' + _davE_(x.hotel) + '</b></td><td>' + _davWd_(D[x.s]) + ' ' + _davDm_(D[x.s]) + '</td><td>' + _davWd_(_nmAdd_(D[x.e], 1)) + ' ' + _davDm_(_nmAdd_(D[x.e], 1)) + '</td><td>' + x.n + '</td><td><b class="g">' + x.min + '</b></td><td>' + x.max + '</td><td>' + (_bkCanAdd() ? '<button type="button" class="dbk-btn" data-davgap="' + k + '">＋ احجز</button>' : '') + '</td></tr>';
+    }).join('') + '</tbody></table>' : '<div class="dav-msg">مفيش غرف فاضية في الفترة دي.</div>') + '</div>';
+}
+// ── لوحة اليوم / الحجز ──
+function _davPanel_() {
+  var el = document.getElementById('dav_panel'), sc = document.getElementById('dav_scrim'); if (!el) return;
+  var html = DAV.bar ? _davBarPanel_() : DAV.day != null ? _davDayPanel_() : '';
+  el.innerHTML = html; el.classList.toggle('open', !!html); if (sc) sc.classList.toggle('open', !!html);
+}
+function _davStay_(iso) { var hd = DAV.hd; return (hd && hd.rows && !hd.bookingHidden) ? hd.rows.filter(function(b) { return b._ci <= iso && b._co > iso; }) : null; }
+function _davDayPanel_() {
+  var D = _davDays_(), iso = D[DAV.day]; if (!iso) return '';
+  var hd = DAV.hd, h = _davHeatOf_(DAV.hotel), av = h ? h.avail[DAV.day] : 0;
+  var rows = hd && hd.rows && !hd.bookingHidden ? hd.rows : null;
+  var arr = rows ? rows.filter(function(b) { return b._ci === iso; }) : [], dep = rows ? rows.filter(function(b) { return b._co === iso; }) : [], st = _davStay_(iso) || [];
+  var li = function(b) { return '<li><button type="button" class="dav-li" data-davb="' + _davA_(b.bookingId) + '"><span>' + _davE_(b.clientName) + (b.overCapacity ? ' <b class="r">أوفر</b>' : '') + '</span><span>' + Math.abs(Number(b.roomCount) || 0) + ' غ · ' + _davE_(Number(b.roomCount) < 0 ? 'شراء' : b.status) + '</span></button></li>'; };
+  var ov = av < 0 ? st.filter(function(b) { return b.overCapacity; }) : [];
+  return '<div class="dbk-ph"><button type="button" class="dbk-x" data-davx="pclose" aria-label="قفل">✕</button><small>' + _davE_(_nmHf_(iso)) + '</small><h3>' + _davWd_(iso) + ' ' + iso.split('-').reverse().join('/') + '</h3><small>' + _davE_(DAV.hotel) + '</small></div>'
+    + '<div class="dbk-pb">'
+    + (av < 0 ? '<div class="dav-ovn">⚠️ أوفر ' + (-av) + ' غرفة الليلة دي' + (rows ? (ov.length ? ' — الحجوزات المسجّلة أوفر:' : ' — مفيش حجز متعلّم أوفر، راجع الحجوزات النازلة:') : '') + '</div>' + (rows ? '<ul class="dav-pl">' + (ov.length ? ov : st).map(li).join('') + '</ul>' : '') : '')
+    + (rows ? '<div class="dbk-box dav-k3"><div><b>' + arr.length + '</b><span>وصول</span></div><div><b>' + dep.length + '</b><span>مغادرة</span></div><div><b>' + st.length + '</b><span>نازلين</span></div></div>' : '')
+    + '<div><div class="dbk-lab">الفاضي الليلة دي</div><ul class="dav-pl">' + _davHotels_().map(function(x) { var v = x.avail[DAV.day], c = x.cap[DAV.day] + (x.bought[DAV.day] || 0); return '<li><span>' + _davE_(x.hotel) + '</span><b class="' + (v < 0 ? 'r' : v === 0 ? 'w' : 'g') + '">' + (v < 0 ? 'أوفر ' + (-v) : v + ' من ' + c) + '</b></li>'; }).join('') + '</ul></div>'
+    + (rows ? '<div><div class="dbk-lab">الوصول</div><ul class="dav-pl">' + (arr.length ? arr.map(li).join('') : '<li class="dbk-sm">مفيش وصول</li>') + '</ul></div><div><div class="dbk-lab">المغادرة</div><ul class="dav-pl">' + (dep.length ? dep.map(li).join('') : '<li class="dbk-sm">مفيش مغادرة</li>') + '</ul></div>' : '')
+    + '</div><div class="dbk-pa" style="grid-template-columns:1fr">'
+    + (_bkCanAdd() ? '<button type="button" class="dbk-btn gold" data-davx="dayadd">＋ حجز يبدأ اليوم ده</button>' : '')
+    + (_scrOk_('Bookings_Screen') ? '<button type="button" class="dbk-btn" data-davx="daybk">🛎 حجوزات اليوم ده في شاشة الحجوزات</button>' : '') + '</div>';
+}
+function _scrOk_(id) { try { return typeof _nmScrOk_ === 'function' ? _nmScrOk_(id) : true; } catch (e) { return true; } }
+function _davRow_(id) { var hd = DAV.hd; return hd && hd.rows ? hd.rows.filter(function(b) { return String(b.bookingId) === String(id); })[0] : null; }
+function _davBarPanel_() {
+  var b = _davRow_(DAV.bar); if (!b) return '';
+  var fin = DAV.hd && !DAV.hd.financeHidden, can = _bkIsCancelled_(b), buy = Number(b.roomCount) < 0;
+  var kv = function(k, v) { return v ? '<span>' + k + '</span><b>' + v + '</b>' : ''; };
+  var acts = _dbkActs_({ bookingId: b.bookingId, status: b.status, roomCount: b.roomCount, overCapacity: b.overCapacity }).filter(function(x) { return x[0] !== 'h'; });
+  return '<div class="dbk-ph"><button type="button" class="dbk-x" data-davx="pclose" aria-label="قفل">✕</button><small>حجز #' + _davE_(b.bookingId) + ' · ' + _davE_(DAV.hotel) + '</small><h3>' + _davE_(b.clientName) + '</h3><span class="dbk-st ' + _dbkStCls_(b) + '">' + _davE_(buy ? 'شراء' : b.overCapacity ? 'أوفر' : b.status) + '</span></div>'
+    + '<div class="dbk-pb">'
+    + (fin && !can ? '<div class="dbk-box dbk-big"><div><small>قيمة الحجز</small><b>' + Number(b.bookingValue || 0).toLocaleString('en-US') + ' ر.س</b></div><div><small>سعر الليلة</small><b>' + Number(b.salePrice || 0).toLocaleString('en-US') + '</b></div></div>' : '')
+    + '<div class="dbk-box dbk-kv">' + kv('الغرف', Math.abs(Number(b.roomCount) || 0) + ' غرفة') + kv('الدخول', _davWd_(b._ci) + ' ' + _davE_(b.checkIn) + ' <small class="dbk-sm">' + _davE_(_nmH_(b._ci)) + '</small>') + kv('الخروج', _davWd_(b._co) + ' ' + _davE_(b.checkOut) + ' <small class="dbk-sm">' + _davE_(_nmH_(b._co)) + '</small>')
+    + kv('الليالي', _davE_(b.nights)) + kv('جهة التحصيل', _davE_(b.collectionAccount)) + kv('ميعاد الدفع', _davE_(b.paymentDate)) + kv('ملاحظات', _davE_(b.notes)) + kv('اتسجّل بواسطة', _davE_(_uname(b.createdBy)) + ' · ' + _davE_(b.createdAt)) + '</div>'
+    + '<div>' + (_canViewAuditFor('bookings') ? '<button type="button" class="dbk-lnk" data-dava="h" data-id="' + _davA_(b.bookingId) + '">السجل كله ›</button> ' : '') + '<button type="button" class="dbk-lnk" data-dava="v" data-id="' + _davA_(b.bookingId) + '">كل التفاصيل ›</button></div>'
+    + '</div><div class="dbk-pa">' + acts.map(function(x, i) { return '<button type="button" class="dbk-btn' + (i === 0 ? ' pri' : '') + (x[0] === 'd' ? ' del' : '') + '" data-dava="' + x[0] + '" data-id="' + _davA_(b.bookingId) + '">' + x[1] + ' ' + x[2] + '</button>'; }).join('') + '</div>';
+}
+function davAct(a, id) {
+  var b = _davRow_(id); if (!b) return;
+  if (a === 'v') return openBookingViewModal(String(id));
+  if (a === 'e') return openBookingModal(String(id));
+  if (a === 'c') return printBookingConfirmation(String(id));
+  if (a === 'r') return rmOpenAssign(String(id));
+  if (a === 'o') return manualClearOverCapacityClick(String(id));
+  if (a === 'h') return openAuditHistoryModal(String(id), 'bookings');
+  if (a === 'd') return deleteBookingClick(String(id), b.clientName);
+  if (a === 's') { var t = 'حجز #' + b.bookingId + '\n' + b.clientName + '\n' + DAV.hotel + ' — ' + Math.abs(Number(b.roomCount) || 0) + ' غرفة\nمن ' + b.checkIn + ' إلى ' + b.checkOut + ' (' + b.nights + ' ليلة)\nالحالة: ' + b.status; try { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } catch (e) {} try { if (navigator.clipboard) navigator.clipboard.writeText(t); } catch (e2) {} }
+}
+// ── سحب فترة ← حجز بالفندق والتواريخ ──
+function _davRbar_() {
+  var el = document.getElementById('dav_rbar'); if (!el) return;
+  if (DAV.rs == null || DAV.drag) { el.classList.remove('open'); return; }
+  var D = _davDays_(), a = Math.min(DAV.rs, DAV.re), z = Math.max(DAV.rs, DAV.re), h = _davHeatOf_(DAV.hotel);
+  var mn = h ? Math.min.apply(null, h.avail.slice(a, z + 1)) : 0;
+  el.innerHTML = '<span><b>' + _davE_(DAV.hotel) + '</b>: من ' + _davWd_(D[a]) + ' ' + _davDm_(D[a]) + ' لـ ' + _davWd_(_nmAdd_(D[z], 1)) + ' ' + _davDm_(_nmAdd_(D[z], 1)) + ' (' + (z - a + 1) + ' ليلة) — أقل فاضي <b class="' + (mn > 0 ? '' : 'r') + '">' + mn + '</b></span>'
+    + (_bkCanAdd() ? '<button type="button" class="dbk-btn gold" data-davx="radd">＋ احجز الفترة دي</button>' : '') + '<button type="button" class="dbk-btn dav-ghost" data-davx="rclr">إلغاء</button>';
+  el.classList.add('open');
+}
+function _davBook_(hotel, ci, co) {
+  openBookingModal();
+  if (ci) _setDateFieldValue('bk_checkin', ci); if (co) _setDateFieldValue('bk_checkout', co);
+  try { _bkRecalc(); } catch (e) {}
+  var tries = 0, pick = function() {
+    var sel = document.getElementById('bk_contract_id'); if (!sel) return;
+    if (sel.options.length <= 1 && tries++ < 40) { setTimeout(pick, 150); return; }
+    var dmy = function(s) { var p = String(s || '').split('/'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : ''; }, best = '';
+    [].forEach.call(sel.options, function(o) {
+      if (!o.value || best) return; var lab = o.textContent || ''; if (lab.indexOf(hotel) !== 0) return;
+      var m = lab.match(/(\d{2}\/\d{2}\/\d{4})\s*[—-]\s*(\d{2}\/\d{2}\/\d{4})/);
+      if (!m || (dmy(m[1]) <= ci && dmy(m[2]) >= co)) best = o.value;
+    });
+    if (best) { sel.value = best; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (ci) _setDateFieldValue('bk_checkin', ci); if (co) _setDateFieldValue('bk_checkout', co);
+    try { _bkRecalc(); } catch (e) {}
+  };
+  setTimeout(pick, 0);
+}
+// ── الطباعة: A4 بالعرض بنفس الألوان ──
+function _davPrint_() {
+  if (!DAV.heat) return; var D = _davDays_(), H = _davHotels_(), hd = DAV.hd, T = _nmToday_();
+  var col = { c0: '#dcfce7', c1: '#fef3c7', c2: '#fde2e2', c3: '#b91c1c', cx: '#f3f4f6' };
+  var th = '<th class="n"></th>' + D.map(function(iso) { return '<th' + (iso === T ? ' class="t"' : '') + '>' + _davWd_(iso) + '<br><b>' + _davDm_(iso) + '</b><br><small>' + _davE_(_nmH_(iso)) + '</small></th>'; }).join('');
+  var heat = '<table><thead><tr>' + th + '</tr></thead><tbody>' + H.map(function(h) { return '<tr><td class="n">' + _davE_(h.hotel) + '</td>' + D.map(function(iso, i) { var av = h.avail[i], c = _davCls_(av, h.cap[i] + (h.bought[i] || 0)); return '<td style="background:' + col[c] + ';color:' + (c === 'c3' ? '#fff' : '#1a2416') + ';font-weight:700">' + av + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  var bcol = { ok: '#1a3d2b', n: '#2f7a55', w: '#f5d48a', i: '#c7d2fe', ov: '#b91c1c', buy: '#ddd6fe' };
+  var gantt = '';
+  if (hd && hd.rows && !hd.bookingHidden) {
+    gantt = '<h3>' + _davE_(DAV.hotel) + ' — ' + hd.rows.length + ' حجز</h3><table><thead><tr><th class="n">العميل</th>' + D.map(function(iso) { return '<th>' + _davDm_(iso) + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + hd.rows.map(function(b) { var c = _davBarCls_(b), fg = (c === 'ok' || c === 'n' || c === 'ov') ? '#fff' : '#1a2416';
+        return '<tr><td class="n">' + _davE_(b.clientName) + ' <small>#' + _davE_(b.bookingId) + ' · ' + Math.abs(Number(b.roomCount) || 0) + ' غ</small></td>' + D.map(function(iso) { var inn = b._ci <= iso && b._co > iso; return '<td style="' + (inn ? 'background:' + bcol[c] + ';color:' + fg + ';' : '') + '">' + (inn && iso === (b._ci > D[0] ? b._ci : D[0]) ? Math.abs(Number(b.roomCount) || 0) : '') + '</td>'; }).join('') + '</tr>'; }).join('')
+      + '</tbody></table>';
+  }
+  var doc = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>التوافر</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,Tahoma,sans-serif;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}h2{margin:0 0 4px;color:#1a3d2b}h3{margin:14px 0 6px;color:#1a3d2b;font-size:11pt}.m{font-size:8pt;color:#555;margin-bottom:8px}table{width:100%;border-collapse:collapse;font-size:7pt;table-layout:fixed}th,td{border:1px solid #bbb;padding:2px;text-align:center;overflow:hidden;white-space:nowrap}th{background:#f6f4ee;font-weight:600}th.t{background:#1a3d2b;color:#fff}.n{width:130px;text-align:right;font-weight:700;padding:2px 5px}small{font-weight:400;color:inherit;opacity:.8}</style></head><body>'
+    + '<h2>📅 التوافر — من ' + _davDm_(DAV.from) + ' لـ ' + _davDm_(_nmAdd_(DAV.from, DAV.n)) + '</h2><div class="m">' + _davE_(_nmHf_(DAV.from)) + ' · الرقم = الغرف الفاضية · اتطبع ' + _fmtNowLatin_() + '</div>' + heat + gantt + '</body></html>';
+  _openReportPrintAndShare(doc, 'التوافر_' + DAV.from);
+}
+function _davDate_() { var v = (document.getElementById('dav_from') || {}).value || ''; if (v && v !== DAV.from) { DAV.from = v; DAV.day = null; DAV.rs = DAV.re = null; DAV.bar = null; _davLoad(false); } }
+function _davSetHotel_(h) { if (h === DAV.hotel) return; DAV.hotel = h; DAV.bar = null; DAV.rs = DAV.re = null; _davLoadHotel(false); }
+var _davRtT = null;
+function _davRtSoon_() { if (!DAV.on) return; clearTimeout(_davRtT); _davRtT = setTimeout(function() { DAV.cache = {}; var s = document.getElementById('Availability_Screen'); if (s && s.classList.contains('active-screen')) _davLoad(true); }, 700); }
+document.addEventListener('pointerdown', function(e) {
+  if (!DAV.on || e.button !== 0 || !e.target.closest) return; var c = e.target.closest('#dav_heat .dav-cell[data-davc]'); if (!c) return;
+  var p = c.dataset.davc.split('|'), h = p[0], i = +p[1]; e.preventDefault();
+  DAV.bar = null; DAV.day = null; _davSetHotel_(h); DAV.rs = i; DAV.re = i; DAV.drag = true; _davRender_();
+});
+document.addEventListener('pointerover', function(e) {
+  if (!DAV.drag || !e.target.closest) return; var c = e.target.closest('#dav_heat .dav-cell[data-davc]'); if (!c) return;
+  var p = c.dataset.davc.split('|'); if (p[0] !== DAV.hotel || +p[1] === DAV.re) return; DAV.re = +p[1]; _davRender_();
+});
+document.addEventListener('pointerup', function() { if (!DAV.drag) return; DAV.drag = false; if (DAV.rs === DAV.re) { DAV.day = DAV.rs; DAV.rs = DAV.re = null; } _davRender_(); });
+document.addEventListener('click', function(e) {
+  if (!DAV.on || !e.target.closest) return; var root = document.getElementById('dav_root'); if (!root || !root.contains(e.target)) return;
+  var t = e.target.closest('[data-davx],[data-davn],[data-davv],[data-davh],[data-davb],[data-dava],[data-davgap],#dav_scrim'); if (!t) return; var d = t.dataset;
+  if (t.id === 'dav_scrim') { DAV.day = null; DAV.bar = null; _davRender_(); return; }
+  if (d.davn) { DAV.n = +d.davn; DAV.day = null; DAV.rs = DAV.re = null; _davLoad(false); return; }
+  if (d.davv) { DAV.view = d.davv; _davRender_(); return; }
+  if (d.davh) { _davSetHotel_(d.davh); DAV.day = null; _davRender_(); return; }
+  if (d.dava) { davAct(d.dava, d.id); return; }
+  if (d.davb) { DAV.bar = String(d.davb); _davRender_(); return; }
+  if (d.davgap != null) { var D = _davDays_(), gs = []; _davHotels_().forEach(function(h) { var s = -1; for (var i = 0; i <= D.length; i++) { var ok = i < D.length && h.avail[i] > 0; if (ok && s < 0) s = i; if (!ok && s >= 0) { gs.push({ hotel: h.hotel, s: s, e: i - 1, n: i - s, min: Math.min.apply(null, h.avail.slice(s, i)) }); s = -1; } } });
+    gs.sort(function(a, b) { return (b.n * b.min) - (a.n * a.min); }); var g = gs[+d.davgap]; if (g) _davBook_(g.hotel, D[g.s], _nmAdd_(D[g.e], 1)); return; }
+  var x = d.davx, D2 = _davDays_();
+  if (x === 'prev') { DAV.from = _nmAdd_(DAV.from, -DAV.n); DAV.day = null; DAV.rs = DAV.re = null; _davLoad(false); }
+  else if (x === 'next') { DAV.from = _nmAdd_(DAV.from, DAV.n); DAV.day = null; DAV.rs = DAV.re = null; _davLoad(false); }
+  else if (x === 'today') { DAV.from = _nmToday_(); DAV.day = null; DAV.rs = DAV.re = null; _davLoad(false); }
+  else if (x === 'refresh') { DAV.cache = {}; try { _ccInvalidateData_(); } catch (eC) {} _davLoad(true); }
+  else if (x === 'old') davSetUi('old');
+  else if (x === 'print') _davPrint_();
+  else if (x === 'add') openBookingModal();
+  else if (x === 'pclose') { DAV.day = null; DAV.bar = null; _davRender_(); }
+  else if (x === 'rclr') { DAV.rs = DAV.re = null; _davRender_(); }
+  else if (x === 'radd') { var a = Math.min(DAV.rs, DAV.re), z = Math.max(DAV.rs, DAV.re); _davBook_(DAV.hotel, D2[a], _nmAdd_(D2[z], 1)); DAV.rs = DAV.re = null; _davRender_(); }
+  else if (x === 'dayadd') { var iso = D2[DAV.day]; _davBook_(DAV.hotel, iso, _nmAdd_(iso, 1)); }
+  else if (x === 'daybk') { var iso2 = D2[DAV.day]; try { _dbkClearF_(); DBK.h = DAV.hotel; DBK.from = iso2; DBK.to = iso2; DBK.k = ''; } catch (eD) {} DAV.day = null; _davRender_(); switchScreen('Bookings_Screen'); setTimeout(function() { try { _dbkSetDateFields_(); if (DBK.on) _dbkRender_(); } catch (eR) {} }, 50); }
+});
+document.addEventListener('change', function(e) { if (DAV.on && e.target.id === 'dav_fin') { DAV.fin = e.target.checked; _davRender_(); } });
+document.addEventListener('keydown', function(e) {
+  if (!DAV.on) return; var s = document.getElementById('Availability_Screen'); if (!s || !s.classList.contains('active-screen') || document.querySelector('.modal-overlay.open')) return;
+  if (e.key === 'Escape' && (DAV.day != null || DAV.bar || DAV.rs != null)) { DAV.day = null; DAV.bar = null; DAV.rs = DAV.re = null; _davRender_(); }
+  if (e.key === 'Enter' && e.target.matches && e.target.matches('#dav_heat .dav-cell[data-davc]')) { var p = e.target.dataset.davc.split('|'); _davSetHotel_(p[0]); DAV.day = +p[1]; _davRender_(); }
+});
+window.addEventListener('resize', function() { if (DAV.on && DAV.view === 'chart') { clearTimeout(window._davRz); window._davRz = setTimeout(_davRender_, 150); } });
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 // V3.98 — الدفعة 2 (السرعة من الجذر): كل نداء للخادم بياخد 2.5–3 ث ذهاب وإياب حتى لو الخادم خلّص في 150 مللي
 // (تقرير الأداء 22/12). فالشاشة ما بقتش تستنى الخادم:
@@ -8953,10 +9350,11 @@ function _handleAvailVersion(v, bk) {
         try { if (typeof NM !== 'undefined' && NM.rows) nmLoadBookings(); if (typeof NM !== 'undefined' && NM.basis) nmBasisLoad(true); if (typeof NM !== 'undefined' && NM.rm) { if (nmActive() && NM.scr === 'R') nmRmLoad(true); else NM.rm.data = null; } } catch (eN) {}
       }
       _dashRtSoon_(); // V4.11 — لوحة المعلومات لحظية (كمبيوتر وموبايل)
+      try { _davRtSoon_(); } catch (eDv) {} // V4.16
       invalidateScreenCache('Availability_Screen');
       var screenEl = document.getElementById('Availability_Screen');
       var hotelVal = document.getElementById('avail_hotel_select') ? document.getElementById('avail_hotel_select').value : '';
-      if (screenEl && screenEl.classList.contains('active-screen') && hotelVal && (!applied || applied.hotels[hotelVal])) {
+      if (screenEl && screenEl.classList.contains('active-screen') && !DAV.on && hotelVal && (!applied || applied.hotels[hotelVal])) {
         loadAvailabilityData();
         showToast('🔄 تم تحديث بيانات التوافر (تغييرات جديدة)', 'info');
       }
@@ -9838,7 +10236,7 @@ function switchScreen(screenId) {
   }
   if (screenId === 'Contracts_Screen')        loadContracts();
   if (screenId === 'Bookings_Screen')          loadBookings();
-  if (screenId === 'Availability_Screen')      initAvailabilityScreen();
+  if (screenId === 'Availability_Screen')      { if (_davWanted_()) _davSync_(true); else { initAvailabilityScreen(); _davSync_(false); } } // V4.16
   if (screenId === 'Permissions_Screen')       loadUsersList();
   if (screenId === 'AuditLog_Screen')          loadAuditLog();
   if (screenId === 'FinancialReport_Screen')   initFinancialReportScreen();
