@@ -59,51 +59,47 @@ const dmy = s => s.split('-').reverse().join('/');
   const LED = '#dsm_modal.open .dsm-t tbody tr:not(.gh):not(.gs):not(.inf)';
   const pn = await p.evaluate(L => ({ po: document.getElementById('dac_wrap').classList.contains('po'), open: document.getElementById('dsm_modal').classList.contains('open'), led: document.querySelectorAll(L).length, tabs: [...document.querySelectorAll('[data-dacpt]')].map(b => b.dataset.dacpt), foot: (document.querySelector('#dsm_modal .dsm-t tfoot') || {}).innerText || '', sf: DAC.st.f.q }), LED);
   const stBal = st0.rows.reduce((t, r) => t + (Number(r.debit) || 0) - (Number(r.credit) || 0), 0);
-  ck(pn.po && pn.open && pn.led === st0.rows.length && /الإجمالي/.test(pn.foot) && pn.foot.indexOf(Math.round(stBal).toLocaleString('en-US')) > -1, 'كشف الحساب بعرض الصفحة بكل الحركة والإجمالي (' + pn.led + ' سطر)');
-  ck(pn.tabs.join() === 'l,p,r,w', 'تبويبات الكشف: الحركة، دفعة، الإيصالات، تذكير');
+  ck(!pn.po && pn.open && pn.led === st0.rows.length && /الإجمالي/.test(pn.foot) && pn.foot.indexOf(Math.round(stBal).toLocaleString('en-US')) > -1, 'كشف الحساب بعرض الصفحة بكل الحركة والإجمالي (' + pn.led + ' سطر)');
+  ck(pn.tabs.length === 0 && await p.evaluate(() => document.getElementById('dac_panel').innerHTML === ''), 'مفيش لوحة صغيرة جنب الكشف (V4.19)');
   // فلتر الكشف منفصل عن الشاشة
   await p.click('[data-dacq="dacs|custom"]'); await A.wait(200);
   const sTo = iso(2);
   await p.click('#dacs_to_disp'); await p.keyboard.type(dmy(sTo)); await A.wait(1500);
   const st1 = J(E.fresh().api(T, 'getAccountStatement', 'collection', k0.partyKey, 'admin', '', '', sTo));
   const sp = await p.evaluate(L => ({ led: document.querySelectorAll(L).length, scr: DAC.f.q, st: DAC.st.f.to, h: (document.getElementById('dacs_to_h') || {}).innerText }), LED);
-  ck(sp.led === Math.max(1, st1.rows.length) && sp.scr === 'all' && sp.st === sTo, 'فلتر الكشف (مفتوح البداية لحد ' + dmy(sTo) + ') منفصل عن فلتر الشاشة (' + sp.led + ' سطر)');
+  ck(sp.led === Math.max(1, st1.rows.length) && sp.scr === 'all' && sp.st === sTo, 'فلتر الكشف (مفتوح البداية إلى ' + dmy(sTo) + ') منفصل عن فلتر الشاشة (' + sp.led + ' سطر)');
   ck(/هـ/.test(sp.h || ''), 'حقل الكشف كمان بيظهر الهجري');
   await p.click('[data-dacq="dacs|all"]'); await A.wait(1200);
-  // الدفعة من زرار «＋ دفعة» في الكشف: بيقفل الكشف ويفتح تبويب الدفعة في اللوحة
+  // الدفعة من زرار «＋ دفعة» في الكشف: نموذج جانبي جوه الكشف نفسه
   await p.click('#dsm_modal [data-dsmx="pay"]'); await A.wait(300);
-  ck(await p.evaluate(() => !document.getElementById('dsm_modal').classList.contains('open') && DAC.ptab === 'p'), '«＋ دفعة» في الكشف بيقفله ويفتح الدفعة');
-  await p.fill('#dacp_amt', '1000'); await A.wait(300);
-  const pv = await p.evaluate(() => ({ al: [...document.querySelectorAll('#dac_panel .dac-al li')].map(l => l.innerText), dt: document.getElementById('dacp_date_disp').value, h: document.getElementById('dacp_date_h').innerText }));
-  ck(pv.al.length >= 1 && pv.al.some(x => /1,000|\d/.test(x)), 'معاينة توزيع الدفعة على الحجوزات بالأقدم (' + pv.al.length + ' بند)');
-  ck(pv.dt === dmy(iso(0)) && /هـ/.test(pv.h), 'تاريخ الدفعة النهارده dd/mm/yyyy + هجري');
-  await p.click('#dac_panel [data-dacx="paysave"]'); await A.wait(2500);
+  ck(await p.evaluate(() => document.getElementById('dsm_modal').classList.contains('open') && !!document.querySelector('#dsm_modal .dsm-side #dsmp_amt')), '«＋ دفعة» بيفتح النموذج جوه الكشف');
+  const pv = await p.evaluate(() => ({ dt: document.getElementById('dsmp_date_disp').value, h: document.getElementById('dsmp_date_h').innerText, ch: document.querySelectorAll('#dsm_modal [data-dsmx^="amt|"]').length }));
+  ck(pv.ch === 2, 'اختصارات المبلغ: الرصيد كاملًا / النصف');
+  ck(pv.dt === dmy(iso(0)) && /هـ/.test(pv.h), 'تاريخ الدفعة اليوم dd/mm/yyyy + هجري');
+  await p.fill('#dsmp_amt', '1000'); await p.click('#dsm_modal [data-dsmx="psave"]'); await A.wait(2500);
   const S2 = J(E.fresh().api(T, 'getAccountsSummary', 'collection', 'admin')).filter(r => r.partyKey === k0.partyKey)[0];
   ck(Math.abs(S2.totalPaid - k0.totalPaid - 1000) < 0.01, 'الدفعة اتسجلت على الخادم (+1,000)');
-  const af = await p.evaluate(k => ({ tab: DAC.ptab, row: document.querySelector('#dac_tw tr[data-dacid="' + k + '"]').innerText }), k0.partyKey);
-  ck(af.tab === 'l' && af.row.indexOf(Math.round(S2.balance).toLocaleString('en-US')) > -1, 'الجدول اتحدث بالرصيد الجديد ورجع للحركة');
-  // الإيصالات
-  await p.click('[data-dacpt="r"]'); await A.wait(300);
-  ck(await p.evaluate(() => document.querySelectorAll('#dac_panel .dac-pl li [data-dacatt]').length >= 1), 'تبويب الإيصالات فيه الدفعة وزرار 📎');
+  const af = await p.evaluate(k => ({ side: !!document.querySelector('#dsm_modal .dsm-side'), open: DSM.open, row: document.querySelector('#dac_tw tr[data-dacid="' + k + '"]').innerText }), k0.partyKey);
+  ck(af.open && !af.side && af.row.indexOf(Math.round(S2.balance).toLocaleString('en-US')) > -1, 'الجدول اتحدث بالرصيد الجديد والكشف لسه مفتوح');
+  // الإيصالات: 📎 في سطر الدفعة
+  ck(await p.evaluate(() => document.querySelectorAll('#dsm_modal [data-dsma^="att|"]').length >= 1), 'سطر الدفعة فيه زرار 📎 الإيصالات');
   // واتساب
-  await p.click('[data-dacpt="w"]'); await A.wait(300);
+  await p.click('#dsm_modal [data-dsmx="wa"]'); await A.wait(300);
   const wa = await p.evaluate(() => document.getElementById('dac_wa_t').innerText);
   ck(/رصيدكم المستحق/.test(wa) && wa.indexOf(Math.round(S2.balance).toLocaleString('en-US')) > -1 && /• حجز/.test(wa), 'رسالة واتساب فيها الرصيد والحجوزات المفتوحة');
+  await p.click('#dsm_modal [data-dsmx="sclose"]'); await A.wait(200);
   // طباعة الكشف
-  const pd = await p.evaluate(() => { let h = ''; window._openReportPrintAndShare = function(x) { h = x; }; _dacPrintSt_(); return h; });
+  const pd = await p.evaluate(() => { let h = ''; const o = window._openReportPrintAndShare; window._openReportPrintAndShare = function(x) { h = x; }; _dsmPrint_(); window._openReportPrintAndShare = o; return h; });
   ck(/كشف حساب/.test(pd) && /الرصيد/.test(pd), 'طباعة كشف الحساب');
+  await p.click('#dsm_modal [data-dsmx="close"]'); await A.wait(300);
   // الفنادق
   await p.click('[data-dact="hotel"]'); await A.wait(1500);
   await p.click('#dac_tw tr.dbk-r td:first-child'); await A.wait(2000);
   ck(await p.evaluate(() => document.getElementById('dsm_modal').classList.contains('open') && document.querySelectorAll('#dsm_modal [data-dsmct]').length >= 1), 'كشف الفندق بعرض الصفحة فيه اختيار العقود');
-  await p.click('#dsm_modal [data-dsmx="close"]'); await A.wait(300);
-  const hp = await p.evaluate(() => ({ tabs: [...document.querySelectorAll('[data-dacpt]')].map(b => b.dataset.dacpt) }));
-  ck(hp.tabs.join() === 'l,i,p,r', 'الفندق: الحركة، الأقساط، دفعة، الإيصالات');
-  await p.click('[data-dacpt="i"]'); await A.wait(500);
-  ck(await p.evaluate(() => document.querySelectorAll('#dac_panel .dac-inst').length >= 1), 'أقساط الفندق ظاهرة');
-  await p.click('[data-dacpt="p"]'); await A.wait(500);
-  ck(await p.evaluate(() => !!document.getElementById('dacp_c') && document.getElementById('dacp_c').options.length >= 1), 'دفعة الفندق: اختيار التعاقد والقسط');
-  await p.keyboard.press('Escape'); await A.wait(200);
+  ck(await p.evaluate(() => document.querySelectorAll('#dsm_modal tr.inf').length >= 1), 'أقساط الفندق ظاهرة في الكشف');
+  await p.click('#dsm_modal [data-dsmx="pay"]'); await A.wait(500);
+  ck(await p.evaluate(() => !!document.getElementById('dsmp_c') && document.getElementById('dsmp_c').options.length >= 1 && !!document.getElementById('dsmp_i')), 'دفعة الفندق: اختيار التعاقد والقسط');
+  await p.keyboard.press('Escape'); await A.wait(200); await p.keyboard.press('Escape'); await A.wait(200);
   // الرجوع للقديم
   await p.click('[data-dacx="old"]'); await A.wait(1000);
   const ol = await p.evaluate(() => ({ on: document.getElementById('Accounts_Screen').classList.contains('dac-on'), ls: localStorage.getItem('ha_dac_ui'), back: getComputedStyle(document.getElementById('dac_back_new')).display !== 'none' }));
@@ -118,6 +114,9 @@ const dmy = s => s.split('-').reverse().join('/');
   const Vt = J(E.fresh().loginUser('view', 'x', {})).token, SV = J(E.fresh().api(Vt, 'getAccountsSummary', 'collection', 'view'));
   ck(pr.on && pr.tabs.join() === 'collection,client', 'من غير صلاحية المالية: مفيش تبويب الفنادق');
   ck(!pr.pay, 'من غير صلاحية الإضافة: مفيش زرار دفعة');
+  await q.click('#dac_tw tr.dbk-r td:first-child'); await B2.wait(2000);
+  ck(await q.evaluate(() => DSM.open && !document.querySelector('#dsm_modal [data-dsmx=pay]') && !document.querySelector('#dsm_modal [data-dsma^="edit|"]') && !document.querySelector('#dsm_modal [data-dsma^="del|"]')), 'مستخدم عرض بس: الكشف من غير دفعة ولا تعديل ولا حذف');
+  await q.keyboard.press('Escape'); await B2.wait(200);
   ck(pr.n === SV.length, 'الأرقام من الخادم بفنادق المستخدم بس (' + pr.n + ')');
   // الموبايل مش متأثر
   const M = await start({ browser, env: E, mobile: true, viewport: { width: 390, height: 844 } }), m = M.page;
