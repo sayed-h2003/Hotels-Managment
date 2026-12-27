@@ -90,20 +90,20 @@ const seedMore = E => {
   ck(await p.evaluate(() => !NMP && NMS && NMS.data && NMS.data.rows.some(r => r.kind === 'payment')), 'رجع للكشف والدفعة ظاهرة فيه');
   // تعديل ثم حذف
   const pid = sp.ret.paymentId;
-  await p.click('[data-nmsrow="' + pid + '"]'); await T.wait(200);
-  ck(await p.evaluate(i => !!document.querySelector('[data-nmsedit="' + i + '"]') && !!document.querySelector('[data-nmsdel="account|' + i + '"]') && /الإيصالات \(1\)/.test(document.querySelector('.nm-sacts').innerText), pid), '«⋯» على الدفعة: الإيصالات (1)، تعديل، حذف');
-  await p.click('[data-nmsedit="' + pid + '"]'); await T.wait(400);
+  await p.click('[data-nmsrow="account|' + pid + '"]'); await T.wait(200);
+  ck(await p.evaluate(i => !!document.querySelector('[data-nmsedit="account|' + i + '"]') && !!document.querySelector('[data-nmsdel="account|' + i + '"]') && /الإيصالات \(1\)/.test(document.querySelector('.nm-sacts').innerText), pid), '«⋯» على الدفعة: الإيصالات (1)، تعديل، حذف');
+  await p.click('[data-nmsedit="account|' + pid + '"]'); await T.wait(400);
   await p.fill('#nmp_amt', '500'); await p.click('[data-nmpsave]'); await T.wait(2500);
   const ed = T.calls.filter(c => c.fn === 'saveAccountPayment').pop();
   ck(ed.args[0].editId === pid && ed.args[0].amount === 500 && !ed.err, 'تعديل الدفعة ⇒ نفس الدالة بـ editId');
-  await p.click('[data-nmsrow="' + pid + '"]'); await T.wait(200);
+  await p.click('[data-nmsrow="account|' + pid + '"]'); await T.wait(200);
   await p.click('[data-nmsdel="account|' + pid + '"]'); await T.wait(300);
   await p.click('#confirmDialogYes'); await T.wait(2500);
   ck(T.calls.some(c => c.fn === 'deleteAccountPayment' && c.args[0] === pid && !c.err), 'حذف الدفعة بعد التأكيد');
   // دفعة مزدوجة
   await p.click('[data-nmspay]'); await T.wait(400);
   await p.fill('#nmp_amt', '300'); await p.check('#nmp_dual'); await T.wait(1500);
-  await p.click('[data-nmdc="K1"]'); await T.wait(1500);
+  await p.selectOption('#nmdh_c0', 'K1'); await T.wait(1500);
   await p.click('[data-nmpsave]'); await T.wait(2500);
   const du = T.calls.filter(c => c.fn === 'saveDualPayment').pop();
   ck(du && !du.err && du.args[0].contractId === 'K1' && du.args[0].amount === 300 && du.args[0].partyKey === 'COL-1', 'دفعة مزدوجة ⇒ saveDualPayment على K1');

@@ -1,0 +1,125 @@
+// V4.22 — كشف الحساب على الموبايل: كل إجراءات الدفعة من الموبايل (تعديل كل الأنواع، ربط/إرجاع، حذف جزء)، مزدوجة لأكثر من فندق، أقساط الفندق جوه الكشف، الطباعة بالقالب الموحّد، وملف PDF على الجهاز
+const { start, reporter } = require('../lib/ui.js');
+const { chromium } = require('playwright');
+const R = reporter('v422.ui'), ck = R.ck;
+const J = x => JSON.parse(JSON.stringify(x));
+// بدائل صغيرة لأدوات الرسم/PDF (الاختبار من غير إنترنت): بتسجّل كل صفحة اترسمت وعدد صفحات الملف
+const STUB = `window.html2canvas=function(el){(window.parent.__pg=window.parent.__pg||[]).push({h:el.innerHTML,ih:el.querySelector('.in').scrollHeight,lim:el.querySelector('.in').clientHeight});var c=document.createElement('canvas');c.width=10;c.height=10;return Promise.resolve(c);};
+window.jspdf={jsPDF:function(o){var n=1;this.addPage=function(){n++;};this.addImage=function(){};this.output=function(){window.parent.__pdf={n:n,o:o};return new Uint8Array([37,80,68,70]).buffer;};}};`;
+(async () => {
+  const browser = await chromium.launch();
+  const T = await start({ browser, mobile: true, viewport: { width: 390, height: 844 } }), p = T.page;
+  await p.route('https://cdnjs.cloudflare.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: STUB }));
+  await p.evaluate(() => localStorage.setItem('ha_ui_v1', 'new'));
+  await T.login('admin'); await T.wait(2500);
+  const tk = await p.evaluate(() => sessionUser.token);
+  await p.click('[data-nmbn="M"]'); await T.wait(300); await p.click('[data-nmgoscr="A"]'); await T.wait(2500);
+  await p.click('[data-nmstm="COL-1"]'); await T.wait(2000);
+  const st = J(T.E.fresh().api(tk, 'getAccountStatement', 'collection', 'COL-1', 'admin', '', '', ''));
+  const bk = st.rows.find(r => r.kind === 'booking');
+  const full = await p.evaluate(id => { const b = document.querySelector('[data-nmsbk="' + id + '"]').closest('.nm-mv'); return b.querySelector('.nm-ds').innerText; }, bk.refId);
+  const parts = String(bk.description).replace(/^حجز (رقم )?\S+\s*(— )?/, '').split(' — ');
+  ck(parts.every(x => full.indexOf(x) > -1), 'بيان الحجز كامل في الكشف (' + parts.length + ' أجزاء): ' + full.slice(0, 60));
+  ck(await p.evaluate(() => !document.querySelector('[data-nmsfull]') && !/الشاشة الكاملة/.test(document.getElementById('nm_sheet').innerText)), 'مفيش «الشاشة الكاملة» خالص');
+  // 💬 تذكير
+  await p.click('.nm-shh [data-nmswa]'); await T.wait(200);
+  ck(await p.evaluate(() => /رصيدكم المستحق/.test(document.querySelector('.nm-wat').innerText) && !!document.querySelector('[data-nmswao]')), '💬 تذكير في رأس الكشف: النص + نسخ/فتح واتساب');
+  await p.click('.nm-wa [data-nmswa]'); await T.wait(150);
+  // مزدوجة لأكثر من فندق
+  await p.click('[data-nmspay]'); await T.wait(400);
+  await p.fill('#nmp_amt', '10000'); await p.check('#nmp_dual'); await T.wait(1500);
+  await p.selectOption('#nmdh_c0', 'K1'); await T.wait(1500);
+  await p.fill('#nmdh_a0', '6000');
+  await p.click('[data-nmdhadd]'); await T.wait(200);
+  await p.selectOption('#nmdh_c1', 'K2'); await T.wait(1500); await p.fill('#nmdh_a1', '3000');
+  await p.click('#nmp_st'); await T.wait(100); await p.evaluate(() => { _nmPayCollect_(); _nmPayRender_(); });
+  const sum = await p.evaluate(() => document.querySelector('.nm-dsum').innerText.replace(/\s+/g, ' '));
+  ck(/للفنادق 9,000/.test(sum) && /الباقي على الشركة 1,000/.test(sum), 'ملخص المزدوجة: للفنادق 9,000 والباقي على الشركة 1,000');
+  ck(await p.evaluate(() => /حفظ الدفعة المزدوجة/.test(document.querySelector('[data-nmpsave]').innerText)), 'زرار «حفظ الدفعة المزدوجة»');
+  await p.click('[data-nmpsave]'); await T.wait(3500);
+  const spl = T.calls.filter(c => c.fn === 'saveSplitPayment').pop();
+  ck(spl && !spl.err && spl.args[0].mode === 'party' && spl.args[0].amount === 10000 && spl.args[0].hotels.length === 2 && spl.args[0].hotels[0].contractId === 'K1' && spl.args[0].hotels[1].amount === 3000, 'الحفظ ⇒ saveSplitPayment للطرف بفندقين (' + (spl && spl.err || 'ok') + ')');
+  // الدفعة المتعددة: تعديل كامل + حذف جزء
+  const g = await p.evaluate(() => { const r = NMS.data.rows.find(x => x.groupId && x.kind === 'payment'); return r && { id: r.refId, gid: r.groupId }; });
+  ck(!!g, 'الدفعة المتعددة ظاهرة في الكشف');
+  await p.click('[data-nmsrow="account|' + g.id + '"]'); await T.wait(200);
+  ck(await p.evaluate(() => /تعديل الدفعة كاملة/.test(document.querySelector('.nm-sacts').innerText) && /جزء من الدفعة/.test(document.querySelector('.nm-snote').innerText)), '⋯ على المتعددة: «تعديل الدفعة كاملة» + توضيح');
+  await p.click('[data-nmsedit="account|' + g.id + '"]'); await T.wait(1500);
+  const pg = await p.evaluate(() => { const m = document.getElementById('PayGroup_Modal'), b = m.querySelector('.modal-box').getBoundingClientRect(), el = document.elementFromPoint(b.left + b.width / 2, b.top + 20); return { open: m.classList.contains('open'), top: m.contains(el) }; });
+  ck(pg.open && pg.top, 'تعديل المتعددة بيفتح نافذتها فوق الموبايل (مش الشاشة القديمة)');
+  await p.evaluate(() => document.getElementById('PayGroup_Modal').classList.remove('open'));
+  await p.click('[data-nmsdel="account|' + g.id + '"]'); await T.wait(300);
+  ck(await p.evaluate(() => /حذف هذا الجزء فقط/.test(document.body.innerText)), 'حذف المتعددة: كاملة أو «حذف هذا الجزء فقط»');
+  await p.click('#confirmDialogYes'); await T.wait(2500);
+  ck(T.calls.some(c => c.fn === 'deletePaymentGroup' && c.args[0] === g.gid && !c.err), 'حذف الدفعة كاملة ⇒ deletePaymentGroup');
+  // مزدوجة لفندق واحد ⇒ تعديلها من الموبايل
+  await p.click('[data-nmspay]'); await T.wait(400);
+  await p.fill('#nmp_amt', '700'); await p.check('#nmp_dual'); await T.wait(1200); await p.selectOption('#nmdh_c0', 'K1'); await T.wait(1200);
+  await p.click('[data-nmpsave]'); await T.wait(3000);
+  const du = T.calls.filter(c => c.fn === 'saveDualPayment').pop();
+  ck(du && !du.err && du.args[0].contractId === 'K1' && du.args[0].amount === 700, 'فندق واحد بالمبلغ كله ⇒ saveDualPayment');
+  const dId = du.ret.accountPaymentId;
+  await p.click('[data-nmsrow="account|' + dId + '"]'); await T.wait(200);
+  await p.click('[data-nmsedit="account|' + dId + '"]'); await T.wait(400);
+  ck(await p.evaluate(() => NMP && NMP.mode === 'party' && /مزدوجة مرتبطة/.test(document.querySelector('.nm-note').innerText) && /حفظ التعديل/.test(document.querySelector('[data-nmpsave]').innerText) && !!document.querySelector('[data-nmpdel]')), 'تعديل المزدوجة على الموبايل: تنبيه الطرفين + حفظ التعديل + حذف');
+  await p.fill('#nmp_amt', '650'); await p.click('[data-nmpsave]'); await T.wait(2500);
+  const ed = T.calls.filter(c => c.fn === 'saveAccountPayment').pop();
+  ck(ed && !ed.err && ed.args[0].editId === dId && ed.args[0].amount === 650, 'حفظ تعديل المزدوجة ⇒ saveAccountPayment بـ editId');
+  // ربط دفعة عادية بفندق
+  await p.click('[data-nmspay]'); await T.wait(400); await p.fill('#nmp_amt', '200'); await p.click('[data-nmpsave]'); await T.wait(2500);
+  const sp = T.calls.filter(c => c.fn === 'saveAccountPayment').pop(), pid = sp.ret.paymentId;
+  await p.click('[data-nmsrow="account|' + pid + '"]'); await T.wait(200);
+  await p.click('[data-nmslnk="' + pid + '"]'); await T.wait(1500);
+  ck(await p.evaluate(() => document.querySelectorAll('[data-nmslc]').length >= 2), '🔗 ربط بفندق: شرايح الفنادق جوه الكشف');
+  await p.click('[data-nmslc="K2"]'); await T.wait(100); await p.click('[data-nmsls]'); await T.wait(2500);
+  ck(T.calls.some(c => c.fn === 'linkAccountPaymentToHotel' && c.args[0] === pid && c.args[1] === 'K2' && !c.err), 'الربط ⇒ linkAccountPaymentToHotel على K2');
+  // الطباعة بالقالب الموحّد + PDF على الجهاز
+  await p.evaluate(() => { window.__sh = null; const o = window._openReportPrintAndShare; window._openReportPrintAndShare = function(h, n) { window.__sh = { h, n }; return o.apply(this, arguments); }; });
+  await p.click('[data-nmsprint]'); await T.wait(400);
+  const sh = await p.evaluate(() => window.__sh);
+  ck(sh && /counter\(page\) " من " counter\(pages\)/.test(sh.h) && (sh.h.match(/class="tt"/g) || []).length === 1 && /الإجمالي/.test(sh.h), 'طباعة الكشف من الموبايل بالقالب الموحّد: ترقيم حقيقي + الإجمالي في آخر سطر بس');
+  await p.click('#btn_report_whatsapp'); await T.wait(4000);
+  const pdf = await p.evaluate(() => ({ ready: document.getElementById('ReportPdfReady_Modal').classList.contains('open'), local: _reportPdfReadyData && _reportPdfReadyData.local, dl: document.getElementById('btn_report_pdf_download').getAttribute('download'), n: window.__pdf && window.__pdf.n, pg: (window.__pg || []).length, srv: false }));
+  ck(pdf.ready && pdf.local && /\.pdf$/.test(pdf.dl) && pdf.n === pdf.pg && pdf.n >= 1, 'مشاركة PDF: الملف اتعمل على الجهاز (' + pdf.n + ' صفحة) ونافذة «الملف جاهز» بمشاركة/تحميل');
+  ck(!T.calls.some(c => c.fn === 'generateReportPdfForShare'), 'من غير ما يروح للخادم');
+  await p.evaluate(() => document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')));
+  // تقسيم الصفحات على الجهاز لمستند طويل
+  const lp = await p.evaluate(() => new Promise(res => { window.__pg = []; const rows = []; for (let i = 0; i < 140; i++) rows.push({ h: '<td class="v">0' + (i % 9 + 1) + '/12/2026</td><td class="n">حركة رقم ' + i + ' — بيان تجريبي طويل شوية علشان يلف على سطرين في بعض الأحيان</td><td class="v">100</td><td class="v"></td><td class="v">' + i + '</td>' });
+    const doc = _rpDoc_({ title: 'اختبار', short: 'اختبار', head: '<tr><th>التاريخ</th><th class="n">البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>', rows, last: '<tr class="tt"><td colspan="5">الإجمالي</td></tr>', foot: 'المبالغ بالريال السعودي' });
+    _rpDevicePdf_(doc, (b, e, n) => res({ ok: !!b, e, n, pg: window.__pg.map(x => ({ th: (x.h.match(/<thead>/g) || []).length, tt: (x.h.match(/class="tt"/g) || []).length, rh: (x.h.match(/class="rh"/g) || []).length, rows: (x.h.match(/<tr/g) || []).length, fit: x.ih <= x.lim + 1, ft: (x.h.match(/صفحة (\d+) من (\d+)/) || []).slice(1).join('/') })) })); }));
+  const P = lp.pg, N = P.length;
+  ck(lp.ok && N > 2 && N === lp.n, 'مستند طويل (140 سطر) ⇒ ' + N + ' صفحات في ملف واحد');
+  ck(P.every(x => x.th === 1) && P[0].rh === 1 && P.slice(1).every(x => x.rh === 0), 'رأس الجدول في كل صفحة، ورأس الشركة في أول صفحة بس');
+  ck(P.slice(0, -1).every(x => x.tt === 0) && P[N - 1].tt === 1, 'الإجمالي في آخر صفحة بس');
+  ck(P.every(x => x.fit) && P.every((x, i) => x.ft === (i + 1) + '/' + N), 'مفيش صفحة زيادة عن حجمها + «صفحة س من ص» تحت كل صفحة');
+  ck(P.slice(0, -1).every(x => x.rows > 20), 'الصفحات مليانة (مفيش صفحات فاضية أو شبه فاضية)');
+  await p.click('[data-nmsx]'); await T.wait(200);
+  // كشف الفندق: الأقساط + تعديل السداد
+  await p.click('[data-nmacct="hotel"]'); await T.wait(2500);
+  await p.evaluate(() => nmSchedOpen('فندق النور')); await T.wait(2000);
+  await p.click('[data-nmhadd]'); await T.wait(300); await p.fill('#nmi_amt', '40000'); await p.click('[data-nmisave]'); await T.wait(2500);
+  await p.click('[data-nmhadd]'); await T.wait(300); await p.fill('#nmi_amt', '30000'); await p.click('[data-nmisave]'); await T.wait(2500);
+  const iids = await p.evaluate(() => NMH.data.items.filter(i => i.kind === 'installment').map(i => i.paymentId));
+  await p.click('[data-nmhpay="K1|' + iids[0] + '"]'); await T.wait(1500); await p.fill('#nmp_amt', '5000'); await p.click('[data-nmpsave]'); await T.wait(2500);
+  const rc = T.calls.filter(c => c.fn === 'recordContractPaymentReceipt').pop(), rid = rc.ret.receiptId;
+  await p.click('[data-nmhx]'); await T.wait(200);
+  await p.evaluate(() => nmStmtOpen(NM.acc.data.find(r => /النور/.test(r.partyName)).partyKey)); await T.wait(3000);
+  await p.click('[data-nmsinst]'); await T.wait(300);
+  const ib = await p.evaluate(() => ({ n: document.querySelectorAll('.nm-irow').length, t: document.querySelector('.nm-inst').innerText, pay: document.querySelectorAll('[data-nmsipay]').length }));
+  ck(ib.n >= 2 && /الباقي/.test(ib.t) && /(متأخر|قادم)/.test(ib.t) && ib.pay >= 1, 'كشف الفندق: «📅 الأقساط» بحالة كل قسط والباقي و＋ سداد');
+  await p.click('[data-nmsrow="receipt|' + rid + '"]'); await T.wait(200);
+  await p.click('[data-nmsedit="receipt|' + rid + '"]'); await T.wait(1500);
+  ck(await p.evaluate(() => NMP && NMP.mode === 'redit' && /تعديل سداد/.test(document.querySelector('.nm-shh h4').innerText) && document.querySelectorAll('[data-nmhp]').length >= 3 && /الحالي/.test(document.getElementById('nmp_body').innerText)), 'تعديل سداد الفندق على الموبايل: التعاقد والأقساط بحالتها والقسط الحالي');
+  await p.click('[data-nmhp="' + iids[1] + '"]'); await T.wait(150);
+  ck(await p.evaluate(() => /هتتنقل الدفعة/.test(document.getElementById('nmp_body').innerText)), 'اختيار قسط تاني ⇒ توضيح إن الدفعة هتتنقل');
+  await p.fill('#nmp_amt', '4500'); await p.fill('#nmp_st', 'بيان معدّل'); await p.click('[data-nmpsave]'); await T.wait(2500);
+  const er = T.calls.filter(c => c.fn === 'editContractPaymentReceipt').pop();
+  ck(er && !er.err && er.args[0].editId === rid && er.args[0].amount === 4500 && er.args[0].move === true && er.args[0].paymentId === iids[1] && er.args[0].statement === 'بيان معدّل', 'الحفظ ⇒ editContractPaymentReceipt بالنقل للقسط التاني (' + (er && er.err || 'ok') + ')');
+  ck(await p.evaluate(() => !NMP && !!NMS), 'رجع للكشف بعد الحفظ');
+  await p.click('[data-nmsrow="receipt|' + rid + '"]'); await T.wait(200);
+  await p.click('[data-nmsedit="receipt|' + rid + '"]'); await T.wait(800);
+  await p.click('[data-nmpdel]'); await T.wait(300); await p.click('#confirmDialogYes'); await T.wait(2500);
+  ck(T.calls.some(c => c.fn === 'deleteContractPaymentReceipt' && c.args[0] === rid && !c.err), 'حذف السداد من نموذج التعديل');
+  ck(T.errors.length === 0, 'مفيش أخطاء JS ' + T.errors.slice(0, 2).join(' | '));
+  await T.close(); await browser.close(); R.done();
+})().catch(e => { console.error('FAIL', e); process.exit(1); });
