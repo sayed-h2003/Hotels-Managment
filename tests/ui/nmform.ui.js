@@ -74,7 +74,9 @@ const step = p => p.evaluate(() => NMF && NMF.step);
   ck(await p.evaluate(() => !document.querySelector('#nm_sheet input[type="date"]') && document.querySelectorAll('#nm_sheet [data-nmdp]').length === 2), 'الحجز: الدخول والخروج بالتقويم الجديد (مش تقويم الموبايل)');
   await p.click('[data-nmdp="nmf_ci"]'); await T.wait(200);
   ck(await p.evaluate(() => document.getElementById('nm_dpk').classList.contains('on') && /تاريخ الدخول/.test(document.getElementById('nm_dpk').innerText) && document.querySelectorAll('#nm_dpk .we').length >= 8), 'التقويم: عنوانه «تاريخ الدخول» والجمعة والسبت ملوّنين');
-  const pick = await p.evaluate(() => { const b = Array.from(document.querySelectorAll('#nm_dpk [data-nmdpd]')).find(x => x.dataset.nmdpd > _nmAdd_(_nmToday_(), 3)) || document.querySelector('#nm_dpk [data-nmdpn="1"]'); return b.dataset.nmdpd || ''; });
+  const findDay = () => p.evaluate(() => { const b = Array.from(document.querySelectorAll('#nm_dpk [data-nmdpd]')).find(x => x.dataset.nmdpd > _nmAdd_(_nmToday_(), 3)); return b ? b.dataset.nmdpd : ''; });
+  let pick = await findDay();
+  if (!pick) { await p.click('#nm_dpk [data-nmdpn="1"]'); await T.wait(200); pick = await findDay(); } // آخر الشهر: اليوم المطلوب في الشهر الجاي
   if (pick) { await p.click('#nm_dpk [data-nmdpd="' + pick + '"]'); await T.wait(300);
     ck(await p.evaluate(d => NMF.F.ci === d && NMF.F.co === _nmAdd_(d, 5), pick), 'اختيار الدخول ⇒ الخروج اتحرك بنفس عدد الليالي (5)'); }
   await p.click('[data-nmdp="nmf_co"]'); await T.wait(200);
