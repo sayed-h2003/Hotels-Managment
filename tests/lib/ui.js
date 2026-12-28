@@ -10,7 +10,7 @@ async function start(o) {
   const html = fs.readFileSync(o.index || process.env.INDEX_HTML || path.join(ROOT, 'apps-script', 'Index.html'), 'utf8');
   const browser = o.browser || await chromium.launch();
   const context = await browser.newContext(Object.assign({ viewport: o.viewport || { width: 1366, height: 860 }, locale: 'ar' },
-    o.mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : {}, o.storageState ? { storageState: o.storageState } : {}));
+    o.mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : {}, o.screen ? { screen: o.screen } : {}, o.storageState ? { storageState: o.storageState } : {}));
   const page = await context.newPage();
   const T = { E, browser, context, page, calls: [], errors: [], delay: o.delay || 0, failNext: null };
   page.on('pageerror', e => T.errors.push(String(e && e.message || e)));

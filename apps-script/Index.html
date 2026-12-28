@@ -654,6 +654,9 @@ body.nm-on #Main_Application, body.nm-on #m-tabbar, body.nm-on #top-header, body
 body.nm-old-tmp .nm-back { display:block; }
 #nm_chooser { position:fixed; inset:0; z-index:1900; background:linear-gradient(160deg,#1a3d2b 0%,#0f2419 100%); color:#fff; display:none; flex-direction:column; padding:calc(env(safe-area-inset-top) + 56px) 20px calc(env(safe-area-inset-bottom) + 22px); font-family:'Cairo',Tahoma,sans-serif; overflow-y:auto; }
 #nm_chooser.on { display:flex; }
+#nm_offer { display:none; position:fixed; z-index:1800; left:12px; bottom:calc(env(safe-area-inset-bottom) + 76px); align-items:center; gap:4px; background:#1a3d2b; border-radius:999px; padding:4px; box-shadow:0 6px 20px rgba(0,0,0,.25); font-family:'Cairo',Tahoma,sans-serif; }
+body.nm-offer #nm_offer { display:flex; } body.nm-on #nm_offer { display:none !important; }
+#nm_offer button { border:0; font-family:inherit; cursor:pointer; } #nm_offer .go { background:#c9a84c; color:#1a2416; font-weight:800; font-size:15px; min-height:44px; padding:0 16px; border-radius:999px; } #nm_offer .x { background:transparent; color:#fff; width:40px; height:40px; font-size:16px; border-radius:50%; }
 #nm_chooser .lg { width:64px; height:64px; border-radius:18px; background:#c9a84c; color:#1a2416; display:grid; place-items:center; font-weight:900; font-size:22px; }
 #nm_chooser h3 { font-size:26px; font-weight:900; margin:14px 0 4px; line-height:1.2; }
 #nm_chooser p { margin:0 0 18px; opacity:.85; font-size:15px; }
@@ -2279,7 +2282,7 @@ body.sb-collapsed #availHScrollProxy { right: 0; }
 
 <!-- ══════════════ التطبيق الرئيسي ══════════════ -->
 <datalist id="paySplitClients"></datalist>
-<div id="nm_root" dir="rtl"></div><div id="nm_chooser" dir="rtl" role="dialog" aria-label="اختيار طريقة العرض"></div>
+<div id="nm_offer" dir="rtl"><button type="button" class="go" onclick="nmSetUi('new')">✨ التصميم الجديد للموبايل</button><button type="button" class="x" aria-label="إخفاء" onclick="try{sessionStorage.setItem('ha_nm_offer_x','1')}catch(e){}document.body.classList.remove('nm-offer')">✕</button></div><div id="nm_root" dir="rtl"></div><div id="nm_chooser" dir="rtl" role="dialog" aria-label="اختيار طريقة العرض"></div>
 <button type="button" class="nm-back" data-nmbacknew>↩ التصميم الجديد</button>
 <div id="Main_Application" style="display:none;">
   <div class="page-content">
@@ -3688,9 +3691,10 @@ function _nmExtBusy_() { return Object.keys(_NM_EXT).some(function(k) { try { re
 function nmActive() { return document.body.classList.contains('nm-on'); }
 function nmAfterLogin() {
   NM.pref = _nmPrefRead_();
-  if (!_mIsOn()) { nmHide(); return; }
+  if (!_mIsOn()) { nmHide(); _nmOffer_(); return; }
   window._nmAskUi = false; // V4.12 — مفيش سؤال بعد الدخول: الجديد هو الأساسي، والقديم لمن اختاره من «المزيد ← طريقة العرض»
   if (NM.pref === 'old') nmHide(); else { nmShow(); _nmWarm_(); }
+  _nmOffer_();
 }
 function nmShowChooser() {
   var c = document.getElementById('nm_chooser'); if (!c) return;
@@ -3708,8 +3712,9 @@ function nmShow() {
   if (!_nmCan_(NM.scr)) NM.scr = ['B', 'M'].filter(_nmCan_)[0] || 'M';
   nmRender();
   nmLoadBookings();
+  _nmOffer_();
 }
-function nmHide() { document.body.classList.remove('nm-on'); document.body.classList.remove('nm-old-tmp'); nmCloseSheet(); }
+function nmHide() { document.body.classList.remove('nm-on'); document.body.classList.remove('nm-old-tmp'); nmCloseSheet(); _nmOffer_(); }
 function nmSetUi(v) {
   _nmPrefSave_(v);
   if (v === 'new' && !_mIsOn()) { try { _mViewPref = 'mobile'; localStorage.setItem('ha_view_mode', 'mobile'); _mApplyViewMode_(); } catch (e) {} }
@@ -11485,7 +11490,7 @@ function _pickInitialScreen(savedScreenId) {
 // تسجيل الخروج: يوقف نبضة الاتصال، يبلغ الخادم، ويعيد الواجهة لشاشة الدخول
 function doLogout(opt) {
   opt = (opt && typeof opt === 'object' && !opt.type) ? opt : {}; // من زر: حدث click يُهمل
-  try { nmHide(); document.getElementById('nm_chooser').classList.remove('on'); } catch (eNm) {} // V3.94
+  try { nmHide(); document.getElementById('nm_chooser').classList.remove('on'); document.body.classList.remove('nm-offer'); } catch (eNm) {} // V3.94
   var _u = sessionUser && sessionUser.username;
   _sesClear_(); // V3.93 — الرمز المحفوظ على الجهاز
   _rkClear_(); // V4.09 — ومفتاح تحديث الصفحة
@@ -14278,8 +14283,14 @@ function avZoomFit() { _avZoom = (_avZoom === 'fit') ? 1 : 'fit'; _avSaveZoom_()
 var _mViewPref = (function() { try { var v = localStorage.getItem('ha_view_mode'); if (v === 'mobile' || v === 'desktop') return v; } catch (e) {} return 'auto'; })();
 var _mAvMode = (function() { try { return localStorage.getItem('ha_m_av_mode') === 'chart' ? 'chart' : 'days'; } catch (e) { return 'days'; } })();
 function _mIsOn() { return document.body.classList.contains('m-view'); }
+// V4.23 — موبايل فعلاً (بمقاس الشاشة الحقيقي): حتى لو المتصفح فاتح «إصدار سطح المكتب» عرضه بيبقى ~980 وكان بيفتح الشكل القديم
+function _mIsPhone_() { try { var sw = Math.min(screen.width || 9999, screen.height || 9999), touch = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || ('ontouchstart' in window) || navigator.maxTouchPoints > 0; return touch && sw <= 760; } catch (e) { return false; } }
+function _nmOffer_() { // زرار ظاهر «✨ التصميم الجديد» على الموبايل لما يكون مفتوح الشكل القديم
+  try { var x = false; try { x = sessionStorage.getItem('ha_nm_offer_x') === '1'; } catch (e0) {}
+    document.body.classList.toggle('nm-offer', !!(typeof sessionUser !== 'undefined' && sessionUser) && _mIsPhone_() && !nmActive() && !x); } catch (e) {}
+}
 function _mApplyViewMode_() {
-  var on = _mViewPref === 'mobile' || (_mViewPref === 'auto' && (window.innerWidth || 1200) <= 760);
+  var on = _mViewPref === 'mobile' || (_mViewPref === 'auto' && ((window.innerWidth || 1200) <= 760 || _mIsPhone_()));
   var was = _mIsOn();
   document.body.classList.toggle('m-view', on);
   document.body.classList.toggle('m-av-days', on && _mAvMode === 'days');
@@ -14291,6 +14302,7 @@ function _mApplyViewMode_() {
   var tg = document.getElementById('av_mode_toggle'); if (tg) tg.innerText = _mAvMode === 'days' ? '📊 الشارت' : '🗓 الأيام';
   if (on !== was) _mRerender_();
   try { if (typeof sessionUser !== 'undefined' && sessionUser && on !== was) { if (!on) nmHide(); else nmAfterLogin(); } } catch (eNm) {} // V3.94
+  _nmOffer_();
 }
 function _mCycleViewMode() {
   _mViewPref = _mIsOn() ? 'desktop' : 'mobile';
